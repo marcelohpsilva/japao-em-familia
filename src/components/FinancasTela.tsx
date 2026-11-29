@@ -131,6 +131,64 @@ function GastoDiario({ fin, roteiro, hoje }: { fin: Financas; roteiro: Roteiro; 
   );
 }
 
+/** Texto digitado → número. Aceita "1.500", "1500", "12,50", "12.50". */
+function lerValor(t: string): number | null {
+  const s = t.replace(/[^\d.,]/g, '');
+  if (!s) return null;
+  const milhar = /^\d{1,3}(\.\d{3})+$/.test(s);
+  const n = Number(s.includes(',') || milhar ? s.replace(/\./g, '').replace(',', '.') : s);
+  return Number.isFinite(n) ? n : null;
+}
+
+const fmtIene = (n: number) => Math.round(n).toLocaleString('pt-BR');
+const fmtCad = (n: number) => n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** Conversor CAD ⇄ ienes com o câmbio lido da Financas 2.0 (funciona offline). */
+function Conversor({ cambio }: { cambio: number }) {
+  const [ienes, setIenes] = useState(fmtIene(1000));
+  const [cads, setCads] = useState(fmtCad(1000 / cambio));
+  const mudarIene = (t: string) => {
+    setIenes(t);
+    const v = lerValor(t);
+    setCads(v === null ? '' : fmtCad(v / cambio));
+  };
+  const mudarCad = (t: string) => {
+    setCads(t);
+    const v = lerValor(t);
+    setIenes(v === null ? '' : fmtIene(v * cambio));
+  };
+  const atalho = (v: number) => {
+    setIenes(fmtIene(v));
+    setCads(fmtCad(v / cambio));
+  };
+  return (
+    <section className="cartao-toy bloco conversor" aria-label="Conversor de moeda">
+      <h2 className="secao-titulo">💱 Conversor</h2>
+      <div className="conversor-campos">
+        <label className="conversor-campo">
+          <span className="conversor-moeda">¥ iene</span>
+          <input inputMode="numeric" value={ienes} onChange={(e) => mudarIene(e.target.value)} onFocus={(e) => e.target.select()} aria-label="Valor em ienes" />
+        </label>
+        <span className="conversor-igual" aria-hidden="true">⇄</span>
+        <label className="conversor-campo">
+          <span className="conversor-moeda">CAD</span>
+          <input inputMode="decimal" value={cads} onChange={(e) => mudarCad(e.target.value)} onFocus={(e) => e.target.select()} aria-label="Valor em dólares canadenses" />
+        </label>
+      </div>
+      <div className="conversor-atalhos">
+        {[500, 1000, 5000, 10000].map((v) => (
+          <button key={v} type="button" className="btn-mini" onClick={() => atalho(v)}>
+            ¥{fmtIene(v)}
+          </button>
+        ))}
+      </div>
+      <p className="legenda" style={{ textAlign: 'left', margin: '8px 0 0' }}>
+        1 CAD = ¥ {cambio.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} · ¥ 1.000 = CAD {fmtCad(1000 / cambio)}
+      </p>
+    </section>
+  );
+}
+
 export function FinancasTela({ roteiro, hoje, durante }: { roteiro: Roteiro; hoje: string; durante: boolean }) {
   const { financas: fin, online } = useStore();
   if (!fin) return null;
@@ -143,8 +201,13 @@ export function FinancasTela({ roteiro, hoje, durante }: { roteiro: Roteiro; hoj
       <h1 className="tela-titulo">Finanças</h1>
       <p className="legenda" style={{ textAlign: 'left', margin: '-8px 4px 12px' }}>
         {online ? `Lido da Financas 2.0 ${haQuanto(fin.lidoEm)}` : `Sem internet: dados de ${dataHora(fin.lidoEm)}`}
-        {fin.cambio ? ` · câmbio ¥ ${fin.cambio.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} por CAD` : ''}
       </p>
+
+      {fin.cambio ? (
+        <Conversor cambio={fin.cambio} />
+      ) : (
+        <p className="aviso-box" style={{ marginBottom: 16 }}>Conversor indisponível: o câmbio não foi encontrado na Financas 2.0.</p>
+      )}
 
       <section className={`cartao-toy bloco semaforo semaforo-${sem}`}>
         <div className="numeros">
