@@ -305,9 +305,33 @@ a { color: var(--azul); }
 .item-botoes:empty { display: none; }
 
 .deslocamento {
-  display: flex; align-items: center; gap: 6px; margin: 6px 0 0; padding-left: 14px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 0; padding-left: 14px;
   font-size: 0.85rem; font-weight: 700; color: var(--texto-suave);
 }
+.btn-comparar {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 2px 12px; margin-left: auto;
+  border: 2.5px solid var(--navy); border-radius: 999px; background: var(--amarelo); color: var(--navy);
+  font: inherit; font-weight: 800; cursor: pointer; box-shadow: var(--sombra-peq);
+}
+.btn-comparar span { font-size: 0.7rem; }
+.btn-comparar.on { background: var(--branco); }
+.btn-comparar:active { transform: translateY(3px); box-shadow: none; }
+
+.comparador {
+  margin-top: 10px; background: var(--branco); border: var(--borda); border-radius: 16px; padding: 12px;
+  box-shadow: var(--sombra-peq);
+}
+.comp-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.comp-col { background: var(--creme); border-radius: 12px; padding: 10px; min-width: 0; }
+.comp-titulo { margin: 0 0 6px; font-family: var(--f-titulo); font-weight: 800; font-size: 1.05rem; }
+.comp-col dl { margin: 0; display: grid; gap: 2px; }
+.comp-col dt { font-size: 0.75rem; font-weight: 700; color: var(--texto-suave); text-transform: uppercase; letter-spacing: 0.04em; }
+.comp-col dd { margin: 0 0 6px; font-weight: 800; }
+.comp-tempo { font-family: var(--f-titulo); font-size: 1.3rem; line-height: 1.1; }
+.comp-preco small { display: block; font-weight: 700; color: var(--texto-suave); }
+.comp-rota { margin: 4px 0 0; font-size: 0.85rem; color: var(--texto-suave); }
+.comp-resumo { margin: 10px 0 0; font-weight: 800; }
+.comp-rodape { margin: 8px 0 0; font-size: 0.8rem; color: var(--texto-suave); }
 .deslocamento-icone {
   flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.5;
   stroke-linecap: round; stroke-linejoin: round;

@@ -1,8 +1,10 @@
+import { useId, useState } from 'react';
 import { motion, useMotionValue, useTransform, type PanInfo } from 'framer-motion';
 import type { Cartao } from '../lib/game';
 import { pontosDoCartao } from '../lib/game';
 import { ICONE_TIPO, STATUS_PENDENTE, TEXTO_PAGAR, TEXTO_STATUS, horaAConfirmar, ienes, nomeDoFuso, useUi } from '../lib/ui';
 import { formatDuracao } from '../lib/time';
+import { dataCotacaoBr, fmtCad, fmtIenes, JPY_POR_CAD, resumoComparador, temComparador } from '../lib/comparador';
 import type { Item } from '../types';
 
 export type Momento = 'passado' | 'agora' | 'proximo' | 'futuro' | 'livre';
@@ -76,6 +78,52 @@ function Corpo({ item }: { item: Item }) {
   );
 }
 
+function Preco({ jpy }: { jpy?: number }) {
+  if (jpy === undefined) return <dd>—</dd>;
+  if (jpy === 0) return <dd className="comp-preco">grátis</dd>;
+  return (
+    <dd className="comp-preco">
+      {fmtIenes(jpy)} <small>{fmtCad(jpy)}</small>
+    </dd>
+  );
+}
+
+function PainelComparador({ item, id }: { item: Item; id: string }) {
+  const resumo = resumoComparador(item);
+  const taxa = JPY_POR_CAD.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+  return (
+    <section id={id} className="comparador" aria-label="Táxi ou transporte público">
+      <div className="comp-colunas">
+        <div className="comp-col">
+          <h3 className="comp-titulo"><span aria-hidden="true">🚕</span> Táxi</h3>
+          <dl>
+            <dt>Tempo</dt>
+            <dd className="comp-tempo">{item.taxi_min !== undefined ? `${item.taxi_min} min` : '—'}</dd>
+            <dt>Preço</dt>
+            <Preco jpy={item.taxi_jpy} />
+          </dl>
+        </div>
+        <div className="comp-col">
+          <h3 className="comp-titulo"><span aria-hidden="true">🚇</span> Ônibus/metrô</h3>
+          <dl>
+            <dt>Tempo</dt>
+            <dd className="comp-tempo">{item.publico_min !== undefined ? `${item.publico_min} min` : '—'}</dd>
+            <dt>Preço</dt>
+            <Preco jpy={item.publico_jpy} />
+          </dl>
+          {item.publico_rota && <p className="comp-rota">{item.publico_rota}</p>}
+        </div>
+      </div>
+      {resumo && <p className="comp-resumo">{resumo}</p>}
+      <p className="comp-rodape">
+        Valores estimados para 3 pessoas.
+        <br />
+        <small>Câmbio: C$ 1 = ¥ {taxa} (cotação de {dataCotacaoBr()}).</small>
+      </p>
+    </section>
+  );
+}
+
 export function ItemCard({ cartao, feito, momento, minutosParaComecar, onMarcar }: Props) {
   const ui = useUi();
   const item = cartao.principal;
@@ -87,8 +135,11 @@ export function ItemCard({ cartao, feito, momento, minutosParaComecar, onMarcar 
     if (info.offset.x > 90 && !feito) onMarcar(true, info.point.x, info.point.y);
   };
 
-  // Num grupo de opções, vale o deslocamento da primeira opção que tiver um.
+  // Num grupo de opções, vale o deslocamento (e o comparador) da primeira opção que tiver um.
   const deslocamento = cartao.itens.find((i) => i.deslocamento_proximo)?.deslocamento_proximo;
+  const itemComparador = cartao.itens.find(temComparador);
+  const [comparando, setComparando] = useState(false);
+  const idPainel = useId();
   const pendente = cartao.itens.some((i) => STATUS_PENDENTE.has(i.status));
   const classes = ['item', `item-${momento}`, feito ? 'item-feito' : '', cartao.critico ? 'item-critico' : '']
     .filter(Boolean)
@@ -156,14 +207,30 @@ export function ItemCard({ cartao, feito, momento, minutosParaComecar, onMarcar 
         )}
         {!grupo && <Botoes item={item} />}
       </motion.article>
-      {deslocamento && (
-        <p className="deslocamento">
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="deslocamento-icone">
-            <path d="M12 4 V19 M6 13 L12 19 L18 13" />
-          </svg>
-          <span>{deslocamento}</span>
-        </p>
+      {(deslocamento || itemComparador) && (
+        <div className="deslocamento">
+          {deslocamento && (
+            <>
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="deslocamento-icone">
+                <path d="M12 4 V19 M6 13 L12 19 L18 13" />
+              </svg>
+              <span>{deslocamento}</span>
+            </>
+          )}
+          {itemComparador && (
+            <button
+              type="button"
+              className={`btn-comparar ${comparando ? 'on' : ''}`}
+              aria-expanded={comparando}
+              aria-controls={idPainel}
+              onClick={() => setComparando((v) => !v)}
+            >
+              Táxi ou metrô? <span aria-hidden="true">{comparando ? '▲' : '▼'}</span>
+            </button>
+          )}
+        </div>
       )}
+      {itemComparador && comparando && <PainelComparador item={itemComparador} id={idPainel} />}
     </motion.div>
   );
 }

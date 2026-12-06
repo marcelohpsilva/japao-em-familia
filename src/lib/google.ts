@@ -256,7 +256,7 @@ export async function lerRoteiro(token: string, ids: IdsDrive): Promise<Roteiro>
     valueRenderOption: 'UNFORMATTED_VALUE',
     dateTimeRenderOption: 'SERIAL_NUMBER',
   });
-  for (const a of abas) params.append('ranges', `${a}!A1:Z2000`);
+  for (const a of abas) params.append('ranges', `${a}!A1:AZ2000`);
   const r = await api<{ valueRanges: { range: string; values?: (string | number | boolean)[][] }[] }>(
     `${base}/values:batchGet?${params}`,
     token,

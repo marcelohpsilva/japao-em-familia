@@ -63,6 +63,12 @@ export interface Item {
   notas?: string;
   /** tempo e meio de transporte até o próximo item do dia (texto livre) */
   deslocamento_proximo?: string;
+  /** comparador Táxi × Transporte público (valores totais para 3 pessoas) */
+  taxi_min?: number;
+  taxi_jpy?: number;
+  publico_min?: number;
+  publico_jpy?: number;
+  publico_rota?: string;
 }
 
 export interface Contato {
