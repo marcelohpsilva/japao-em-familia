@@ -61,6 +61,8 @@ export interface Item {
   critico: boolean;
   lembrete_min?: number;
   notas?: string;
+  /** tempo e meio de transporte até o próximo item do dia (texto livre) */
+  deslocamento_proximo?: string;
 }
 
 export interface Contato {

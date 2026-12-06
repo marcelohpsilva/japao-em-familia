@@ -126,6 +126,7 @@ export function parseRoteiro(abas: Record<string, Cell[][]>): Roteiro {
     critico: simNao(o.critico),
     lembrete_min: normNum(o.lembrete_min),
     notas: opt(o.notas),
+    deslocamento_proximo: opt(o.deslocamento_proximo),
   }));
 
   const contatos: Contato[] = rowsToObjects(abas['Contatos'] ?? []).map((o) => ({

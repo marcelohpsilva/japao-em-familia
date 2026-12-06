@@ -87,6 +87,8 @@ export function ItemCard({ cartao, feito, momento, minutosParaComecar, onMarcar 
     if (info.offset.x > 90 && !feito) onMarcar(true, info.point.x, info.point.y);
   };
 
+  // Num grupo de opções, vale o deslocamento da primeira opção que tiver um.
+  const deslocamento = cartao.itens.find((i) => i.deslocamento_proximo)?.deslocamento_proximo;
   const pendente = cartao.itens.some((i) => STATUS_PENDENTE.has(i.status));
   const classes = ['item', `item-${momento}`, feito ? 'item-feito' : '', cartao.critico ? 'item-critico' : '']
     .filter(Boolean)
@@ -154,6 +156,14 @@ export function ItemCard({ cartao, feito, momento, minutosParaComecar, onMarcar 
         )}
         {!grupo && <Botoes item={item} />}
       </motion.article>
+      {deslocamento && (
+        <p className="deslocamento">
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="deslocamento-icone">
+            <path d="M12 4 V19 M6 13 L12 19 L18 13" />
+          </svg>
+          <span>{deslocamento}</span>
+        </p>
+      )}
     </motion.div>
   );
 }
