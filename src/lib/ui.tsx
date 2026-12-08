@@ -48,6 +48,7 @@ export const TEXTO_STATUS: Record<string, string> = {
   a_reservar: 'A reservar',
   a_planejar: 'A planejar',
   ideia: 'Ideia',
+  fechado: 'Fechado',
   descartado: 'Descartado',
 };
 

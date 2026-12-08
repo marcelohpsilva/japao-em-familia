@@ -8,6 +8,8 @@ export type TipoItem =
   | 'hotel' | 'servico' | 'compras' | 'livre';
 export type StatusItem =
   | 'comprado' | 'reservado' | 'contratar_no_japao' | 'a_confirmar' | 'a_reservar' | 'ideia'
+  /** atração fechada no dia: sai da linha do tempo e do jogo, aparece em "Fechado neste dia" */
+  | 'fechado'
   /** some do app: o parse descarta a linha */
   | 'descartado';
 export type ComoPagar = 'ic' | 'dinheiro' | 'cartao' | 'incluso' | 'ja_pago';

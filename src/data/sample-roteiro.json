@@ -632,6 +632,24 @@
       "hora_fim": "21:00"
     },
     {
+      "id": "20270108-02",
+      "data": "2027-01-08",
+      "tipo": "atracao",
+      "titulo": "Casa assombrada (exemplo)",
+      "status": "fechado",
+      "critico": false,
+      "notas": "Fechada para reforma neste dia (exemplo). Fonte: site oficial, conferido em 29/11."
+    },
+    {
+      "id": "20270108-03",
+      "data": "2027-01-08",
+      "tipo": "atracao",
+      "titulo": "Montanha-russa da água (exemplo)",
+      "status": "fechado",
+      "critico": false,
+      "notas": "Fechada neste dia (exemplo)."
+    },
+    {
       "id": "20270109-01",
       "data": "2027-01-09",
       "tipo": "atracao",

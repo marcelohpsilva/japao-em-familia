@@ -565,3 +565,5 @@ a { color: var(--azul); }
 .conversor-atalhos .btn-mini { padding: 4px 2px; font-size: 0.85rem; }
 .numeros .stat-rotulo { font-size: 0.68rem; }
 .ideias { margin-top: 18px; }
+.fechados { padding-left: 0; }
+.fechados .opcao small { color: var(--texto-suave); }

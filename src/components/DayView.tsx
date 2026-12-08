@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Roteiro } from '../types';
-import { cartoesDoDia, ideiasDoDia, KANJI_MUNDO, NOME_MUNDO, PONTOS_DIA_CRITICOS, PONTOS_IDEIA, pontosDoCartao, resumoDoDia, rotuloFase, type Cartao } from '../lib/game';
+import { cartoesDoDia, fechadosDoDia, ideiasDoDia, KANJI_MUNDO, NOME_MUNDO, PONTOS_DIA_CRITICOS, PONTOS_IDEIA, pontosDoCartao, resumoDoDia, rotuloFase, type Cartao } from '../lib/game';
 import { formatDia } from '../lib/time';
 import { useStore } from '../lib/store';
 import { lancarMoeda } from '../lib/hooks';
@@ -37,12 +37,14 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
   const ui = useUi();
   const [expandido, setExpandido] = useState(false);
   const [ideiasAbertas, setIdeiasAbertas] = useState(false);
+  const [fechadosAbertos, setFechadosAbertos] = useState(false);
   const [faseConcluida, setFaseConcluida] = useState<number | null>(null);
   const vibrados = useRef(new Set<string>());
 
   const dia = roteiro.dias[idx];
   const cartoes = useMemo(() => cartoesDoDia(roteiro, data), [roteiro, data]);
   const ideias = useMemo(() => ideiasDoDia(roteiro, data), [roteiro, data]);
+  const fechados = useMemo(() => fechadosDoDia(roteiro, data), [roteiro, data]);
 
   const resumo = resumoDoDia(roteiro, dia, feitos);
 
@@ -241,6 +243,26 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
                 </motion.div>
               )}
             </AnimatePresence>
+          </div>
+        )}
+        {fechados.length > 0 && (
+          <div className="ideias">
+            <button type="button" className="recolhidos" onClick={() => setFechadosAbertos((v) => !v)} aria-expanded={fechadosAbertos}>
+              🚫 Fechado neste dia ({fechados.length})
+              <span aria-hidden="true">{fechadosAbertos ? '▲' : '▼'}</span>
+            </button>
+            {fechadosAbertos && (
+              <ul className="opcoes fechados">
+                {fechados.map((it) => (
+                  <li key={it.id}>
+                    <button type="button" className="opcao" onClick={() => ui.abrirItem(it)}>
+                      <span>{it.titulo}</span>
+                      <small>Fechado</small>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
         {resumo.criticos > 0 && (

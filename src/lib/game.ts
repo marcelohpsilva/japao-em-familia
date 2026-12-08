@@ -40,8 +40,14 @@ export function ideiasDoDia(roteiro: Roteiro, data: string): Cartao[] {
   return todosOsCartoes(roteiro, data).filter((c) => c.ideia);
 }
 
+/** Atrações fechadas neste dia: fora da linha do tempo, sem moedas nem estrelas. */
+export function fechadosDoDia(roteiro: Roteiro, data: string): Item[] {
+  return roteiro.itens.filter((i) => i.data === data && i.status === 'fechado');
+}
+
 function todosOsCartoes(roteiro: Roteiro, data: string): Cartao[] {
-  const doDia = roteiro.itens.filter((i) => i.data === data);
+  // Fechado nunca é opção: sai até de dentro dos grupos.
+  const doDia = roteiro.itens.filter((i) => i.data === data && i.status !== 'fechado');
   const grupos = new Map<string, Item[]>();
   const cartoes: Cartao[] = [];
   for (const it of doDia) {
