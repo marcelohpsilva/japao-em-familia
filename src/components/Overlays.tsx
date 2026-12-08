@@ -8,6 +8,7 @@ import { formatDuracao } from '../lib/time';
 import { vibrar } from '../lib/fx';
 import { rotuloArquivo } from '../lib/comprovantes';
 import { Estrelas, Musubi } from './Art';
+import { EtiquetaLinha, FaixaAviso, Wayfinding } from './Wayfinding';
 
 /** Folha que sobe de baixo. */
 export function Folha({ aberta, onFechar, titulo, children }: { aberta: boolean; onFechar(): void; titulo: string; children: React.ReactNode }) {
@@ -142,12 +143,27 @@ export function ItemSheet({ item, onFechar }: { item: Item | null; onFechar(): v
               : horaAConfirmar(item) ? 'Horário a confirmar' : 'A qualquer hora'}
             {nomeDoFuso(item.fuso) ? ` (hora de ${nomeDoFuso(item.fuso)})` : ''}
           </p>
+          {item.aviso && <p className="detalhe-aviso"><FaixaAviso texto={item.aviso} /></p>}
           {STATUS_PENDENTE.has(item.status) && <BlocoPendencia key={item.id} item={item} onConcluida={onFechar} />}
           {item.critico && <p className="selo selo-critico">⚠️ Importante{item.lembrete_min ? ` · lembrete ${item.lembrete_min} min antes` : ''}</p>}
           <dl className="detalhe-lista">
             {item.local && (<><dt>Local</dt><dd>{item.local}</dd></>)}
             {item.descricao && (<><dt>Descrição</dt><dd>{item.descricao}</dd></>)}
-            {item.linha && (<><dt>Linha</dt><dd>{item.linha}</dd></>)}
+            {(item.linha || item.codigo_linha) && (
+              <>
+                <dt>Linha</dt>
+                <dd>
+                  <EtiquetaLinha item={item} />
+                  {item.codigo_linha && item.linha && item.linha !== item.codigo_linha && <> {item.linha}</>}
+                </dd>
+              </>
+            )}
+            {(item.saida_estacao || item.baldeacao_info) && (
+              <>
+                <dt>Na estação</dt>
+                <dd><Wayfinding item={{ ...item, codigo_linha: undefined }} comEtiqueta={false} /></dd>
+              </>
+            )}
             {(item.de || item.para) && (<><dt>Trajeto</dt><dd>{item.de} → {item.para}</dd></>)}
             {item.duracao_min !== undefined && (<><dt>Duração</dt><dd>{formatDuracao(item.duracao_min)}</dd></>)}
             {item.como_pagar && (<><dt>Como pagar</dt><dd>{TEXTO_PAGAR[item.como_pagar]}</dd></>)}
