@@ -564,3 +564,10 @@ a { color: var(--azul); }
 .conversor-atalhos { display: grid; grid-template-columns: repeat(4, 1fr); }
 .conversor-atalhos .btn-mini { padding: 4px 2px; font-size: 0.85rem; }
 .numeros .stat-rotulo { font-size: 0.68rem; }
+
+/* ---------- Item 4: código da reserva ---------- */
+.reserva { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 6px 0 0 62px; font-size: 0.95rem; }
+.reserva-rotulo { font-weight: 700; color: var(--texto-suave); }
+.reserva-codigo { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-weight: 800; font-size: 1rem; letter-spacing: 0.02em; color: var(--navy); word-break: break-all; }
+.reserva-detalhe { margin: 8px 0 12px; padding: 8px 10px; border: 2px solid var(--navy); border-radius: 12px; background: var(--creme); }
+.reserva-detalhe .reserva-rotulo { text-transform: uppercase; font-size: 0.82rem; letter-spacing: 0.04em; width: 100%; }

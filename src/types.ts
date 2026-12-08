@@ -58,6 +58,8 @@ export interface Item {
   custo_previsto_jpy?: number;
   pago?: boolean;
   comprovante?: string;
+  /** número/código pedido na chegada (texto livre; copiado exatamente como está) */
+  codigo_reserva?: string;
   critico: boolean;
   lembrete_min?: number;
   notas?: string;

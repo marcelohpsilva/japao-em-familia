@@ -42,20 +42,26 @@ export function Folha({ aberta, onFechar, titulo, children }: { aberta: boolean;
   );
 }
 
-/** Copia o endereço em japonês (para colar no app de táxi ou mandar por mensagem). */
-export function BotaoCopiar({ texto }: { texto: string }) {
+/** Copia um texto (por padrão o endereço em japonês, para colar no app de táxi ou mandar por mensagem). */
+export function BotaoCopiar({ texto, rotulo = '📋 Copiar endereço', copiado = '✓ Endereço copiado', className = 'btn' }: {
+  texto: string;
+  rotulo?: string;
+  copiado?: string;
+  className?: string;
+}) {
   const [estado, setEstado] = useState<'' | 'ok' | 'erro'>('');
   return (
     <button
       type="button"
-      className="btn"
+      className={className}
+      aria-live="polite"
       onClick={async (e) => {
         e.stopPropagation();
         setEstado((await copiar(texto)) ? 'ok' : 'erro');
         setTimeout(() => setEstado(''), 2000);
       }}
     >
-      {estado === 'ok' ? '✓ Endereço copiado' : estado === 'erro' ? 'Não deu para copiar' : '📋 Copiar endereço'}
+      {estado === 'ok' ? copiado : estado === 'erro' ? 'Não deu para copiar' : rotulo}
     </button>
   );
 }
@@ -143,6 +149,13 @@ export function ItemSheet({ item, onFechar }: { item: Item | null; onFechar(): v
             {nomeDoFuso(item.fuso) ? ` (hora de ${nomeDoFuso(item.fuso)})` : ''}
           </p>
           {STATUS_PENDENTE.has(item.status) && <BlocoPendencia key={item.id} item={item} onConcluida={onFechar} />}
+          {item.codigo_reserva && (
+            <div className="reserva reserva-detalhe">
+              <span className="reserva-rotulo">Reserva</span>
+              <span className="reserva-codigo">{item.codigo_reserva}</span>
+              <BotaoCopiar texto={item.codigo_reserva} rotulo="📋 Copiar" copiado="✓ Copiado" className="btn-mini" />
+            </div>
+          )}
           {item.critico && <p className="selo selo-critico">⚠️ Importante{item.lembrete_min ? ` · lembrete ${item.lembrete_min} min antes` : ''}</p>}
           <dl className="detalhe-lista">
             {item.local && (<><dt>Local</dt><dd>{item.local}</dd></>)}
