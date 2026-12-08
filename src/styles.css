@@ -179,7 +179,8 @@ a { color: var(--azul); }
 .aba-icone { font-size: 1.25rem; line-height: 1; }
 
 .voltar-hoje {
-  border: 0; background: none; font-weight: 800; color: var(--azul); padding: 4px 0 12px; cursor: pointer; min-height: 44px;
+  border: 0; background: var(--creme); font-weight: 800; color: var(--azul); padding: 4px 14px; margin-bottom: 10px; cursor: pointer; min-height: 44px;
+  border-radius: 999px; box-shadow: var(--sombra-peq);
 }
 
 /* ---------- Contagem ---------- */
@@ -564,3 +565,19 @@ a { color: var(--azul); }
 .conversor-atalhos { display: grid; grid-template-columns: repeat(4, 1fr); }
 .conversor-atalhos .btn-mini { padding: 4px 2px; font-size: 0.85rem; }
 .numeros .stat-rotulo { font-size: 0.68rem; }
+
+/* ---------- V1: céu por hora e tema do mundo ---------- */
+@property --ceu-topo { syntax: '<color>'; inherits: true; initial-value: #fff6e5; }
+@property --ceu-base { syntax: '<color>'; inherits: true; initial-value: #fff6e5; }
+.app { transition: --ceu-topo 1s ease, --ceu-base 1s ease; }
+.app.reduzido { transition: none; }
+/* O céu fica atrás de tudo, no alto da tela, e se dissolve no creme: os cartões têm fundo sólido. */
+.app::before {
+  content: ''; position: fixed; inset: 0 0 auto 0; height: 70vh; z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom, var(--ceu-topo) 0%, var(--ceu-base) 55%, rgba(255, 246, 229, 0) 100%);
+}
+.dia-cabecalho > *:not(.marca-dagua) { position: relative; }
+.marca-dagua {
+  position: absolute; right: -6px; bottom: -22px; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800;
+  font-size: 6.5rem; line-height: 1; color: #fff; opacity: 0.12; pointer-events: none; user-select: none; white-space: nowrap;
+}

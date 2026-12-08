@@ -114,6 +114,7 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
   return (
     <div className={`dia mundo-${dia.mundo}`}>
       <header className={`dia-cabecalho cartao-toy ${bonus ? 'bonus' : ''}`}>
+        <span className="marca-dagua" lang="ja" aria-hidden="true">{KANJI_MUNDO[dia.mundo]}</span>
         <div className="dia-nav">
           <button
             type="button"
