@@ -19,6 +19,10 @@ export interface Viagem {
   fim_viagem: string;
   moeda_local: string;
   versao_export: string;
+  /** Câmbio ienes por 1 CAD (chave cambio_jpy_cad; aceita "115,6" ou "115.6"). Vazio ou inválido = sem valor. */
+  cambio_jpy_cad?: number;
+  /** Data da cotação acima (chave cambio_data, opcional). */
+  cambio_data?: string;
 }
 
 export interface Dia {

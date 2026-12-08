@@ -4,7 +4,8 @@ import type { Cartao } from '../lib/game';
 import { pontosDoCartao } from '../lib/game';
 import { ICONE_TIPO, STATUS_PENDENTE, TEXTO_PAGAR, TEXTO_STATUS, horaAConfirmar, ienes, nomeDoFuso, useUi } from '../lib/ui';
 import { formatDuracao } from '../lib/time';
-import { dataCotacaoBr, fmtCad, fmtIenes, JPY_POR_CAD, resumoComparador, temComparador } from '../lib/comparador';
+import { fmtCad, fmtIenes, resumoComparador, temComparador, textoCambio, type Cambio } from '../lib/comparador';
+import { useCambio } from '../lib/cambio';
 import type { Item } from '../types';
 
 export type Momento = 'passado' | 'agora' | 'proximo' | 'futuro' | 'livre';
@@ -78,19 +79,19 @@ function Corpo({ item }: { item: Item }) {
   );
 }
 
-function Preco({ jpy }: { jpy?: number }) {
+function Preco({ jpy, cambio }: { jpy?: number; cambio: Cambio }) {
   if (jpy === undefined) return <dd>—</dd>;
   if (jpy === 0) return <dd className="comp-preco">grátis</dd>;
   return (
     <dd className="comp-preco">
-      {fmtIenes(jpy)} <small>{fmtCad(jpy)}</small>
+      {fmtIenes(jpy)} <small>{fmtCad(jpy, cambio)}</small>
     </dd>
   );
 }
 
 function PainelComparador({ item, id }: { item: Item; id: string }) {
-  const resumo = resumoComparador(item);
-  const taxa = JPY_POR_CAD.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+  const cambio = useCambio();
+  const resumo = resumoComparador(item, cambio);
   return (
     <section id={id} className="comparador" aria-label="Táxi ou transporte público">
       <div className="comp-colunas">
@@ -100,7 +101,7 @@ function PainelComparador({ item, id }: { item: Item; id: string }) {
             <dt>Tempo</dt>
             <dd className="comp-tempo">{item.taxi_min !== undefined ? `${item.taxi_min} min` : '—'}</dd>
             <dt>Preço</dt>
-            <Preco jpy={item.taxi_jpy} />
+            <Preco jpy={item.taxi_jpy} cambio={cambio} />
           </dl>
         </div>
         <div className="comp-col">
@@ -109,7 +110,7 @@ function PainelComparador({ item, id }: { item: Item; id: string }) {
             <dt>Tempo</dt>
             <dd className="comp-tempo">{item.publico_min !== undefined ? `${item.publico_min} min` : '—'}</dd>
             <dt>Preço</dt>
-            <Preco jpy={item.publico_jpy} />
+            <Preco jpy={item.publico_jpy} cambio={cambio} />
           </dl>
           {item.publico_rota && <p className="comp-rota">{item.publico_rota}</p>}
         </div>
@@ -118,7 +119,7 @@ function PainelComparador({ item, id }: { item: Item; id: string }) {
       <p className="comp-rodape">
         Valores estimados para 3 pessoas.
         <br />
-        <small>Câmbio: C$ 1 = ¥ {taxa} (cotação de {dataCotacaoBr()}).</small>
+        <small className={cambio.fonte === 'fixo' ? 'cambio-fixo' : undefined}>{textoCambio(cambio)}</small>
       </p>
     </section>
   );
