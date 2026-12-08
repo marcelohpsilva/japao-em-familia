@@ -10,7 +10,7 @@ import type { Acao } from './lib/financas';
 import { AcaoSheet } from './components/Acoes';
 import { FinancasTela } from './components/FinancasTela';
 import { totalMoedas } from './lib/game';
-import { ceuPorHora, fusoDoDia, horaDecimal, mundoDoDia } from './lib/temas';
+import { ceuPorHora, fusoDoDia, horaDecimal, mundoDoDia, temaAtivo } from './lib/temas';
 import { UiCtx, type Ui } from './lib/ui';
 import { Moeda, Musubi } from './components/Art';
 import { Comprovante, ItemSheet, StageIntro, Taxi } from './components/Overlays';
@@ -131,10 +131,12 @@ export default function App() {
   const fusoCeu = dataTema ? fusoDoDia(roteiro, dataTema) : etapa.tipo === 'antes' ? roteiro.viagem.embarque_fuso : TZ_JAPAO;
   const ceu = ceuPorHora(horaDecimal(agoraMs, fusoCeu), mundo);
   const estiloCeu = { '--ceu-topo': ceu.topo, '--ceu-base': ceu.base } as React.CSSProperties;
+  const tema = temaAtivo(s.ajustes.tema ?? 'auto', ceu.faixa);
 
   return (
     <MotionConfig reducedMotion={reduzido ? 'always' : 'user'}>
       <UiCtx.Provider value={ui}>
+        <AplicarTema tema={tema} />
         <div className={`app ${reduzido ? 'reduzido' : ''}`} data-mundo={mundo} data-ceu={ceu.faixa} style={estiloCeu}>
           <header className="topo">
             <span className="topo-nome">
@@ -235,4 +237,17 @@ export default function App() {
       </UiCtx.Provider>
     </MotionConfig>
   );
+}
+
+/** V3: o tema vai no <html> para pintar também o fundo da página e os controles nativos. */
+function AplicarTema({ tema }: { tema: 'claro' | 'neon' }) {
+  useEffect(() => {
+    const raiz = document.documentElement;
+    raiz.dataset.tema = tema;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tema === 'neon' ? '#0B1120' : '#14183F');
+    return () => {
+      delete raiz.dataset.tema;
+    };
+  }, [tema]);
+  return null;
 }

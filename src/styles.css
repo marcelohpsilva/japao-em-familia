@@ -581,3 +581,106 @@ a { color: var(--azul); }
   position: absolute; right: -6px; bottom: -22px; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800;
   font-size: 6.5rem; line-height: 1; color: #fff; opacity: 0.12; pointer-events: none; user-select: none; white-space: nowrap;
 }
+
+/* ---------- Ajustes: escolha do tema ---------- */
+.escolha-tema { border: 0; padding: 0; margin: 0 0 8px; }
+.escolha-tema legend { font-weight: 700; margin-bottom: 6px; }
+.escolha-tema small { color: var(--texto-suave); font-size: 0.85rem; }
+.segmentos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; }
+.segmentos button {
+  min-height: 44px; border: 2.5px solid var(--navy); border-radius: 12px; background: var(--branco);
+  font-family: var(--f-titulo); font-weight: 700; font-size: 0.92rem; cursor: pointer;
+}
+.segmentos button.on { background: var(--amarelo); color: var(--navy); box-shadow: inset 0 0 0 2px var(--navy); }
+
+/* ---------- V3: tema noturno "Tóquio Néon" ----------
+   Página #0B1120, cartões #151F38, texto #F8FAFC/#CBD5E1, bordas elétricas em AGORA e críticos.
+   Chips claros (amarelo, rosa de pendência) mantêm o texto navy: o contraste continua ≥ 4,5:1. */
+[data-tema='neon'] {
+  color-scheme: dark;
+  --texto: #f8fafc;
+  --texto-suave: #cbd5e1;
+  --azul: #7dd3fc;
+  --borda: 3px solid #334155;
+  --sombra: 0 5px 0 #020617;
+  --sombra-peq: 0 3px 0 #020617;
+}
+[data-tema='neon'] body {
+  background-color: #0b1120;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.09) 1.5px, transparent 1.5px);
+}
+[data-tema='neon'] .app::before {
+  background: linear-gradient(to bottom, var(--ceu-topo) 0%, var(--ceu-base) 55%, rgba(11, 17, 32, 0) 100%);
+}
+/* superfícies */
+[data-tema='neon'] .cartao-toy,
+[data-tema='neon'] .item,
+[data-tema='neon'] .abas,
+[data-tema='neon'] .comparador,
+[data-tema='neon'] .btn-comparar.on,
+[data-tema='neon'] .btn-fechar,
+[data-tema='neon'] .taxi,
+[data-tema='neon'] .abas-mini button,
+[data-tema='neon'] .abas-docs button,
+[data-tema='neon'] .segmentos button,
+[data-tema='neon'] .btn,
+[data-tema='neon'] .btn-mini,
+[data-tema='neon'] .btn-seta,
+[data-tema='neon'] .btn-icone { background-color: #151f38; color: var(--texto); }
+[data-tema='neon'] .folha,
+[data-tema='neon'] .fase-ok,
+[data-tema='neon'] .comp-col,
+[data-tema='neon'] .opcao,
+[data-tema='neon'] .lista-pend button,
+[data-tema='neon'] .check,
+[data-tema='neon'] .voltar-hoje,
+[data-tema='neon'] .reserva-detalhe,
+[data-tema='neon'] .barra-progresso,
+[data-tema='neon'] .conversor-campo input { background-color: #0f1830; color: var(--texto); }
+[data-tema='neon'] .selo { background-color: #1e293b; color: var(--texto); border-color: #475569; }
+[data-tema='neon'] .recolhidos { background: rgba(255, 255, 255, 0.06); border-color: #64748b; }
+[data-tema='neon'] .folha-alca { background: #cbd5e1; }
+[data-tema='neon'] .folha-fundo,
+[data-tema='neon'] .fase-ok-fundo { background: rgba(2, 6, 23, 0.7); }
+/* botões e chips claros continuam com texto navy */
+[data-tema='neon'] .btn-primario { background-color: var(--vermelho); color: #fff; }
+[data-tema='neon'] .btn-icone.on,
+[data-tema='neon'] .abas button.on,
+[data-tema='neon'] .segmentos button.on,
+[data-tema='neon'] .abas-mini button.on,
+[data-tema='neon'] .abas-docs button.on,
+[data-tema='neon'] .btn-comparar:not(.on),
+[data-tema='neon'] .selo-critico,
+[data-tema='neon'] .selo-bonus,
+[data-tema='neon'] .selo-saida,
+[data-tema='neon'] .previa-cta { background-color: #facc15; color: #0f172a; }
+[data-tema='neon'] .selo-pendente { background-color: #ffe1dc; color: #8f1a12; border-color: #8f1a12; }
+[data-tema='neon'] .selo-urgente { background-color: var(--vermelho); color: #fff; }
+[data-tema='neon'] .selo-proximo { background: #1565a6; color: #fff; }
+[data-tema='neon'] .check-on { background-color: var(--verde); color: #fff; }
+/* AGORA e críticos: bordas elétricas */
+[data-tema='neon'] .item-agora { background-color: #1a2647; border-color: #38bdf8; box-shadow: 0 5px 0 #0369a1, 0 0 14px rgba(56, 189, 248, 0.45); }
+[data-tema='neon'] .item-critico { border-left-color: #facc15; }
+/* textos que eram navy ou vermelho sobre fundo claro */
+[data-tema='neon'] .baldeacao,
+[data-tema='neon'] .reserva-codigo { color: var(--texto); }
+[data-tema='neon'] .baldeacao-icone { stroke: var(--texto); }
+[data-tema='neon'] .trajeto b,
+[data-tema='neon'] .btn-perigo,
+[data-tema='neon'] .doc-falta,
+[data-tema='neon'] .kanji-grande,
+[data-tema='neon'] .fase-ok-titulo,
+[data-tema='neon'] .barra-valor.estourou,
+[data-tema='neon'] .semaforo-vermelho .semaforo-texto,
+[data-tema='neon'] .cambio-fixo { color: #fca5a5; }
+[data-tema='neon'] .medalha.ganha .medalha-como,
+[data-tema='neon'] .pronto-auto { color: #4ade80 !important; }
+[data-tema='neon'] .hora-fuso { color: #7dd3fc !important; }
+/* caixas rosadas: viram escuras com texto claro */
+[data-tema='neon'] .pendencia-box { background: #2a1418; border-color: #f87171; }
+[data-tema='neon'] .aviso-box,
+[data-tema='neon'] .faixa-login { background: #2a1418; color: #fecaca; border-color: #f87171; }
+[data-tema='neon'] .faixa-aviso { background: #2a1418; color: #fecaca; border-left-color: #f87171; }
+[data-tema='neon'] .barra-trilho { background: rgba(148, 163, 184, 0.2); }
+[data-tema='neon'] .medalha { background: rgba(148, 163, 184, 0.08); }
+[data-tema='neon'] .btn-ligar { background-color: var(--verde); color: #fff; }

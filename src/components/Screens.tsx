@@ -364,6 +364,30 @@ export function Ajustes() {
 
       <section className="cartao-toy bloco">
         <h2 className="secao-titulo">Preferências</h2>
+        <fieldset className="escolha-tema">
+          <legend>Tema</legend>
+          <div className="segmentos" role="radiogroup" aria-label="Tema">
+            {(
+              [
+                ['claro', '☀️ Claro'],
+                ['neon', '🌃 Néon'],
+                ['auto', '🕔 Automático'],
+              ] as const
+            ).map(([valor, rotulo]) => (
+              <button
+                key={valor}
+                type="button"
+                role="radio"
+                aria-checked={(s.ajustes.tema ?? 'auto') === valor}
+                className={(s.ajustes.tema ?? 'auto') === valor ? 'on' : ''}
+                onClick={() => s.setAjuste('tema', valor)}
+              >
+                {rotulo}
+              </button>
+            ))}
+          </div>
+          <small>Automático: néon das 17:30 às 05:00, na hora do Japão.</small>
+        </fieldset>
         <label className="chave">
           <input type="checkbox" checked={s.ajustes.som} onChange={(e) => s.setAjuste('som', e.target.checked)} />
           <span>Som</span>

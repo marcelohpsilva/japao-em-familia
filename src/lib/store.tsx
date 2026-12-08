@@ -34,9 +34,13 @@ import { agora } from './time';
 
 export type Sync = 'ocioso' | 'carregando' | 'precisa_login' | 'sem_acesso' | 'erro';
 
+export type PreferenciaTema = 'claro' | 'neon' | 'auto';
+
 export interface Ajustes {
   som: boolean;
   animReduzidas: boolean;
+  /** V3: 'auto' = néon das 17:30 às 05:00, hora do Japão */
+  tema: PreferenciaTema;
 }
 
 interface Estado {
@@ -87,7 +91,7 @@ interface Api extends Estado {
 
 const Ctx = createContext<Api | null>(null);
 
-const AJUSTES_PADRAO: Ajustes = { som: false, animReduzidas: false };
+const AJUSTES_PADRAO: Ajustes = { som: false, animReduzidas: false, tema: 'auto' };
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [e, setE] = useState<Estado>({
