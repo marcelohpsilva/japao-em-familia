@@ -11,6 +11,7 @@ import { dateInTz, formatDia, TZ_JAPAO, zonedToEpoch } from '../lib/time';
 import { haQuanto } from '../lib/hooks';
 import { CLIENT_ID, prepararLogin } from '../lib/google';
 import { Countdown } from './Countdown';
+import { ConferirNoDia } from './ConferirNoDia';
 import { DayView } from './DayView';
 import { Estrelas, Moeda, Musubi } from './Art';
 
@@ -62,6 +63,7 @@ export function Hoje({ roteiro, agoraMs, dataEscolhida, setDataEscolhida, irPara
           </button>
         )}
         {data === roteiro.viagem.embarque_data && !dataEscolhida && <Countdown roteiro={roteiro} agoraMs={agoraMs} />}
+        {dataHoje && !dataEscolhida && <ConferirNoDia roteiro={roteiro} hoje={dataHoje} />}
         <DayView roteiro={roteiro} data={data} agoraMs={agoraMs} ehHoje={data === dataHoje} onMudarDia={(d) => setDataEscolhida(d === dataHoje ? null : d)} />
       </>
     );
@@ -75,6 +77,7 @@ export function Hoje({ roteiro, agoraMs, dataEscolhida, setDataEscolhida, irPara
   return (
     <div className="antes">
       <Countdown roteiro={roteiro} agoraMs={agoraMs} />
+      <ConferirNoDia roteiro={roteiro} hoje={dateInTz(agoraMs, roteiro.viagem.embarque_fuso)} />
       {primeiroJapao && (
         <button type="button" className={`previa cartao-toy mundo-${primeiroJapao.mundo}`} onClick={() => setDataEscolhida(primeiroJapao.data)}>
           <span className="previa-rotulo">Prévia da primeira fase</span>

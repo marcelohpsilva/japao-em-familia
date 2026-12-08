@@ -463,7 +463,8 @@
       "duracao_min": 90,
       "como_pagar": "cartao",
       "hora_inicio": "08:00",
-      "hora_fim": "09:30"
+      "hora_fim": "09:30",
+      "notas": "Confirmar o horário do ônibus na véspera (exemplo)."
     },
     {
       "id": "20261231-02",
@@ -474,7 +475,9 @@
       "critico": false,
       "custo_previsto_jpy": 24000,
       "hora_inicio": "09:30",
-      "hora_fim": "17:00"
+      "hora_fim": "17:00",
+      "link_oficial": "https://example.com/nagashima",
+      "notas": "Conferir o horário de funcionamento e se as montanhas-russas abrem com vento (exemplo)."
     },
     {
       "id": "20270101-01",

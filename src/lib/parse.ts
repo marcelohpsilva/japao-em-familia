@@ -113,6 +113,7 @@ export function parseRoteiro(abas: Record<string, Cell[][]>): Roteiro {
     local: opt(o.local),
     endereco_jp: opt(o.endereco_jp),
     link_maps: opt(o.link_maps),
+    link_oficial: opt(o.link_oficial),
     linha: opt(o.linha),
     de: opt(o.de),
     para: opt(o.para),

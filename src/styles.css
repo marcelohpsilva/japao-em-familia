@@ -564,3 +564,12 @@ a { color: var(--azul); }
 .conversor-atalhos { display: grid; grid-template-columns: repeat(4, 1fr); }
 .conversor-atalhos .btn-mini { padding: 4px 2px; font-size: 0.85rem; }
 .numeros .stat-rotulo { font-size: 0.68rem; }
+
+/* ---------- Item 7: Conferir no dia ---------- */
+.conferir { border-left-width: 9px; border-left-color: var(--azul); margin-bottom: 14px; }
+.lista-conferir { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lista-conferir li { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.conferir-item { width: 100%; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-height: 44px; }
+.conferir-quando { font-size: 0.85rem; font-weight: 800; color: var(--azul); text-transform: uppercase; letter-spacing: 0.03em; }
+.conferir-titulo { font-weight: 800; }
+.conferir-notas { font-size: 0.92rem; color: var(--texto-suave); }

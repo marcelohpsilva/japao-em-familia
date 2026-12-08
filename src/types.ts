@@ -48,6 +48,8 @@ export interface Item {
   local?: string;
   endereco_jp?: string;
   link_maps?: string;
+  /** site oficial para conferir horário/funcionamento (abre fora do app) */
+  link_oficial?: string;
   linha?: string;
   de?: string;
   para?: string;

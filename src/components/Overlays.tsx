@@ -165,6 +165,9 @@ export function ItemSheet({ item, onFechar }: { item: Item | null; onFechar(): v
             {item.comprovante && (
               <button type="button" className="btn" onClick={() => ui.abrirComprovante(item.comprovante!)}>🎫 Comprovante</button>
             )}
+            {item.link_oficial && (
+              <a className="btn" href={item.link_oficial} target="_blank" rel="noreferrer">🌐 Site oficial ↗</a>
+            )}
             {item.link_maps && (
               <a className="btn" href={item.link_maps} target="_blank" rel="noreferrer">📍 Abrir no Maps</a>
             )}
