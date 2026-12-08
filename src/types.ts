@@ -7,7 +7,9 @@ export type TipoItem =
   | 'voo' | 'transporte' | 'atracao' | 'parque' | 'refeicao'
   | 'hotel' | 'servico' | 'compras' | 'livre';
 export type StatusItem =
-  | 'comprado' | 'reservado' | 'contratar_no_japao' | 'a_confirmar' | 'a_reservar' | 'ideia';
+  | 'comprado' | 'reservado' | 'contratar_no_japao' | 'a_confirmar' | 'a_reservar' | 'ideia'
+  /** some do app: o parse descarta a linha */
+  | 'descartado';
 export type ComoPagar = 'ic' | 'dinheiro' | 'cartao' | 'incluso' | 'ja_pago';
 
 export interface Viagem {

@@ -66,14 +66,19 @@ const O_QUE_FALTA: Record<string, string> = {
   contratar_no_japao: 'Falta comprar ou contratar lá no Japão.',
 };
 
-/** Pendência: mostra o que falta e permite concluir (grava o novo status na planilha). */
-function BlocoPendencia({ item, onConcluida }: { item: Item; onConcluida(): void }) {
+/**
+ * Pendência: mostra o que falta e permite concluir (grava o novo status na planilha).
+ * Com promover, serve para uma ideia virar item da linha do tempo (mesma gravação, mesma confirmação).
+ */
+function BlocoPendencia({ item, onConcluida, promover = false }: { item: Item; onConcluida(): void; promover?: boolean }) {
   const { podeEditar, fonte, online, concluirPendencia } = useStore();
   const ui = useUi();
   const [escolha, setEscolha] = useState<StatusItem | null>(null);
   const [gravando, setGravando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const opcoes: StatusItem[] = item.status === 'contratar_no_japao' ? ['comprado', 'reservado'] : ['reservado', 'comprado'];
+  const opcoes: StatusItem[] = promover
+    ? ['contratar_no_japao', 'reservado', 'comprado']
+    : item.status === 'contratar_no_japao' ? ['comprado', 'reservado'] : ['reservado', 'comprado'];
   const pode = fonte === 'demo' || podeEditar;
 
   const confirmar = () => {
@@ -85,7 +90,8 @@ function BlocoPendencia({ item, onConcluida }: { item: Item; onConcluida(): void
       setGravando(false);
       if (r.ok) {
         vibrar(60);
-        ui.aviso(fonte === 'demo' ? '✓ Pendência concluída (modo exemplo: só neste aparelho)' : '✓ Pendência concluída. Planilha atualizada!');
+        const feito = promover ? '✓ Ideia promovida a item' : '✓ Pendência concluída';
+        ui.aviso(fonte === 'demo' ? `${feito} (modo exemplo: só neste aparelho)` : `${feito}. Planilha atualizada!`);
         onConcluida();
       } else {
         setErro(r.motivo);
@@ -96,23 +102,26 @@ function BlocoPendencia({ item, onConcluida }: { item: Item; onConcluida(): void
   return (
     <section className="pendencia-box">
       <p className="pendencia-titulo">
-        <span className="selo selo-pendente">{TEXTO_STATUS[item.status]}</span> {O_QUE_FALTA[item.status] ?? ''}
+        <span className="selo selo-pendente">{TEXTO_STATUS[item.status]}</span>{' '}
+        {promover ? 'Ainda não está no roteiro do dia.' : O_QUE_FALTA[item.status] ?? ''}
       </p>
       {!pode ? (
-        <p className="legenda" style={{ textAlign: 'left' }}>Só quem pode editar a planilha Roteiro consegue concluir esta pendência.</p>
+        <p className="legenda" style={{ textAlign: 'left' }}>
+          Só quem pode editar a planilha Roteiro consegue {promover ? 'promover esta ideia' : 'concluir esta pendência'}.
+        </p>
       ) : escolha ? (
         <div className="pendencia-confirma">
           <p>
             Gravar <b>{TEXTO_STATUS[escolha]}</b> no status deste item{fonte === 'demo' ? '' : ' na planilha Roteiro'}?
           </p>
           <button type="button" className="btn btn-primario" onClick={confirmar} disabled={gravando}>
-            {gravando ? 'Gravando…' : '✓ Sim, concluir'}
+            {gravando ? 'Gravando…' : promover ? '✓ Sim, promover' : '✓ Sim, concluir'}
           </button>
           <button type="button" className="btn" onClick={() => setEscolha(null)} disabled={gravando}>Cancelar</button>
         </div>
       ) : (
         <>
-          <p className="pendencia-pergunta">Já resolveu? Marque como ficou:</p>
+          <p className="pendencia-pergunta">{promover ? 'Promover a item: como vai ficar?' : 'Já resolveu? Marque como ficou:'}</p>
           <div className="pendencia-opcoes">
             {opcoes.map((o) => (
               <button key={o} type="button" className="btn" disabled={fonte !== 'demo' && !online} onClick={() => setEscolha(o)}>
@@ -120,7 +129,7 @@ function BlocoPendencia({ item, onConcluida }: { item: Item; onConcluida(): void
               </button>
             ))}
           </div>
-          {fonte !== 'demo' && !online && <p className="legenda">Sem internet: conclua quando tiver sinal.</p>}
+          {fonte !== 'demo' && !online && <p className="legenda">Sem internet: {promover ? 'promova' : 'conclua'} quando tiver sinal.</p>}
         </>
       )}
       {erro && <p className="aviso-box">{erro}</p>}
@@ -143,6 +152,7 @@ export function ItemSheet({ item, onFechar }: { item: Item | null; onFechar(): v
             {nomeDoFuso(item.fuso) ? ` (hora de ${nomeDoFuso(item.fuso)})` : ''}
           </p>
           {STATUS_PENDENTE.has(item.status) && <BlocoPendencia key={item.id} item={item} onConcluida={onFechar} />}
+          {item.status === 'ideia' && <BlocoPendencia key={item.id} item={item} onConcluida={onFechar} promover />}
           {item.critico && <p className="selo selo-critico">⚠️ Importante{item.lembrete_min ? ` · lembrete ${item.lembrete_min} min antes` : ''}</p>}
           <dl className="detalhe-lista">
             {item.local && (<><dt>Local</dt><dd>{item.local}</dd></>)}

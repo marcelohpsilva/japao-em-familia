@@ -322,6 +322,15 @@
       "hora_fim": "20:00"
     },
     {
+      "id": "20261229-06",
+      "data": "2026-12-29",
+      "tipo": "atracao",
+      "titulo": "Passeio descartado (não deve aparecer)",
+      "status": "descartado",
+      "critico": false,
+      "hora_inicio": "17:00"
+    },
+    {
       "id": "20261230-01",
       "data": "2026-12-30",
       "tipo": "refeicao",

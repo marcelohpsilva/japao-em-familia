@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Roteiro } from '../types';
-import { cartoesDoDia, KANJI_MUNDO, NOME_MUNDO, PONTOS_DIA_CRITICOS, pontosDoCartao, resumoDoDia, rotuloFase, type Cartao } from '../lib/game';
+import { cartoesDoDia, ideiasDoDia, KANJI_MUNDO, NOME_MUNDO, PONTOS_DIA_CRITICOS, PONTOS_IDEIA, pontosDoCartao, resumoDoDia, rotuloFase, type Cartao } from '../lib/game';
 import { formatDia } from '../lib/time';
 import { useStore } from '../lib/store';
 import { lancarMoeda } from '../lib/hooks';
@@ -36,11 +36,13 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
   const { feitos, marcar, ajustes } = useStore();
   const ui = useUi();
   const [expandido, setExpandido] = useState(false);
+  const [ideiasAbertas, setIdeiasAbertas] = useState(false);
   const [faseConcluida, setFaseConcluida] = useState<number | null>(null);
   const vibrados = useRef(new Set<string>());
 
   const dia = roteiro.dias[idx];
   const cartoes = useMemo(() => cartoesDoDia(roteiro, data), [roteiro, data]);
+  const ideias = useMemo(() => ideiasDoDia(roteiro, data), [roteiro, data]);
 
   const resumo = resumoDoDia(roteiro, dia, feitos);
 
@@ -94,6 +96,15 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
         soltarConfete(ajustes.animReduzidas);
       }, 500);
     }
+  };
+
+  // Ideia feita: só o bônus de moedas, sem estrelas nem fase concluída.
+  const onMarcarIdeia = (c: Cartao) => (feito: boolean, x: number, y: number) => {
+    marcar(c.chave, feito);
+    if (!feito) return;
+    vibrar();
+    pling(ajustes.som);
+    lancarMoeda(x, y, pontosDoCartao(c));
   };
 
   const renderCartao = (c: Cartao) => (
@@ -201,6 +212,35 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
           <div className="vazio">
             <Musubi pose="idle" size={88} />
             <p>{dia.resumo || 'Sem itens neste dia.'}</p>
+          </div>
+        )}
+        {ideias.length > 0 && (
+          <div className="ideias">
+            <button type="button" className="recolhidos" onClick={() => setIdeiasAbertas((v) => !v)} aria-expanded={ideiasAbertas}>
+              💡 Ideias e sugestões do dia ({ideias.length})
+              <span aria-hidden="true">{ideiasAbertas ? '▲' : '▼'}</span>
+            </button>
+            <AnimatePresence initial={false}>
+              {ideiasAbertas && (
+                <motion.div
+                  className="passados"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                >
+                  <p className="legenda">Opcionais: não contam para as estrelas. Fez? Marque e ganhe +{PONTOS_IDEIA} moedas de bônus.</p>
+                  {ideias.map((c) => (
+                    <ItemCard
+                      key={c.chave}
+                      cartao={c}
+                      feito={!!feitos[c.chave]}
+                      momento={c.inicio === undefined ? 'livre' : 'futuro'}
+                      onMarcar={onMarcarIdeia(c)}
+                    />
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         )}
         {resumo.criticos > 0 && (

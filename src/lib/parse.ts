@@ -145,5 +145,10 @@ export function parseRoteiro(abas: Record<string, Cell[][]>): Roteiro {
 
   const diasValidos = dias.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d.data));
   diasValidos.sort((a, b) => a.data.localeCompare(b.data));
-  return { viagem, dias: diasValidos, itens: itens.filter((i) => i.id && i.data), contatos };
+  return limparRoteiro({ viagem, dias: diasValidos, itens: itens.filter((i) => i.id && i.data), contatos });
+}
+
+/** Itens "descartado" não aparecem em lugar nenhum do app (vale também para o modo exemplo). */
+export function limparRoteiro(r: Roteiro): Roteiro {
+  return { ...r, itens: r.itens.filter((i) => i.status !== 'descartado') };
 }

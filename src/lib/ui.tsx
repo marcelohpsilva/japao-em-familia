@@ -48,6 +48,7 @@ export const TEXTO_STATUS: Record<string, string> = {
   a_reservar: 'A reservar',
   a_planejar: 'A planejar',
   ideia: 'Ideia',
+  descartado: 'Descartado',
 };
 
 export const STATUS_PENDENTE = new Set(['contratar_no_japao', 'a_confirmar', 'a_reservar']);
