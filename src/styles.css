@@ -564,3 +564,18 @@ a { color: var(--azul); }
 .conversor-atalhos { display: grid; grid-template-columns: repeat(4, 1fr); }
 .conversor-atalhos .btn-mini { padding: 4px 2px; font-size: 0.85rem; }
 .numeros .stat-rotulo { font-size: 0.68rem; }
+
+/* Pronto para offline (item 8) */
+.pronto-offline .secao-titulo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.pronto-contagem { font-size: 1rem; color: var(--texto-suave); white-space: nowrap; }
+.selo-pronto { background: #15803d; color: #fff; display: inline-block; margin: 0 0 8px; }
+.barra-progresso { height: 12px; border: 2px solid var(--navy); border-radius: 999px; overflow: hidden; background: var(--creme); margin-bottom: 8px; }
+.barra-progresso span { display: block; height: 100%; background: var(--amarelo); transition: width .3s; }
+.lista-pronto { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.lista-pronto .chave { align-items: flex-start; font-weight: 400; padding: 6px 0; }
+.lista-pronto .chave input { flex: none; margin-top: 2px; }
+.lista-pronto small { font-size: 0.85rem; color: var(--texto-suave); }
+.lista-pronto li.ok b { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--texto-suave); }
+.pronto-auto { color: #15803d !important; font-weight: 700; }
+.pronto-acao { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px 38px; }
+.contagem-fato { margin: 10px 96px 0 0; font-size: 0.95rem; line-height: 1.35; color: var(--creme); }

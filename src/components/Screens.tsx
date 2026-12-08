@@ -5,7 +5,8 @@ import { useUi, STATUS_PENDENTE, TEXTO_PAGAR, TEXTO_STATUS, ienes, ICONE_TIPO, l
 import { baixarIcs, itensComLembrete } from '../lib/ics';
 import { BlocoAcoes } from './Acoes';
 import { PainelConquistas } from './Conquistas';
-import { referenciasDoRoteiro } from '../lib/comprovantes';
+import { useDocsNoAparelho } from '../lib/docs';
+import { ProntoOffline } from './ProntoOffline';
 import { NOME_MUNDO, KANJI_MUNDO, NUMERO_MUNDO, resumoDoDia, totalMoedas, fusoDoItem, cartoesDoDia } from '../lib/game';
 import { dateInTz, formatDia, TZ_JAPAO, zonedToEpoch } from '../lib/time';
 import { haQuanto } from '../lib/hooks';
@@ -75,6 +76,7 @@ export function Hoje({ roteiro, agoraMs, dataEscolhida, setDataEscolhida, irPara
   return (
     <div className="antes">
       <Countdown roteiro={roteiro} agoraMs={agoraMs} />
+      <ProntoOffline />
       {primeiroJapao && (
         <button type="button" className={`previa cartao-toy mundo-${primeiroJapao.mundo}`} onClick={() => setDataEscolhida(primeiroJapao.data)}>
           <span className="previa-rotulo">Prévia da primeira fase</span>
@@ -269,10 +271,7 @@ export function Ajustes() {
   const s = useStore();
   const [baixando, setBaixando] = useState<string | null>(null);
   // Cada nome da coluna "comprovante" → documentos achados nas pastas de Viagem-Japao.
-  const relacao = referenciasDoRoteiro(s.roteiro?.itens ?? []).map((ref) => ({ ref, ...s.resolver(ref) }));
-  const arquivos = [...new Map(relacao.flatMap((r) => r.arquivos).map((a) => [a.id, a])).values()];
-  const tamanho = arquivos.reduce((t, a) => t + Number(a.size ?? 0), 0);
-  const jaBaixados = arquivos.filter((a) => s.baixados.has(a.id)).length;
+  const { relacao, arquivos, tamanho, jaBaixados } = useDocsNoAparelho();
   const faltando = relacao.filter((r) => !r.arquivos.length).length;
 
   return (
@@ -361,6 +360,8 @@ export function Ajustes() {
           </details>
         </section>
       )}
+
+      <ProntoOffline />
 
       <section className="cartao-toy bloco">
         <h2 className="secao-titulo">Preferências</h2>
