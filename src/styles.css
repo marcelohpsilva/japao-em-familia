@@ -702,3 +702,4 @@ a { color: var(--azul); }
 .pronto-auto { color: #15803d !important; font-weight: 700; }
 .pronto-acao { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px 38px; }
 .contagem-fato { margin: 10px 96px 0 0; font-size: 0.95rem; line-height: 1.35; color: var(--creme); }
+.cambio-fixo { color: var(--vermelho); font-weight: 700; }

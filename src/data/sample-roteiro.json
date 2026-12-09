@@ -7,7 +7,9 @@
     "inicio_japao": "2026-12-29",
     "fim_viagem": "2027-01-12",
     "moeda_local": "JPY",
-    "versao_export": "2026-11-23"
+    "versao_export": "2026-11-23",
+    "cambio_jpy_cad": 112.5,
+    "cambio_data": "2026-12-08"
   },
   "dias": [
     {
@@ -357,7 +359,12 @@
       "local": "Universal City Station",
       "link_maps": "https://www.google.com/maps/search/?api=1&query=Universal%20City%20Station",
       "hora_inicio": "07:45",
-      "hora_fim": "08:20"
+      "hora_fim": "08:20",
+      "taxi_min": 25,
+      "taxi_jpy": 4800,
+      "publico_min": 35,
+      "publico_jpy": 1050,
+      "publico_rota": "Trem JR (exemplo), 1 baldeação"
     },
     {
       "id": "20261230-03",

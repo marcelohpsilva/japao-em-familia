@@ -46,6 +46,23 @@ function normNum(v: Cell): number | undefined {
   return Number.isFinite(n) ? n : undefined;
 }
 
+/** Número decimal com vírgula ou ponto ("115,6", "115.6", "1.234,5", "1,234.5"). Inválido ou ≤ 0 = undefined. */
+export function numeroDecimal(v: Cell): number | undefined {
+  if (typeof v === 'number') return Number.isFinite(v) && v > 0 ? v : undefined;
+  let s = str(v).replace(/[^\d,.-]/g, '');
+  if (!s) return undefined;
+  const virgula = s.lastIndexOf(',');
+  const ponto = s.lastIndexOf('.');
+  if (virgula >= 0 && ponto >= 0) {
+    // O separador que vem por último é o decimal; o outro é de milhar.
+    s = virgula > ponto ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  } else if (virgula >= 0) {
+    s = s.replace(',', '.');
+  }
+  const n = Number(s);
+  return Number.isFinite(n) && n > 0 ? n : undefined;
+}
+
 function simNao(v: Cell): boolean {
   if (typeof v === 'boolean') return v;
   return str(v).toLowerCase() === 'sim';
@@ -85,6 +102,8 @@ export function parseRoteiro(abas: Record<string, Cell[][]>): Roteiro {
     fim_viagem: normData(kv.fim_viagem),
     moeda_local: str(kv.moeda_local) || 'JPY',
     versao_export: normData(kv.versao_export),
+    cambio_jpy_cad: numeroDecimal(kv.cambio_jpy_cad),
+    cambio_data: kv.cambio_data !== undefined && str(kv.cambio_data) ? normData(kv.cambio_data) : undefined,
   };
 
   const dias: Dia[] = rowsToObjects(abas['Dias'] ?? []).map((o) => ({
