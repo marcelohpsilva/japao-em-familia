@@ -15,6 +15,8 @@ import { ProgressoParque, SilhuetaParque } from './CabecalhoParque';
 import { parqueDoDia } from '../lib/parques';
 import { premierDoDia } from '../lib/premier';
 import { AssistentePremier } from './AssistentePremier';
+import { SePerder } from './SePerder';
+import { pontoEncontroDoDia } from '../lib/seperder';
 import { fusoDoDia, horaDecimal } from '../lib/temas';
 
 interface Props {
@@ -45,6 +47,7 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
   const [ideiasAbertas, setIdeiasAbertas] = useState(false);
   const [fechadosAbertos, setFechadosAbertos] = useState(false);
   const [faseConcluida, setFaseConcluida] = useState<number | null>(null);
+  const [perdidoAberto, setPerdidoAberto] = useState(false);
   const vibrados = useRef(new Set<string>());
   const bannerRef = useRef<HTMLDivElement>(null);
   const bannerVisivel = useVisivelNaTela(bannerRef);
@@ -91,6 +94,7 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
   const entrouNoDia = ehHoje && (horaDecimal(agoraMs, fusoDoDia(roteiro, data)) >= 7 || (!!primeiro && !!feitos[primeiro.chave]));
   const mostrarEntrada = entrouNoDia && acoesEntrada.length > 0;
   const premier = useMemo(() => premierDoDia(roteiro, data), [roteiro, data]);
+  const pontoEncontro = pontoEncontroDoDia(roteiro, data);
 
   const momento = (c: Cartao): Momento => {
     if (c.inicio === undefined) return 'livre';
@@ -185,6 +189,10 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
           <Estrelas n={resumo.estrelas} />
         </div>
         {bonus && <ProgressoParque cartoes={cartoes} feitos={feitos} />}
+        <div className="dia-encontro">
+          {pontoEncontro && <span className="dia-encontro-ponto">📍 Encontro: <b>{pontoEncontro}</b></span>}
+          <button type="button" className="btn-perder" onClick={() => setPerdidoAberto(true)}>🆘 Se a gente se perder</button>
+        </div>
         {dia.dica_do_dia && <p className="dica">💡 {dia.dica_do_dia}</p>}
       </header>
 
@@ -298,6 +306,7 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
         )}
       </section>
 
+      <SePerder roteiro={roteiro} dia={dia} aberta={perdidoAberto} onFechar={() => setPerdidoAberto(false)} />
       <StageClear estrelas={faseConcluida} rotulo={rotuloFase(dia)} onFechar={() => setFaseConcluida(null)} />
     </div>
   );

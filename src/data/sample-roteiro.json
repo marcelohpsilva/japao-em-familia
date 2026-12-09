@@ -382,7 +382,8 @@
       "como_pagar": "ja_pago",
       "notas": "Entrar pela fila da direita.",
       "hora_inicio": "08:30",
-      "hora_fim": "20:00"
+      "hora_fim": "20:00",
+      "ponto_encontro": "Em frente ao globo da entrada (exemplo)"
     },
     {
       "id": "20261230-10",
@@ -531,7 +532,8 @@
       "critico": true,
       "hora_inicio": "08:30",
       "hora_fim": "20:00",
-      "como_pagar": "ja_pago"
+      "como_pagar": "ja_pago",
+      "ponto_encontro": "Em frente ao globo da entrada (exemplo)"
     },
     {
       "id": "20270102-02",
@@ -696,7 +698,8 @@
       "comprovante": "2027-01-07_ingresso_disneysea.pdf",
       "hora_inicio": "08:00",
       "hora_fim": "21:00",
-      "codigo_reserva": "A00000000000 (exemplo)"
+      "codigo_reserva": "A00000000000 (exemplo)",
+      "ponto_encontro": "Em frente ao vulcão (exemplo)"
     },
     {
       "id": "20270107-02",
@@ -750,7 +753,8 @@
       "critico": true,
       "comprovante": "2027-01-08_ingresso_disneyland.pdf",
       "hora_inicio": "08:00",
-      "hora_fim": "21:00"
+      "hora_fim": "21:00",
+      "ponto_encontro": "Em frente ao castelo (exemplo)"
     },
     {
       "id": "20270108-04",
@@ -913,6 +917,18 @@
       "nome": "Resort do Lago (exemplo)",
       "tipo": "hotel",
       "notas": "Só aceita cartão"
+    },
+    {
+      "nome": "Adulto 1 (exemplo)",
+      "tipo": "familia",
+      "telefone": "+1 000-000-0001",
+      "notas": "Telefone fictício"
+    },
+    {
+      "nome": "Adulto 2 (exemplo)",
+      "tipo": "familia",
+      "telefone": "+1 000-000-0002",
+      "notas": "Telefone fictício"
     },
     {
       "nome": "Hotel Baía (exemplo)",

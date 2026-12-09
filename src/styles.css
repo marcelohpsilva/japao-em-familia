@@ -822,3 +822,29 @@ a { color: var(--azul); }
 [data-tema='neon'] .premier-nome { color: var(--texto); }
 [data-tema='neon'] .premier-porque { color: #CBD5E1; }
 [data-tema='neon'] .premier-fechada { color: #fca5a5; }
+
+/* ---------- Item 14: ponto de encontro e "Se a gente se perder" ---------- */
+.dia-encontro { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.dia-encontro-ponto { flex: 1 1 100%; background: rgba(255, 246, 229, 0.95); color: var(--navy); border-radius: 12px; padding: 6px 10px; font-weight: 700; font-size: 0.95rem; }
+.btn-perder {
+  min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 2.5px solid var(--navy); background: var(--branco); color: #b91c1c;
+  font: inherit; font-weight: 800; font-size: 0.95rem; box-shadow: var(--sombra-peq); cursor: pointer;
+}
+.btn-perder:active { transform: translateY(3px); box-shadow: none; }
+.perder-bloco { border: 2.5px solid var(--navy); border-radius: 14px; padding: 10px 12px; margin-top: 12px; background: var(--creme); }
+.perder-bloco h3 { margin: 0 0 6px; font-size: 1rem; }
+.perder-ponto { background: var(--amarelo); }
+.perder-grande { margin: 0; font-size: 1.25rem; font-weight: 800; }
+.perder-jp { font-family: var(--f-jp); font-size: 1.35rem; font-weight: 700; line-height: 1.5; margin: 6px 0; }
+.perder-romaji { margin: 0; font-style: italic; color: var(--texto-suave); font-size: 0.92rem; }
+.perder-pt { margin: 4px 0 0; font-weight: 700; }
+.perder-fones { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.perder-fones li { display: flex; flex-direction: column; }
+.perder-nome { font-weight: 800; }
+.perder-numero { font-size: 1.5rem; font-weight: 800; color: var(--navy); letter-spacing: 0.02em; min-height: 44px; display: inline-flex; align-items: center; }
+[data-tema='neon'] .dia-encontro-ponto { background-color: #0f1830; color: var(--texto); border: 2px solid #475569; }
+[data-tema='neon'] .btn-perder { background-color: #151f38; color: #fca5a5; border-color: #fca5a5; }
+[data-tema='neon'] .perder-bloco { background-color: #0f1830; border-color: #475569; }
+[data-tema='neon'] .perder-ponto { background-color: #151f38; border-color: #FACC15; }
+[data-tema='neon'] .perder-numero { color: var(--texto); }
+[data-tema='neon'] .perder-romaji { color: #CBD5E1; }
