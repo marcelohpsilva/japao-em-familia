@@ -382,7 +382,9 @@
       "como_pagar": "ja_pago",
       "notas": "Entrar pela fila da direita.",
       "hora_inicio": "08:30",
-      "hora_fim": "20:00"
+      "hora_fim": "20:00",
+      "ponto_encontro": "Em frente ao globo da entrada (exemplo)",
+      "levar": "bateria externa; capa de chuva"
     },
     {
       "id": "20261230-10",
@@ -531,7 +533,9 @@
       "critico": true,
       "hora_inicio": "08:30",
       "hora_fim": "20:00",
-      "como_pagar": "ja_pago"
+      "como_pagar": "ja_pago",
+      "ponto_encontro": "Em frente ao globo da entrada (exemplo)",
+      "levar": "bateria externa"
     },
     {
       "id": "20270102-02",
@@ -563,9 +567,11 @@
       "lembrete_min": 45,
       "local": "Recepção do hotel",
       "comprovante": "2027-01-04_recibo_yamato-malas.jpg",
-      "notas": "Até as 12h!",
+      "notas": "3 malas (exemplo).",
       "hora_inicio": "09:30",
-      "hora_fim": "10:00"
+      "hora_fim": "10:00",
+      "como_pagar": "dinheiro",
+      "custo_previsto_jpy": 9480
     },
     {
       "id": "20270104-02",
@@ -608,7 +614,18 @@
       "local": "Resort do Lago (exemplo)",
       "notas": "Só aceita cartão.",
       "hora_inicio": "15:00",
-      "hora_fim": "15:30"
+      "hora_fim": "15:30",
+      "como_pagar": "cartao",
+      "aviso": "Imposto da cidade: só cartão (exemplo)."
+    },
+    {
+      "id": "20270104-05",
+      "data": "2027-01-04",
+      "tipo": "refeicao",
+      "titulo": "Lanche na estação (exemplo)",
+      "status": "comprado",
+      "critico": false,
+      "como_pagar": "dinheiro"
     },
     {
       "id": "20270105-01",
@@ -618,7 +635,8 @@
       "status": "a_confirmar",
       "critico": false,
       "hora_inicio": "09:00",
-      "hora_fim": "17:00"
+      "hora_fim": "17:00",
+      "levar": "kairo (aquecedor de bolso); agasalho; luvas"
     },
     {
       "id": "20270105-02",
@@ -671,7 +689,8 @@
       "como_pagar": "ic",
       "baldeacao_info": "Sentido Nishi-Funabashi, direto (exemplo)",
       "hora_inicio": "14:00",
-      "hora_fim": "14:30"
+      "hora_fim": "14:30",
+      "levar": "calça que dobre acima do joelho (anda-se na água)"
     },
     {
       "id": "20270106-04",
@@ -696,7 +715,9 @@
       "comprovante": "2027-01-07_ingresso_disneysea.pdf",
       "hora_inicio": "08:00",
       "hora_fim": "21:00",
-      "codigo_reserva": "A00000000000 (exemplo)"
+      "codigo_reserva": "A00000000000 (exemplo)",
+      "ponto_encontro": "Em frente ao vulcão (exemplo)",
+      "levar": "bateria externa; cartão para o Premier Access"
     },
     {
       "id": "20270107-02",
@@ -709,6 +730,62 @@
       "notas": "Só no app oficial, depois de entrar no parque (exemplo)."
     },
     {
+      "id": "20270107-03",
+      "data": "2027-01-07",
+      "tipo": "atracao",
+      "titulo": "Premier Access: Montanha gelada (exemplo)",
+      "status": "comprado",
+      "critico": false,
+      "gatilho": "premier_access",
+      "custo_previsto_jpy": 2500,
+      "notas": "Esgota por volta das 9h30 (exemplo)."
+    },
+    {
+      "id": "20270107-04",
+      "data": "2027-01-07",
+      "tipo": "atracao",
+      "titulo": "Premier Access: Voo panorâmico (exemplo)",
+      "status": "comprado",
+      "critico": false,
+      "gatilho": "premier_access",
+      "custo_previsto_jpy": 2500,
+      "notas": "Fila média longa à tarde (exemplo)."
+    },
+    {
+      "id": "20270107-05",
+      "data": "2027-01-07",
+      "tipo": "atracao",
+      "titulo": "Premier Access: Viagem ao centro da terra (exemplo)",
+      "status": "ideia",
+      "critico": false,
+      "gatilho": "premier_access",
+      "custo_previsto_jpy": 2000,
+      "notas": "Ver a fila no app antes de pagar (exemplo)."
+    },
+    {
+      "id": "20270107-06",
+      "data": "2027-01-07",
+      "tipo": "transporte",
+      "titulo": "Caminhada até o restaurante (exemplo)",
+      "status": "comprado",
+      "critico": false,
+      "hora_inicio": "17:35",
+      "hora_fim": "17:50",
+      "duracao_min": 15,
+      "como_pagar": "incluso"
+    },
+    {
+      "id": "20270107-07",
+      "data": "2027-01-07",
+      "tipo": "refeicao",
+      "titulo": "Jantar com reserva no parque (exemplo)",
+      "status": "reservado",
+      "critico": true,
+      "hora_inicio": "18:00",
+      "hora_fim": "19:30",
+      "lembrete_min": 30
+    },
+    {
       "id": "20270108-01",
       "data": "2027-01-08",
       "tipo": "parque",
@@ -717,7 +794,9 @@
       "critico": true,
       "comprovante": "2027-01-08_ingresso_disneyland.pdf",
       "hora_inicio": "08:00",
-      "hora_fim": "21:00"
+      "hora_fim": "21:00",
+      "ponto_encontro": "Em frente ao castelo (exemplo)",
+      "levar": "bateria externa; cartão para o Premier Access"
     },
     {
       "id": "20270108-04",
@@ -728,6 +807,28 @@
       "critico": true,
       "gatilho": "entrada",
       "notas": "Só no app oficial, depois de entrar no parque (exemplo)."
+    },
+    {
+      "id": "20270108-05",
+      "data": "2027-01-08",
+      "tipo": "atracao",
+      "titulo": "Premier Access: Conto de fadas no castelo (exemplo)",
+      "status": "comprado",
+      "critico": false,
+      "gatilho": "premier_access",
+      "custo_previsto_jpy": 2500,
+      "notas": "Fila média longa (exemplo)."
+    },
+    {
+      "id": "20270108-06",
+      "data": "2027-01-08",
+      "tipo": "atracao",
+      "titulo": "Premier Access: Casa assombrada (exemplo)",
+      "status": "fechado",
+      "critico": false,
+      "gatilho": "premier_access",
+      "custo_previsto_jpy": 2000,
+      "notas": "Em reforma neste dia (exemplo)."
     },
     {
       "id": "20270108-02",
@@ -779,6 +880,32 @@
       "custo_previsto_jpy": 12000,
       "hora_inicio": "10:00",
       "hora_fim": "10:30"
+    },
+    {
+      "id": "20270111-02",
+      "data": "2027-01-11",
+      "tipo": "transporte",
+      "titulo": "Metrô até o restaurante (exemplo)",
+      "status": "comprado",
+      "critico": false,
+      "hora_inicio": "16:45",
+      "hora_fim": "17:05",
+      "linha": "Linha amarela (exemplo)",
+      "de": "Hotel",
+      "para": "Restaurante",
+      "duracao_min": 20,
+      "como_pagar": "ic"
+    },
+    {
+      "id": "20270111-03",
+      "data": "2027-01-11",
+      "tipo": "refeicao",
+      "titulo": "Jantar com reserva (exemplo)",
+      "status": "reservado",
+      "critico": true,
+      "hora_inicio": "17:15",
+      "hora_fim": "18:45",
+      "lembrete_min": 30
     },
     {
       "id": "20270112-01",
@@ -858,6 +985,18 @@
       "nome": "Resort do Lago (exemplo)",
       "tipo": "hotel",
       "notas": "Só aceita cartão"
+    },
+    {
+      "nome": "Adulto 1 (exemplo)",
+      "tipo": "familia",
+      "telefone": "+1 000-000-0001",
+      "notas": "Telefone fictício"
+    },
+    {
+      "nome": "Adulto 2 (exemplo)",
+      "tipo": "familia",
+      "telefone": "+1 000-000-0002",
+      "notas": "Telefone fictício"
     },
     {
       "nome": "Hotel Baía (exemplo)",

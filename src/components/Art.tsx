@@ -1,12 +1,32 @@
-// Arte provisória em SVG, original, até chegarem as imagens do Gemini.
-// Musubi: um onigiri aventureiro com faixa vermelha na cabeça e mochila vermelha.
+// Arte original em SVG.
+// Musubi: um onigiri aventureiro. V4: roupa por contexto + expressão por cima, em camadas
+// sobre o mesmo corpo. Prioridade de quem chama: alerta > feliz > roupa do contexto.
 
 type Pose = 'idle' | 'jump' | 'sleep';
-/** Roupa por contexto (camada por cima do mesmo corpo). 'viagem' = mala e passaporte, antes do embarque. */
-export type Roupa = 'padrao' | 'viagem';
+/** Roupa por contexto. 'viagem' = mala e passaporte, antes do embarque. */
+export type Roupa = 'padrao' | 'viagem' | 'parque' | 'inverno' | 'trem' | 'fome' | 'dormindo';
+export type Expressao = 'neutra' | 'feliz' | 'alerta';
 
-export function Musubi({ pose = 'idle', size = 96, className, roupa = 'padrao' }: { pose?: Pose; size?: number; className?: string; roupa?: Roupa }) {
-  const olhosFechados = pose !== 'idle';
+const N = '#14183F';
+
+export function Musubi({
+  pose = 'idle',
+  size = 96,
+  className,
+  roupa = 'padrao',
+  expressao = 'neutra',
+}: {
+  pose?: Pose;
+  size?: number;
+  className?: string;
+  roupa?: Roupa;
+  expressao?: Expressao;
+}) {
+  // A expressão manda na pose: feliz pula, dormindo fecha os olhos.
+  const p: Pose = expressao === 'feliz' ? 'jump' : roupa === 'dormindo' && expressao === 'neutra' ? 'sleep' : pose;
+  const olhosFechados = p !== 'idle' && expressao !== 'alerta';
+  const olhosEstrela = roupa === 'parque' && expressao === 'neutra' && p === 'idle';
+  const mini = size <= 32;
   return (
     <svg
       viewBox="0 0 120 120"
@@ -15,78 +35,154 @@ export function Musubi({ pose = 'idle', size = 96, className, roupa = 'padrao' }
       className={className}
       role="img"
       aria-label="Musubi, o mascote"
+      aria-hidden={mini ? true : undefined}
     >
-      {pose === 'jump' && (
-        <g fill="#FFC72C" stroke="#14183F" strokeWidth="2">
+      {p === 'jump' && (
+        <g fill="#FFC72C" stroke={N} strokeWidth="2">
           <path d="M14 30l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" />
           <path d="M104 22l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" />
         </g>
       )}
       {/* mochila */}
-      <rect x="78" y="58" width="24" height="34" rx="8" fill="#D62D20" stroke="#14183F" strokeWidth="4" />
+      {roupa !== 'dormindo' && <rect x="78" y="58" width="24" height="34" rx="8" fill="#D62D20" stroke={N} strokeWidth="4" />}
       {/* braços */}
-      {pose === 'jump' ? (
+      {p === 'jump' ? (
         <>
-          <path d="M30 64 L16 42" stroke="#14183F" strokeWidth="8" strokeLinecap="round" />
-          <path d="M90 64 L104 42" stroke="#14183F" strokeWidth="8" strokeLinecap="round" />
+          <path d="M30 64 L16 42" stroke={N} strokeWidth="8" strokeLinecap="round" />
+          <path d="M90 64 L104 42" stroke={N} strokeWidth="8" strokeLinecap="round" />
         </>
-      ) : pose === 'idle' ? (
-        <path d="M92 66 L106 52" stroke="#14183F" strokeWidth="8" strokeLinecap="round" />
+      ) : p === 'idle' ? (
+        <path d="M92 66 L106 52" stroke={N} strokeWidth="8" strokeLinecap="round" />
       ) : null}
       {/* corpo de onigiri */}
       <path
         d="M60 14 C70 14 78 22 86 36 C96 54 102 70 100 84 C98 98 84 104 60 104 C36 104 22 98 20 84 C18 70 24 54 34 36 C42 22 50 14 60 14 Z"
         fill="#FFFFFF"
-        stroke="#14183F"
+        stroke={N}
         strokeWidth="5"
         strokeLinejoin="round"
       />
-      {/* faixa vermelha */}
-      <path d="M38 34 Q60 26 82 34 L84 41 Q60 33 36 41 Z" fill="#D62D20" stroke="#14183F" strokeWidth="3" />
-      <path d="M82 36 l12 -6 l-2 10 z" fill="#D62D20" stroke="#14183F" strokeWidth="3" strokeLinejoin="round" />
+      {/* cabeça: faixa vermelha (padrão) ou chapéu da roupa */}
+      {roupa === 'parque' ? (
+        <g stroke={N} strokeWidth="3" strokeLinejoin="round">
+          <path d="M34 40 Q36 16 60 14 Q84 16 86 40 Z" fill="#D62D20" />
+          <path d="M80 38 Q98 36 104 44 Q92 46 80 44 Z" fill="#D62D20" />
+          <path d="M60 20l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="#FFC72C" strokeWidth="1.6" />
+        </g>
+      ) : roupa === 'trem' ? (
+        <g stroke={N} strokeWidth="3" strokeLinejoin="round">
+          <path d="M36 38 L40 20 Q60 12 80 20 L84 38 Z" fill="#1E3A8A" />
+          <rect x="32" y="36" width="56" height="7" rx="3" fill="#0F172A" />
+          <circle cx="60" cy="28" r="4" fill="#FFC72C" strokeWidth="1.6" />
+        </g>
+      ) : roupa === 'dormindo' ? (
+        <g stroke={N} strokeWidth="3" strokeLinejoin="round">
+          <path d="M36 40 Q44 12 74 14 Q96 18 104 36 Q84 30 84 40 Z" fill="#60A5FA" />
+          <path d="M36 40 Q60 34 84 40" fill="none" stroke="#F8FAFC" strokeWidth="6" />
+          <circle cx="104" cy="38" r="7" fill="#F8FAFC" />
+        </g>
+      ) : (
+        <>
+          <path d="M38 34 Q60 26 82 34 L84 41 Q60 33 36 41 Z" fill="#D62D20" stroke={N} strokeWidth="3" />
+          <path d="M82 36 l12 -6 l-2 10 z" fill="#D62D20" stroke={N} strokeWidth="3" strokeLinejoin="round" />
+        </>
+      )}
       {/* nori */}
-      <rect x="38" y="76" width="44" height="28" rx="4" fill="#14183F" />
+      <rect x="38" y="76" width="44" height="28" rx="4" fill={N} />
       {/* olhos */}
-      {olhosFechados ? (
-        <g stroke="#14183F" strokeWidth="4" strokeLinecap="round" fill="none">
+      {olhosEstrela ? (
+        <g fill="#FFC72C" stroke={N} strokeWidth="1.8" strokeLinejoin="round">
+          <path d="M49 50l2.2 4.6 5 .6-3.7 3.5.9 5-4.4-2.4-4.4 2.4.9-5-3.7-3.5 5-.6z" />
+          <path d="M71 50l2.2 4.6 5 .6-3.7 3.5.9 5-4.4-2.4-4.4 2.4.9-5-3.7-3.5 5-.6z" />
+        </g>
+      ) : olhosFechados ? (
+        <g stroke={N} strokeWidth="4" strokeLinecap="round" fill="none">
           <path d="M44 58 q5 -5 10 0" />
           <path d="M66 58 q5 -5 10 0" />
         </g>
       ) : (
-        <g fill="#14183F">
+        <g fill={N}>
           <ellipse cx="49" cy="57" rx="5" ry="6.5" />
           <ellipse cx="71" cy="57" rx="5" ry="6.5" />
           <circle cx="51" cy="54.5" r="1.8" fill="#fff" />
           <circle cx="73" cy="54.5" r="1.8" fill="#fff" />
         </g>
       )}
-      {/* bochechas */}
-      <ellipse cx="40" cy="66" rx="6" ry="3.5" fill="#ff9aa2" />
-      <ellipse cx="80" cy="66" rx="6" ry="3.5" fill="#ff9aa2" />
+      {/* sobrancelhas de alerta */}
+      {expressao === 'alerta' && (
+        <g stroke={N} strokeWidth="3.5" strokeLinecap="round">
+          <path d="M42 46 L55 49" />
+          <path d="M78 46 L65 49" />
+        </g>
+      )}
+      {/* bochechas (mais rosadas no frio) */}
+      <ellipse cx="40" cy="66" rx={roupa === 'inverno' ? 8 : 6} ry={roupa === 'inverno' ? 5 : 3.5} fill={roupa === 'inverno' ? '#fb7185' : '#ff9aa2'} />
+      <ellipse cx="80" cy="66" rx={roupa === 'inverno' ? 8 : 6} ry={roupa === 'inverno' ? 5 : 3.5} fill={roupa === 'inverno' ? '#fb7185' : '#ff9aa2'} />
       {/* boca */}
-      {pose === 'sleep' ? (
-        <ellipse cx="60" cy="68" rx="3" ry="2" fill="#14183F" />
+      {expressao === 'alerta' ? (
+        <ellipse cx="60" cy="69" rx="4" ry="4.5" fill={N} />
+      ) : expressao === 'feliz' ? (
+        <path d="M52 64 q8 12 16 0 z" fill="#D62D20" stroke={N} strokeWidth="3" strokeLinejoin="round" />
+      ) : p === 'sleep' ? (
+        <ellipse cx="60" cy="68" rx="3" ry="2" fill={N} />
       ) : (
-        <path d="M54 66 q6 6 12 0" stroke="#14183F" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+        <path d="M54 66 q6 6 12 0" stroke={N} strokeWidth="3.5" fill="none" strokeLinecap="round" />
+      )}
+      {/* cachecol listrado (inverno) */}
+      {roupa === 'inverno' && (
+        <g stroke={N} strokeWidth="3" strokeLinejoin="round">
+          <path d="M24 76 Q60 86 96 76 L98 86 Q60 96 22 86 Z" fill="#DC2626" />
+          <path d="M40 80 l-2 10 M56 83 l-1 10 M72 82 l1 10 M86 79 l2 9" stroke="#F8FAFC" strokeWidth="3" />
+          <path d="M30 84 l-6 22 l10 0 l2 -20 Z" fill="#DC2626" />
+        </g>
+      )}
+      {roupa === 'inverno' && !mini && (
+        <g fill="#BFDBFE" stroke={N} strokeWidth="1.2">
+          <path d="M12 20 l2 4 l4 0 l-3 3 l1 4 l-4 -2 l-4 2 l1 -4 l-3 -3 l4 0 z" />
+          <path d="M106 8 l1.5 3 l3 0 l-2.3 2.2 l.8 3 l-3 -1.6 l-3 1.6 l.8 -3 l-2.3 -2.2 l3 0 z" />
+        </g>
+      )}
+      {/* bandeirinha verde (trem) */}
+      {roupa === 'trem' && p === 'idle' && (
+        <g stroke={N} strokeWidth="2.5" strokeLinejoin="round">
+          <path d="M106 52 V22" />
+          <path d="M106 22 L120 27 L106 33 Z" fill="#16A34A" />
+        </g>
+      )}
+      {/* mini Musubi com hashis (fome) */}
+      {roupa === 'fome' && p === 'idle' && (
+        <g stroke={N} strokeWidth="2.5" strokeLinejoin="round">
+          <path d="M100 44 L118 26 M104 46 L120 32" strokeWidth="2.5" />
+          <path d="M108 50 q4 -8 8 0 q2 6 -4 7 q-6 -1 -4 -7 z" fill="#FFFFFF" />
+          <rect x="109" y="53" width="6" height="4" fill={N} stroke="none" />
+        </g>
       )}
       {roupa === 'viagem' && (
         <g strokeLinejoin="round">
           {/* mala de rodinhas ao lado */}
-          <path d="M8 70 v-8 h12 v8" fill="none" stroke="#14183F" strokeWidth="3.5" />
-          <rect x="2" y="70" width="24" height="32" rx="5" fill="#FFC72C" stroke="#14183F" strokeWidth="3.5" />
-          <path d="M8 76 v20 M20 76 v20" stroke="#14183F" strokeWidth="2.5" />
-          <circle cx="7" cy="106" r="3" fill="#14183F" />
-          <circle cx="21" cy="106" r="3" fill="#14183F" />
+          <path d="M8 70 v-8 h12 v8" fill="none" stroke={N} strokeWidth="3.5" />
+          <rect x="2" y="70" width="24" height="32" rx="5" fill="#FFC72C" stroke={N} strokeWidth="3.5" />
+          <path d="M8 76 v20 M20 76 v20" stroke={N} strokeWidth="2.5" />
+          <circle cx="7" cy="106" r="3" fill={N} />
+          <circle cx="21" cy="106" r="3" fill={N} />
           {/* passaporte na mão erguida */}
-          {pose === 'idle' && (
+          {p === 'idle' && (
             <g transform="rotate(-12 106 44)">
-              <rect x="98" y="34" width="16" height="20" rx="2" fill="#7a1f2b" stroke="#14183F" strokeWidth="2.5" />
+              <rect x="98" y="34" width="16" height="20" rx="2" fill="#7a1f2b" stroke={N} strokeWidth="2.5" />
               <circle cx="106" cy="43" r="3.5" fill="none" stroke="#FFC72C" strokeWidth="1.8" />
             </g>
           )}
         </g>
       )}
-      {pose === 'sleep' && (
+      {/* "!" de alerta */}
+      {expressao === 'alerta' && (
+        <g>
+          <circle cx="18" cy="24" r="14" fill="#FFC72C" stroke={N} strokeWidth="3" />
+          <path d="M18 15 v11" stroke={N} strokeWidth="4.5" strokeLinecap="round" />
+          <circle cx="18" cy="32" r="2.6" fill={N} />
+        </g>
+      )}
+      {p === 'sleep' && !mini && (
         <g fill="#1565A6" fontFamily="Baloo 2, sans-serif" fontWeight="800">
           <text x="92" y="24" fontSize="16">z</text>
           <text x="102" y="12" fontSize="12">z</text>
