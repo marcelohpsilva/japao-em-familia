@@ -65,6 +65,8 @@ export interface Item {
   saida_estacao?: string;
   /** wayfinding: onde e como trocar de linha */
   baldeacao_info?: string;
+  /** o que levar para este item (vários separados por ";") */
+  levar?: string;
   /** onde a família se reencontra se alguém se perder (itens de parque/atração) */
   ponto_encontro?: string;
   /** quando a ação acontece sem hora fixa: "entrada" = ao passar a catraca (banner no topo do dia) */
