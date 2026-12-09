@@ -163,3 +163,196 @@ export function CenaContagem({ progresso }: { progresso: number }) {
     </svg>
   );
 }
+
+// ---------- V2: banner panorâmico do mundo ----------
+// Ilustração em camadas (fundo → frente), viewBox 0 0 400 110, traço 2,5.
+// Tudo genérico: avião sem pintura, nuvens sem rosto, torre e castelo em silhueta.
+// As classes .flutua e .balanca animam só com o banner visível (ver styles.css).
+
+const TRACO = '#14183F';
+
+function NuvemPixel({ x, y, s = 1, cor = '#FFFFFF' }: { x: number; y: number; s?: number; cor?: string }) {
+  // nuvem "pixelada": degraus retos, sem rosto
+  const d = 'M0 12 h6 v-6 h6 v-6 h18 v6 h6 v6 h6 v6 h-42 z';
+  return <path d={d} transform={`translate(${x} ${y}) scale(${s})`} fill={cor} stroke={TRACO} strokeWidth={2.5 / s} strokeLinejoin="round" />;
+}
+
+function Estrelinhas({ pontos, cor = '#F8FAFC' }: { pontos: [number, number][]; cor?: string }) {
+  return (
+    <g fill={cor}>
+      {pontos.map(([cx, cy], i) => (
+        <circle key={i} cx={cx} cy={cy} r={i % 3 ? 1.2 : 1.8} opacity={i % 2 ? 0.7 : 0.95} />
+      ))}
+    </g>
+  );
+}
+
+function BannerVoo() {
+  return (
+    <>
+      <rect width="400" height="110" fill="#0F172A" />
+      <rect y="70" width="400" height="40" fill="#1E3A8A" opacity="0.7" />
+      <Estrelinhas pontos={[[20, 14], [60, 30], [96, 10], [150, 22], [210, 12], [250, 34], [300, 16], [350, 28], [380, 10], [120, 48], [330, 52]]} />
+      <g className="flutua">
+        <NuvemPixel x={30} y={64} s={1.1} cor="#E0F2FE" />
+        <NuvemPixel x={290} y={70} s={0.9} cor="#BAE6FD" />
+      </g>
+      {/* trilha pontilhada YVR → ICN → Japão */}
+      <path d="M14 92 Q140 20 260 52 T392 30" fill="none" stroke="#38BDF8" strokeWidth="2.5" strokeDasharray="2 8" strokeLinecap="round" />
+      {[[14, 92], [196, 40], [392, 30]].map(([cx, cy], i) => (
+        <circle key={i} cx={cx} cy={cy} r="4.5" fill="#FACC15" stroke={TRACO} strokeWidth="2" />
+      ))}
+      {/* avião genérico, sem pintura nem logotipo */}
+      <g className="flutua"><g transform="translate(270 50) rotate(-10)">
+        <path d="M-22 0 L20 -3 Q30 0 20 3 Z" fill="#F8FAFC" stroke={TRACO} strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M-2 -2 L-12 -18 L-4 -18 L10 -2 Z M-2 2 L-12 18 L-4 18 L10 2 Z" fill="#CBD5E1" stroke={TRACO} strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M-22 0 L-28 -10 L-18 -2 Z" fill="#CBD5E1" stroke={TRACO} strokeWidth="2.5" strokeLinejoin="round" />
+      </g></g>
+    </>
+  );
+}
+
+function Lanterna({ x, y, cor }: { x: number; y: number; cor: string }) {
+  return (
+    <g className="balanca" style={{ transformOrigin: `${x}px ${y - 8}px` }}>
+      <path d={`M${x} ${y - 10} v4`} stroke={TRACO} strokeWidth="2.5" />
+      <rect x={x - 8} y={y - 6} width="16" height="22" rx="7" fill={cor} stroke={TRACO} strokeWidth="2.5" />
+      <path d={`M${x - 8} ${y + 1} h16 M${x - 8} ${y + 9} h16`} stroke={TRACO} strokeWidth="1.5" opacity="0.6" />
+      <rect x={x - 5} y={y - 8} width="10" height="3" fill={TRACO} />
+      <rect x={x - 5} y={y + 15} width="10" height="3" fill={TRACO} />
+    </g>
+  );
+}
+
+function BannerOsaka() {
+  return (
+    <>
+      <rect width="400" height="110" fill="#FECACA" />
+      <rect y="55" width="400" height="55" fill="#FEF3C7" />
+      <circle cx="330" cy="30" r="16" fill="#FACC15" stroke={TRACO} strokeWidth="2.5" />
+      <g className="flutua"><NuvemPixel x={60} y={14} s={0.9} /><NuvemPixel x={250} y={22} s={0.7} /></g>
+      {/* castelo de Osaka (silhueta genérica), ao fundo */}
+      <g fill="#F8FAFC" stroke={TRACO} strokeWidth="2.5" strokeLinejoin="round">
+        <path d="M150 92 h80 v-14 h-80 z" fill="#94A3B8" />
+        <path d="M160 78 h60 v-12 h-60 z" />
+        <path d="M150 66 L190 52 L230 66 z" fill="#15803D" />
+        <path d="M168 52 h44 v-10 h-44 z" />
+        <path d="M160 42 L190 30 L220 42 z" fill="#15803D" />
+        <path d="M178 30 h24 v-8 h-24 z" />
+        <path d="M172 22 L190 12 L208 22 z" fill="#15803D" />
+        <path d="M186 12 l4 -6 l4 6" fill="#FACC15" />
+      </g>
+      {/* letreiros geométricos de Dotonbori (sem marcas) */}
+      <g stroke={TRACO} strokeWidth="2.5" strokeLinejoin="round">
+        <rect x="20" y="40" width="26" height="56" fill="#DC2626" />
+        <rect x="26" y="48" width="14" height="8" fill="#FACC15" />
+        <rect x="26" y="62" width="14" height="8" fill="#F8FAFC" />
+        <rect x="26" y="76" width="14" height="8" fill="#FACC15" />
+        <rect x="54" y="58" width="40" height="38" fill="#FACC15" />
+        <circle cx="74" cy="77" r="10" fill="#DC2626" />
+        <rect x="300" y="50" width="34" height="46" fill="#F43F5E" />
+        <path d="M306 60 h22 M306 70 h22 M306 80 h22" stroke="#F8FAFC" strokeWidth="3" />
+        <rect x="342" y="34" width="22" height="62" fill="#2563EB" />
+        <rect x="346" y="40" width="14" height="14" fill="#FACC15" />
+      </g>
+      {/* rio e corda das lanternas */}
+      <rect y="96" width="400" height="14" fill="#1E3A8A" stroke={TRACO} strokeWidth="2.5" />
+      <path d="M100 18 Q150 34 200 18 T300 18" fill="none" stroke={TRACO} strokeWidth="2" />
+      <Lanterna x={118} y={34} cor="#DC2626" />
+      <Lanterna x={160} y={36} cor="#F8FAFC" />
+      <Lanterna x={240} y={34} cor="#DC2626" />
+      <Lanterna x={282} y={30} cor="#FACC15" />
+    </>
+  );
+}
+
+function BannerFuji() {
+  return (
+    <>
+      <rect width="400" height="110" fill="#BFDBFE" />
+      <circle cx="300" cy="44" r="20" fill="#DC2626" stroke={TRACO} strokeWidth="2.5" />
+      <g className="flutua"><NuvemPixel x={40} y={18} s={0.8} /><NuvemPixel x={330} y={12} s={0.6} /></g>
+      {/* Monte Fuji nevado */}
+      <path d="M90 96 L200 18 L310 96 Z" fill="#2563EB" stroke={TRACO} strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M170 40 L200 18 L230 40 L218 36 L208 44 L200 36 L192 44 L182 36 Z" fill="#F8FAFC" stroke={TRACO} strokeWidth="2.5" strokeLinejoin="round" />
+      {/* vapor do onsen */}
+      <g className="flutua" fill="none" stroke="#F8FAFC" strokeWidth="2.5" strokeLinecap="round" opacity="0.9">
+        <path d="M44 80 q-6 -8 0 -16 q6 -8 0 -16" />
+        <path d="M58 82 q-6 -8 0 -16 q6 -8 0 -16" />
+      </g>
+      <rect x="30" y="82" width="40" height="10" rx="4" fill="#94A3B8" stroke={TRACO} strokeWidth="2.5" />
+      {/* ondas no estilo das gravuras antigas (domínio público) */}
+      <path
+        d="M0 98 Q20 80 40 94 Q50 84 62 92 Q84 76 104 96 Q126 82 146 96 Q170 80 190 96 Q214 82 234 96 Q258 78 280 96 Q300 84 318 94 Q340 78 360 96 Q380 84 400 94 V110 H0 Z"
+        fill="#1E3A8A" stroke={TRACO} strokeWidth="2.5" strokeLinejoin="round"
+      />
+      <path d="M62 92 q-4 -4 -10 -2 M146 96 q-4 -4 -10 -2 M234 96 q-4 -4 -10 -2 M318 94 q-4 -4 -10 -2" fill="none" stroke="#F8FAFC" strokeWidth="2.5" strokeLinecap="round" />
+    </>
+  );
+}
+
+function BannerToquio() {
+  return (
+    <>
+      <rect width="400" height="110" fill="#C7D2FE" />
+      <g className="flutua"><NuvemPixel x={20} y={14} s={0.7} cor="#FDF2F8" /><NuvemPixel x={200} y={8} s={0.6} cor="#FDF2F8" /></g>
+      {/* partículas de luz coloridas */}
+      <g className="flutua">
+        {[[60, 40, '#F43F5E'], [110, 28, '#38BDF8'], [170, 46, '#FACC15'], [240, 30, '#F43F5E'], [360, 40, '#38BDF8'], [380, 20, '#FACC15']].map(([cx, cy, cor], i) => (
+          <circle key={i} cx={cx as number} cy={cy as number} r="3" fill={cor as string} stroke={TRACO} strokeWidth="1.2" />
+        ))}
+      </g>
+      {/* torre de treliça (silhueta genérica) */}
+      <g stroke={TRACO} strokeWidth="2.5" strokeLinejoin="round">
+        <path d="M300 92 L318 14 L336 92 Z" fill="#F43F5E" />
+        <path d="M306 66 h24 M310 46 h16 M313 30 h10" stroke="#F8FAFC" strokeWidth="3" />
+        <rect x="306" y="52" width="24" height="6" fill="#F8FAFC" />
+        <path d="M318 14 v-8" />
+      </g>
+      {/* prédios */}
+      <g stroke={TRACO} strokeWidth="2.5" fill="#1E3A8A">
+        <rect x="20" y="50" width="30" height="46" />
+        <rect x="56" y="36" width="24" height="60" fill="#312E81" />
+        <rect x="200" y="44" width="34" height="52" fill="#312E81" />
+        <rect x="350" y="56" width="40" height="40" />
+      </g>
+      <g fill="#FACC15">
+        {[[26, 58], [38, 58], [26, 72], [38, 72], [62, 46], [70, 60], [62, 74], [208, 52], [222, 52], [208, 68], [222, 68], [358, 64], [374, 64]].map(([x, y], i) => (
+          <rect key={i} x={x} y={y} width="6" height="6" />
+        ))}
+      </g>
+      {/* ponte com trem elevado */}
+      <rect x="0" y="80" width="400" height="6" fill="#94A3B8" stroke={TRACO} strokeWidth="2.5" />
+      {[30, 130, 230, 330].map((x) => (
+        <rect key={x} x={x} y="86" width="8" height="12" fill="#94A3B8" stroke={TRACO} strokeWidth="2" />
+      ))}
+      <g className="flutua">
+        <rect x="96" y="66" width="92" height="14" rx="5" fill="#F8FAFC" stroke={TRACO} strokeWidth="2.5" />
+        <path d="M96 76 h92" stroke="#15803D" strokeWidth="3" />
+        {[104, 122, 140, 158].map((x) => (
+          <rect key={x} x={x} y="69" width="12" height="5" fill="#38BDF8" />
+        ))}
+      </g>
+      {/* faixas do cruzamento */}
+      <rect y="98" width="400" height="12" fill="#334155" />
+      <g fill="#F8FAFC">
+        {Array.from({ length: 20 }, (_, i) => (
+          <rect key={i} x={6 + i * 20} y="100" width="10" height="8" />
+        ))}
+      </g>
+    </>
+  );
+}
+
+export function MundoBanner({ mundo, className }: { mundo: 'voo' | 'osaka' | 'fuji' | 'toquio'; tipoDia?: string; className?: string }) {
+  const nome = { voo: 'céu estrelado com avião', osaka: 'castelo e lanternas de Osaka', fuji: 'Monte Fuji e ondas', toquio: 'torre e cruzamento de Tóquio' }[mundo];
+  return (
+    <svg viewBox="0 0 400 110" className={className} preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Cenário: ${nome}`}>
+      {mundo === 'voo' && <BannerVoo />}
+      {mundo === 'osaka' && <BannerOsaka />}
+      {mundo === 'fuji' && <BannerFuji />}
+      {mundo === 'toquio' && <BannerToquio />}
+      <rect width="400" height="110" fill="none" stroke={TRACO} strokeWidth="2.5" />
+    </svg>
+  );
+}

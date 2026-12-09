@@ -4,11 +4,11 @@ import type { Roteiro } from '../types';
 import { cartoesDoDia, fechadosDoDia, ideiasDoDia, KANJI_MUNDO, NOME_MUNDO, PONTOS_DIA_CRITICOS, PONTOS_IDEIA, pontosDoCartao, resumoDoDia, rotuloFase, type Cartao } from '../lib/game';
 import { formatDia } from '../lib/time';
 import { useStore } from '../lib/store';
-import { lancarMoeda } from '../lib/hooks';
+import { lancarMoeda, useVisivelNaTela } from '../lib/hooks';
 import { pling, soltarConfete, vibrar } from '../lib/fx';
 import { useUi } from '../lib/ui';
 import { ItemCard, type Momento } from './ItemCard';
-import { Estrelas, Musubi } from './Art';
+import { Estrelas, MundoBanner, Musubi } from './Art';
 import { StageClear } from './Overlays';
 
 interface Props {
@@ -40,6 +40,8 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
   const [fechadosAbertos, setFechadosAbertos] = useState(false);
   const [faseConcluida, setFaseConcluida] = useState<number | null>(null);
   const vibrados = useRef(new Set<string>());
+  const bannerRef = useRef<HTMLDivElement>(null);
+  const bannerVisivel = useVisivelNaTela(bannerRef);
 
   const dia = roteiro.dias[idx];
   const cartoes = useMemo(() => cartoesDoDia(roteiro, data), [roteiro, data]);
@@ -127,6 +129,9 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
   return (
     <div className={`dia mundo-${dia.mundo}`}>
       <header className={`dia-cabecalho cartao-toy ${bonus ? 'bonus' : ''}`}>
+        <div ref={bannerRef} className={`banner-mundo ${bannerVisivel && !ajustes.animReduzidas ? 'animado' : ''}`}>
+          <MundoBanner mundo={dia.mundo} tipoDia={dia.tipo_dia} />
+        </div>
         <span className="marca-dagua" lang="ja" aria-hidden="true">{KANJI_MUNDO[dia.mundo]}</span>
         <div className="dia-nav">
           <button

@@ -3,11 +3,11 @@ import { useEffect, useState } from 'react';
 import type { Dia, Item, StatusItem } from '../types';
 import { useStore, type ResultadoComprovante } from '../lib/store';
 import { ICONE_TIPO, STATUS_PENDENTE, TEXTO_PAGAR, TEXTO_STATUS, copiar, horaAConfirmar, ienes, nomeDoFuso, useUi } from '../lib/ui';
-import { KANJI_MUNDO, rotuloFase, PONTOS_DIA_CRITICOS } from '../lib/game';
+import { KANJI_MUNDO, NOME_MUNDO, rotuloFase, PONTOS_DIA_CRITICOS } from '../lib/game';
 import { formatDuracao } from '../lib/time';
 import { vibrar } from '../lib/fx';
 import { rotuloArquivo } from '../lib/comprovantes';
-import { Estrelas, Musubi } from './Art';
+import { Estrelas, MundoBanner, Musubi } from './Art';
 import { EtiquetaLinha, FaixaAviso, Wayfinding } from './Wayfinding';
 
 /** Folha que sobe de baixo. */
@@ -358,13 +358,23 @@ export function Comprovante({ nomes, onFechar }: { nomes: string | null; onFecha
   );
 }
 
-/** Abertura de fase: "Mundo 1 · Fase 3" por 1,5 s. Um toque pula. */
-export function StageIntro({ dia, onFim }: { dia: Dia | null; onFim(): void }) {
+/** Abertura de fase (V2): "Mundo 1 · Fase 3 — Osaka" por 1,2 s. Um toque pula. Com animações reduzidas, só texto. */
+export function StageIntro({ dia, onFim, reduzido = false }: { dia: Dia | null; onFim(): void; reduzido?: boolean }) {
   useEffect(() => {
     if (!dia) return;
-    const t = setTimeout(onFim, 1500);
+    const t = setTimeout(onFim, reduzido ? 1800 : 1200);
     return () => clearTimeout(t);
-  }, [dia, onFim]);
+  }, [dia, onFim, reduzido]);
+  const legenda = dia ? `${rotuloFase(dia)} — ${NOME_MUNDO[dia.mundo] ?? dia.mundo}` : '';
+  if (reduzido) {
+    return dia ? (
+      <button type="button" className={`intro intro-estatica mundo-${dia.mundo}`} onClick={onFim} aria-label={`${legenda}. Tocar para pular`}>
+        <p className="intro-kanji" lang="ja">{KANJI_MUNDO[dia.mundo]}</p>
+        <p className="intro-fase">{legenda}</p>
+        <p className="intro-titulo">{dia.titulo}</p>
+      </button>
+    ) : null;
+  }
   return (
     <AnimatePresence>
       {dia && (
@@ -375,16 +385,20 @@ export function StageIntro({ dia, onFim }: { dia: Dia | null; onFim(): void }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          aria-label="Pular abertura"
+          transition={{ duration: 0.15 }}
+          aria-label={`${legenda}. Tocar para pular`}
         >
-          <motion.div initial={{ scale: 0.6, y: 30 }} animate={{ scale: 1, y: 0 }} transition={{ type: 'spring', damping: 12 }}>
+          <div className="intro-banner" aria-hidden="true">
+            <MundoBanner mundo={dia.mundo} />
+          </div>
+          <motion.div initial={{ scale: 0.6, y: 30 }} animate={{ scale: 1, y: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 15 }}>
             <Musubi pose="jump" size={110} />
           </motion.div>
-          <motion.p className="intro-kanji" lang="ja" initial={{ x: -60, opacity: 0 }} animate={{ x: 0, opacity: 1 }}>
+          <motion.p className="intro-kanji" lang="ja" initial={{ x: -60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.25 }}>
             {KANJI_MUNDO[dia.mundo]}
           </motion.p>
-          <motion.p className="intro-fase" initial={{ x: 60, opacity: 0 }} animate={{ x: 0, opacity: 1 }}>
-            {rotuloFase(dia)}
+          <motion.p className="intro-fase" initial={{ x: 60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.25 }}>
+            {legenda}
           </motion.p>
           <p className="intro-titulo">{dia.titulo}</p>
         </motion.button>
