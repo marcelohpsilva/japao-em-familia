@@ -383,7 +383,8 @@
       "notas": "Entrar pela fila da direita.",
       "hora_inicio": "08:30",
       "hora_fim": "20:00",
-      "ponto_encontro": "Em frente ao globo da entrada (exemplo)"
+      "ponto_encontro": "Em frente ao globo da entrada (exemplo)",
+      "levar": "bateria externa; capa de chuva"
     },
     {
       "id": "20261230-10",
@@ -533,7 +534,8 @@
       "hora_inicio": "08:30",
       "hora_fim": "20:00",
       "como_pagar": "ja_pago",
-      "ponto_encontro": "Em frente ao globo da entrada (exemplo)"
+      "ponto_encontro": "Em frente ao globo da entrada (exemplo)",
+      "levar": "bateria externa"
     },
     {
       "id": "20270102-02",
@@ -633,7 +635,8 @@
       "status": "a_confirmar",
       "critico": false,
       "hora_inicio": "09:00",
-      "hora_fim": "17:00"
+      "hora_fim": "17:00",
+      "levar": "kairo (aquecedor de bolso); agasalho; luvas"
     },
     {
       "id": "20270105-02",
@@ -686,7 +689,8 @@
       "como_pagar": "ic",
       "baldeacao_info": "Sentido Nishi-Funabashi, direto (exemplo)",
       "hora_inicio": "14:00",
-      "hora_fim": "14:30"
+      "hora_fim": "14:30",
+      "levar": "calça que dobre acima do joelho (anda-se na água)"
     },
     {
       "id": "20270106-04",
@@ -712,7 +716,8 @@
       "hora_inicio": "08:00",
       "hora_fim": "21:00",
       "codigo_reserva": "A00000000000 (exemplo)",
-      "ponto_encontro": "Em frente ao vulcão (exemplo)"
+      "ponto_encontro": "Em frente ao vulcão (exemplo)",
+      "levar": "bateria externa; cartão para o Premier Access"
     },
     {
       "id": "20270107-02",
@@ -790,7 +795,8 @@
       "comprovante": "2027-01-08_ingresso_disneyland.pdf",
       "hora_inicio": "08:00",
       "hora_fim": "21:00",
-      "ponto_encontro": "Em frente ao castelo (exemplo)"
+      "ponto_encontro": "Em frente ao castelo (exemplo)",
+      "levar": "bateria externa; cartão para o Premier Access"
     },
     {
       "id": "20270108-04",
