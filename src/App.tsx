@@ -10,6 +10,7 @@ import type { Acao } from './lib/financas';
 import { AcaoSheet } from './components/Acoes';
 import { FinancasTela } from './components/FinancasTela';
 import { totalMoedas } from './lib/game';
+import { ceuPorHora, fusoDoDia, horaDecimal, mundoDoDia } from './lib/temas';
 import { UiCtx, type Ui } from './lib/ui';
 import { Moeda, Musubi } from './components/Art';
 import { Comprovante, ItemSheet, StageIntro, Taxi } from './components/Overlays';
@@ -122,10 +123,19 @@ export default function App() {
   const roteiro = s.roteiro;
   const alvo = placarRef.current?.getBoundingClientRect();
 
+  // V1: tema do mundo e céu pela hora. Tela Hoje = dia aberto (ou hoje); outras telas = hoje.
+  const etapa = etapaAtual(roteiro, agoraMs);
+  const dataHoje = etapa.tipo === 'durante' ? etapa.data : null;
+  const dataTema = (aba === 'hoje' ? dataEscolhida : null) ?? dataHoje;
+  const mundo = mundoDoDia(roteiro.dias.find((d) => d.data === dataTema));
+  const fusoCeu = dataTema ? fusoDoDia(roteiro, dataTema) : etapa.tipo === 'antes' ? roteiro.viagem.embarque_fuso : TZ_JAPAO;
+  const ceu = ceuPorHora(horaDecimal(agoraMs, fusoCeu), mundo);
+  const estiloCeu = { '--ceu-topo': ceu.topo, '--ceu-base': ceu.base } as React.CSSProperties;
+
   return (
     <MotionConfig reducedMotion={reduzido ? 'always' : 'user'}>
       <UiCtx.Provider value={ui}>
-        <div className={`app ${reduzido ? 'reduzido' : ''}`}>
+        <div className={`app ${reduzido ? 'reduzido' : ''}`} data-mundo={mundo} data-ceu={ceu.faixa} style={estiloCeu}>
           <header className="topo">
             <span className="topo-nome">
               <span lang="ja" className="kanji">今日</span> {roteiro.viagem.nome_viagem}
@@ -163,7 +173,7 @@ export default function App() {
                 {aba === 'pendencias' && <Pendencias roteiro={roteiro} agoraMs={agoraMs} />}
                 {aba === 'contatos' && <Contatos roteiro={roteiro} />}
                 {aba === 'financas' && s.financas && (
-                  <FinancasTela roteiro={roteiro} hoje={diaJapao} durante={etapaAtual(roteiro, agoraMs).tipo === 'durante'} />
+                  <FinancasTela roteiro={roteiro} hoje={diaJapao} durante={etapa.tipo === 'durante'} />
                 )}
                 {aba === 'ajustes' && <Ajustes />}
               </motion.div>
