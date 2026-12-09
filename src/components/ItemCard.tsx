@@ -7,6 +7,7 @@ import { formatDuracao } from '../lib/time';
 import { fmtCad, fmtIenes, resumoComparador, temComparador, textoCambio, type Cambio } from '../lib/comparador';
 import { useCambio } from '../lib/cambio';
 import type { Item } from '../types';
+import { BotaoCopiar } from './Overlays';
 
 export type Momento = 'passado' | 'agora' | 'proximo' | 'futuro' | 'livre';
 
@@ -194,6 +195,13 @@ export function ItemCard({ cartao, feito, momento, minutosParaComecar, onMarcar 
             <span aria-hidden="true">{feito ? '✓' : ''}</span>
           </button>
         </div>
+        {!grupo && item.codigo_reserva && (
+          <div className="reserva">
+            <span className="reserva-rotulo">Reserva:</span>
+            <span className="reserva-codigo">{item.codigo_reserva}</span>
+            <BotaoCopiar texto={item.codigo_reserva} rotulo="📋 Copiar" copiado="✓ Copiado" className="btn-mini" />
+          </div>
+        )}
         {grupo && (
           <ul className="opcoes">
             {cartao.itens.map((op) => (

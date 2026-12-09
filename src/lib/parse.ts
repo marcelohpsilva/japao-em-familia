@@ -142,6 +142,7 @@ export function parseRoteiro(abas: Record<string, Cell[][]>): Roteiro {
     custo_previsto_jpy: normNum(o.custo_previsto_jpy),
     pago: o.pago === undefined || str(o.pago) === '' ? undefined : simNao(o.pago),
     comprovante: opt(o.comprovante),
+    codigo_reserva: opt(o.codigo_reserva),
     critico: simNao(o.critico),
     lembrete_min: normNum(o.lembrete_min),
     notas: opt(o.notas),

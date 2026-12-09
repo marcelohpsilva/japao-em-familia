@@ -308,7 +308,8 @@
       "link_maps": "https://www.google.com/maps/search/?api=1&query=Osaka%20Kitahama",
       "comprovante": "2026-12-29_reserva_hotel-osaka.pdf",
       "hora_inicio": "15:00",
-      "hora_fim": "15:30"
+      "hora_fim": "15:30",
+      "codigo_reserva": "EX-000123 (exemplo)"
     },
     {
       "id": "20261229-05",
@@ -625,7 +626,8 @@
       "critico": true,
       "comprovante": "2027-01-07_ingresso_disneysea.pdf",
       "hora_inicio": "08:00",
-      "hora_fim": "21:00"
+      "hora_fim": "21:00",
+      "codigo_reserva": "A00000000000 (exemplo)"
     },
     {
       "id": "20270108-01",
