@@ -8,6 +8,7 @@ import { fmtCad, fmtIenes, resumoComparador, temComparador, textoCambio, type Ca
 import { useCambio } from '../lib/cambio';
 import type { Item } from '../types';
 import { BotaoCopiar } from './Overlays';
+import { EtiquetaLinha, FaixaAviso, Wayfinding } from './Wayfinding';
 
 export type Momento = 'passado' | 'agora' | 'proximo' | 'futuro' | 'livre';
 
@@ -57,11 +58,12 @@ function Botoes({ item }: { item: Item }) {
 }
 
 function Corpo({ item }: { item: Item }) {
+  const blocoTransporte = item.tipo === 'transporte' && !!(item.linha || item.codigo_linha || item.de);
   return (
     <>
-      {item.tipo === 'transporte' && (item.linha || item.de) ? (
-        <div className="transporte">
-          {item.linha && <span className="linha">{item.linha}</span>}
+      {blocoTransporte ? (
+        <span className="transporte">
+          {(item.linha || item.codigo_linha) && <EtiquetaLinha item={item} />}
           {(item.de || item.para) && (
             <span className="trajeto">
               {item.de} <b aria-label="para">→</b> {item.para}
@@ -72,10 +74,12 @@ function Corpo({ item }: { item: Item }) {
             {item.duracao_min && item.como_pagar ? ' · ' : ''}
             {item.como_pagar ? TEXTO_PAGAR[item.como_pagar] : ''}
           </span>
-        </div>
+        </span>
       ) : (
-        (item.local || item.descricao) && <p className="item-sub">{item.local ?? item.descricao}</p>
+        (item.local || item.descricao) && <span className="item-sub">{item.local ?? item.descricao}</span>
       )}
+      <Wayfinding item={item} comEtiqueta={!blocoTransporte} />
+      <FaixaAviso texto={item.aviso} />
     </>
   );
 }

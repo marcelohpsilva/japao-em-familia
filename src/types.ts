@@ -57,6 +57,14 @@ export interface Item {
   endereco_jp?: string;
   link_maps?: string;
   linha?: string;
+  /** wayfinding: etiqueta da linha como aparece na placa (ex.: "Tozai T") */
+  codigo_linha?: string;
+  /** wayfinding: por onde sair da estação (selo amarelo "SAÍDA:") */
+  saida_estacao?: string;
+  /** wayfinding: onde e como trocar de linha */
+  baldeacao_info?: string;
+  /** faixa curta de atenção no cartão (qualquer tipo de item) */
+  aviso?: string;
   de?: string;
   para?: string;
   duracao_min?: number;

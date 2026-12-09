@@ -568,7 +568,11 @@
       "como_pagar": "ja_pago",
       "comprovante": "2027-01-04_passagem_shinkansen.pdf",
       "hora_inicio": "11:00",
-      "hora_fim": "14:00"
+      "hora_fim": "14:00",
+      "codigo_linha": "Shinkansen + ônibus (exemplo)",
+      "saida_estacao": "Saída Sul • Ponto 2 (exemplo)",
+      "baldeacao_info": "30 min de folga entre o trem e o ônibus (exemplo)",
+      "aviso": "Lados norte e sul não se ligam fora das catracas (exemplo)"
     },
     {
       "id": "20270104-04",
@@ -615,7 +619,38 @@
       "duracao_min": 150,
       "como_pagar": "cartao",
       "hora_inicio": "10:30",
-      "hora_fim": "13:00"
+      "hora_fim": "13:00",
+      "saida_estacao": "Saída Leste (exemplo)"
+    },
+    {
+      "id": "20270106-03",
+      "data": "2027-01-06",
+      "tipo": "transporte",
+      "titulo": "Metrô até o museu (exemplo)",
+      "status": "comprado",
+      "critico": false,
+      "linha": "Tokyo Metro Tozai",
+      "codigo_linha": "Tozai T",
+      "de": "Otemachi",
+      "para": "Nishikasai",
+      "duracao_min": 22,
+      "como_pagar": "ic",
+      "baldeacao_info": "Sentido Nishi-Funabashi, direto (exemplo)",
+      "hora_inicio": "14:00",
+      "hora_fim": "14:30"
+    },
+    {
+      "id": "20270106-04",
+      "data": "2027-01-06",
+      "tipo": "refeicao",
+      "titulo": "Almoço no subsolo da estação (exemplo)",
+      "status": "comprado",
+      "critico": false,
+      "local": "Rua do lámen (exemplo)",
+      "codigo_linha": "Subsolo da estação",
+      "saida_estacao": "Yaesu Sul (exemplo)",
+      "hora_inicio": "13:15",
+      "hora_fim": "13:50"
     },
     {
       "id": "20270107-01",
