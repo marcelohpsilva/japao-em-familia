@@ -902,3 +902,15 @@ a { color: var(--azul); }
 [data-tema='neon'] .levar-topo { color: var(--texto); }
 [data-tema='neon'] .levar-conta { color: #CBD5E1; }
 [data-tema='neon'] .levar-item { background-color: #0f1830; border-color: #475569; color: var(--texto); }
+
+/* ---------- Item 16: previsão do tempo ---------- */
+.clima { margin-top: 10px; background: rgba(255, 246, 229, 0.95); color: var(--navy); border-radius: 12px; padding: 6px 10px; font-size: 0.95rem; }
+.clima p { margin: 0; }
+.clima-linha { font-weight: 700; }
+.clima-vazio { font-weight: 700; font-size: 0.9rem; }
+.clima-alerta { background: var(--amarelo); border: 2.5px solid var(--navy); }
+.clima-aviso { margin-top: 4px !important; font-weight: 800; }
+.clima-fonte { margin-top: 2px !important; font-size: 0.8rem; color: var(--texto-suave); }
+[data-tema='neon'] .clima { background-color: #0f1830; color: var(--texto); border: 2px solid #475569; }
+[data-tema='neon'] .clima-alerta { border-color: #FACC15; }
+[data-tema='neon'] .clima-fonte { color: #CBD5E1; }

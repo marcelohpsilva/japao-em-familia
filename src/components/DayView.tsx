@@ -23,6 +23,8 @@ import { carteiraDoDia } from '../lib/carteira';
 import { CarteiraDia } from './CarteiraDia';
 import { levarDoDia } from '../lib/levar';
 import { LevarHoje } from './LevarHoje';
+import { useClima } from '../lib/clima';
+import { ClimaDia } from './ClimaDia';
 import { ALERTA_MUSUBI_MIN, FELIZ_MS, roupaDoDia } from '../lib/musubi';
 import { fusoDoDia, horaDecimal } from '../lib/temas';
 
@@ -48,7 +50,8 @@ export function DayView(props: Props) {
 }
 
 function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props & { idx: number }) {
-  const { feitos, marcar, ajustes } = useStore();
+  const { feitos, marcar, ajustes, fonte, online } = useStore();
+  const clima = useClima(roteiro, fonte === 'demo', online);
   const ui = useUi();
   const [expandido, setExpandido] = useState(false);
   const [ideiasAbertas, setIdeiasAbertas] = useState(false);
@@ -214,6 +217,7 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
           <span>🏨 {dia.hotel}</span>
           <Estrelas n={resumo.estrelas} />
         </div>
+        <ClimaDia dia={dia} clima={clima} />
         {bonus && <ProgressoParque cartoes={cartoes} feitos={feitos} />}
         <div className="dia-encontro">
           {pontoEncontro && <span className="dia-encontro-ponto">📍 Encontro: <b>{pontoEncontro}</b></span>}
