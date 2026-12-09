@@ -709,6 +709,39 @@
       "notas": "Só no app oficial, depois de entrar no parque (exemplo)."
     },
     {
+      "id": "20270107-03",
+      "data": "2027-01-07",
+      "tipo": "atracao",
+      "titulo": "Premier Access: Montanha gelada (exemplo)",
+      "status": "comprado",
+      "critico": false,
+      "gatilho": "premier_access",
+      "custo_previsto_jpy": 2500,
+      "notas": "Esgota por volta das 9h30 (exemplo)."
+    },
+    {
+      "id": "20270107-04",
+      "data": "2027-01-07",
+      "tipo": "atracao",
+      "titulo": "Premier Access: Voo panorâmico (exemplo)",
+      "status": "comprado",
+      "critico": false,
+      "gatilho": "premier_access",
+      "custo_previsto_jpy": 2500,
+      "notas": "Fila média longa à tarde (exemplo)."
+    },
+    {
+      "id": "20270107-05",
+      "data": "2027-01-07",
+      "tipo": "atracao",
+      "titulo": "Premier Access: Viagem ao centro da terra (exemplo)",
+      "status": "ideia",
+      "critico": false,
+      "gatilho": "premier_access",
+      "custo_previsto_jpy": 2000,
+      "notas": "Ver a fila no app antes de pagar (exemplo)."
+    },
+    {
       "id": "20270108-01",
       "data": "2027-01-08",
       "tipo": "parque",
@@ -728,6 +761,28 @@
       "critico": true,
       "gatilho": "entrada",
       "notas": "Só no app oficial, depois de entrar no parque (exemplo)."
+    },
+    {
+      "id": "20270108-05",
+      "data": "2027-01-08",
+      "tipo": "atracao",
+      "titulo": "Premier Access: Conto de fadas no castelo (exemplo)",
+      "status": "comprado",
+      "critico": false,
+      "gatilho": "premier_access",
+      "custo_previsto_jpy": 2500,
+      "notas": "Fila média longa (exemplo)."
+    },
+    {
+      "id": "20270108-06",
+      "data": "2027-01-08",
+      "tipo": "atracao",
+      "titulo": "Premier Access: Casa assombrada (exemplo)",
+      "status": "fechado",
+      "critico": false,
+      "gatilho": "premier_access",
+      "custo_previsto_jpy": 2000,
+      "notas": "Em reforma neste dia (exemplo)."
     },
     {
       "id": "20270108-02",

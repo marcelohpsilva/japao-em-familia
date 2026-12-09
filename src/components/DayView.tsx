@@ -13,6 +13,8 @@ import { StageClear } from './Overlays';
 import { BannerEntrada } from './BannerEntrada';
 import { ProgressoParque, SilhuetaParque } from './CabecalhoParque';
 import { parqueDoDia } from '../lib/parques';
+import { premierDoDia } from '../lib/premier';
+import { AssistentePremier } from './AssistentePremier';
 import { fusoDoDia, horaDecimal } from '../lib/temas';
 
 interface Props {
@@ -88,6 +90,7 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
   const primeiro = cartoes[0];
   const entrouNoDia = ehHoje && (horaDecimal(agoraMs, fusoDoDia(roteiro, data)) >= 7 || (!!primeiro && !!feitos[primeiro.chave]));
   const mostrarEntrada = entrouNoDia && acoesEntrada.length > 0;
+  const premier = useMemo(() => premierDoDia(roteiro, data), [roteiro, data]);
 
   const momento = (c: Cartao): Momento => {
     if (c.inicio === undefined) return 'livre';
@@ -186,6 +189,7 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
       </header>
 
       {mostrarEntrada && <BannerEntrada acoes={acoesEntrada} feitos={feitos} onFeito={(c, x, y) => onMarcar(c)(true, x, y)} />}
+      {premier.length > 0 && <AssistentePremier key={data} atracoes={premier} abertoInicial={entrouNoDia} />}
 
       <AnimatePresence>
         {lembrete && (
