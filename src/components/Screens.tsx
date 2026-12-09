@@ -477,8 +477,8 @@ function BlocoLembretes({ roteiro }: { roteiro: Roteiro }) {
 
 // ---------- Contatos ----------
 
-const ICONE_CONTATO: Record<string, string> = { hotel: '🏨', emergencia: '🚨', transporte: '✈️', servico: '🧳' };
-const ORDEM_CONTATO = ['emergencia', 'hotel', 'transporte', 'servico'];
+const ICONE_CONTATO: Record<string, string> = { hotel: '🏨', emergencia: '🚨', familia: '👪', transporte: '✈️', servico: '🧳' };
+const ORDEM_CONTATO = ['emergencia', 'familia', 'hotel', 'transporte', 'servico'];
 
 export function Contatos({ roteiro }: { roteiro: Roteiro }) {
   const ui = useUi();
