@@ -4,8 +4,13 @@ import type { Cartao } from '../lib/game';
 import { pontosDoCartao } from '../lib/game';
 import { ICONE_TIPO, STATUS_PENDENTE, TEXTO_PAGAR, TEXTO_STATUS, horaAConfirmar, ienes, nomeDoFuso, useUi } from '../lib/ui';
 import { formatDuracao } from '../lib/time';
-import { dataCotacaoBr, fmtCad, fmtIenes, JPY_POR_CAD, resumoComparador, temComparador } from '../lib/comparador';
+import { fmtCad, fmtIenes, resumoComparador, temComparador, textoCambio, type Cambio } from '../lib/comparador';
+import { useCambio } from '../lib/cambio';
 import type { Item } from '../types';
+import { BotaoCopiar } from './Overlays';
+import { EtiquetaLinha, FaixaAviso, Wayfinding } from './Wayfinding';
+import { Musubi } from './Art';
+import { roupaDoCartao } from '../lib/musubi';
 
 export type Momento = 'passado' | 'agora' | 'proximo' | 'futuro' | 'livre';
 
@@ -55,11 +60,12 @@ function Botoes({ item }: { item: Item }) {
 }
 
 function Corpo({ item }: { item: Item }) {
+  const blocoTransporte = item.tipo === 'transporte' && !!(item.linha || item.codigo_linha || item.de);
   return (
     <>
-      {item.tipo === 'transporte' && (item.linha || item.de) ? (
-        <div className="transporte">
-          {item.linha && <span className="linha">{item.linha}</span>}
+      {blocoTransporte ? (
+        <span className="transporte">
+          {(item.linha || item.codigo_linha) && <EtiquetaLinha item={item} />}
           {(item.de || item.para) && (
             <span className="trajeto">
               {item.de} <b aria-label="para">→</b> {item.para}
@@ -70,27 +76,29 @@ function Corpo({ item }: { item: Item }) {
             {item.duracao_min && item.como_pagar ? ' · ' : ''}
             {item.como_pagar ? TEXTO_PAGAR[item.como_pagar] : ''}
           </span>
-        </div>
+        </span>
       ) : (
-        (item.local || item.descricao) && <p className="item-sub">{item.local ?? item.descricao}</p>
+        (item.local || item.descricao) && <span className="item-sub">{item.local ?? item.descricao}</span>
       )}
+      <Wayfinding item={item} comEtiqueta={!blocoTransporte} />
+      <FaixaAviso texto={item.aviso} />
     </>
   );
 }
 
-function Preco({ jpy }: { jpy?: number }) {
+function Preco({ jpy, cambio }: { jpy?: number; cambio: Cambio }) {
   if (jpy === undefined) return <dd>—</dd>;
   if (jpy === 0) return <dd className="comp-preco">grátis</dd>;
   return (
     <dd className="comp-preco">
-      {fmtIenes(jpy)} <small>{fmtCad(jpy)}</small>
+      {fmtIenes(jpy)} <small>{fmtCad(jpy, cambio)}</small>
     </dd>
   );
 }
 
 function PainelComparador({ item, id }: { item: Item; id: string }) {
-  const resumo = resumoComparador(item);
-  const taxa = JPY_POR_CAD.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+  const cambio = useCambio();
+  const resumo = resumoComparador(item, cambio);
   return (
     <section id={id} className="comparador" aria-label="Táxi ou transporte público">
       <div className="comp-colunas">
@@ -100,7 +108,7 @@ function PainelComparador({ item, id }: { item: Item; id: string }) {
             <dt>Tempo</dt>
             <dd className="comp-tempo">{item.taxi_min !== undefined ? `${item.taxi_min} min` : '—'}</dd>
             <dt>Preço</dt>
-            <Preco jpy={item.taxi_jpy} />
+            <Preco jpy={item.taxi_jpy} cambio={cambio} />
           </dl>
         </div>
         <div className="comp-col">
@@ -109,7 +117,7 @@ function PainelComparador({ item, id }: { item: Item; id: string }) {
             <dt>Tempo</dt>
             <dd className="comp-tempo">{item.publico_min !== undefined ? `${item.publico_min} min` : '—'}</dd>
             <dt>Preço</dt>
-            <Preco jpy={item.publico_jpy} />
+            <Preco jpy={item.publico_jpy} cambio={cambio} />
           </dl>
           {item.publico_rota && <p className="comp-rota">{item.publico_rota}</p>}
         </div>
@@ -118,7 +126,7 @@ function PainelComparador({ item, id }: { item: Item; id: string }) {
       <p className="comp-rodape">
         Valores estimados para 3 pessoas.
         <br />
-        <small>Câmbio: C$ 1 = ¥ {taxa} (cotação de {dataCotacaoBr()}).</small>
+        <small className={cambio.fonte === 'fixo' ? 'cambio-fixo' : undefined}>{textoCambio(cambio)}</small>
       </p>
     </section>
   );
@@ -141,6 +149,7 @@ export function ItemCard({ cartao, feito, momento, minutosParaComecar, onMarcar 
   const [comparando, setComparando] = useState(false);
   const idPainel = useId();
   const pendente = cartao.itens.some((i) => STATUS_PENDENTE.has(i.status));
+  const mascote = grupo ? null : roupaDoCartao(item);
   const classes = ['item', `item-${momento}`, feito ? 'item-feito' : '', cartao.critico ? 'item-critico' : '']
     .filter(Boolean)
     .join(' ');
@@ -166,6 +175,11 @@ export function ItemCard({ cartao, feito, momento, minutosParaComecar, onMarcar 
         )}
         <div className="item-linha">
           <Hora item={item} />
+          {mascote && (
+            <span className="item-mascote" aria-hidden="true">
+              <Musubi roupa={mascote} size={24} />
+            </span>
+          )}
           <button
             type="button"
             className="item-conteudo"
@@ -193,6 +207,13 @@ export function ItemCard({ cartao, feito, momento, minutosParaComecar, onMarcar 
             <span aria-hidden="true">{feito ? '✓' : ''}</span>
           </button>
         </div>
+        {!grupo && item.codigo_reserva && (
+          <div className="reserva">
+            <span className="reserva-rotulo">Reserva:</span>
+            <span className="reserva-codigo">{item.codigo_reserva}</span>
+            <BotaoCopiar texto={item.codigo_reserva} rotulo="📋 Copiar" copiado="✓ Copiado" className="btn-mini" />
+          </div>
+        )}
         {grupo && (
           <ul className="opcoes">
             {cartao.itens.map((op) => (

@@ -1,10 +1,13 @@
 // Pontos, estrelas e agrupamento dos itens do dia em "cartões".
 import type { Dia, Item, Roteiro } from '../types';
 import { TZ_JAPAO, zonedToEpoch } from './time';
+import { ehPremier } from './premier';
 
 export const PONTOS_ITEM = 10;
 export const PONTOS_CRITICO = 20;
 export const PONTOS_DIA_CRITICOS = 50;
+/** Bônus opcional por fazer uma ideia (não conta para estrelas nem para fase concluída). */
+export const PONTOS_IDEIA = 10;
 
 /** Um cartão na linha do tempo: um item, ou um grupo "escolha uma opção". */
 export interface Cartao {
@@ -12,6 +15,8 @@ export interface Cartao {
   itens: Item[];
   principal: Item;
   critico: boolean;
+  /** Só ideias (item solto com status "ideia", ou grupo em que todas as opções são ideias). */
+  ideia: boolean;
   inicio?: number;
   fim?: number;
 }
@@ -23,8 +28,28 @@ export function fusoDoItem(item: Item, roteiro: Roteiro): string {
   return TZ_JAPAO;
 }
 
+/** Cartões da linha do tempo: só o que está decidido (sem as ideias). */
 export function cartoesDoDia(roteiro: Roteiro, data: string): Cartao[] {
-  const doDia = roteiro.itens.filter((i) => i.data === data);
+  return todosOsCartoes(roteiro, data).filter((c) => !c.ideia);
+}
+
+/**
+ * Ideias e sugestões do dia, na ordem do dia. Uma ideia dentro de um grupo de opções
+ * segue o grupo: se alguma opção do grupo não é ideia, o grupo fica na linha do tempo.
+ */
+export function ideiasDoDia(roteiro: Roteiro, data: string): Cartao[] {
+  return todosOsCartoes(roteiro, data).filter((c) => c.ideia);
+}
+
+/** Atrações fechadas neste dia: fora da linha do tempo, sem moedas nem estrelas. */
+export function fechadosDoDia(roteiro: Roteiro, data: string): Item[] {
+  return roteiro.itens.filter((i) => i.data === data && i.status === 'fechado' && !ehPremier(i));
+}
+
+function todosOsCartoes(roteiro: Roteiro, data: string): Cartao[] {
+  // Fechado nunca é opção: sai até de dentro dos grupos.
+  // Atrações do Premier Access ficam só no assistente (item 11), fora da linha do tempo e do jogo.
+  const doDia = roteiro.itens.filter((i) => i.data === data && i.status !== 'fechado' && !ehPremier(i));
   const grupos = new Map<string, Item[]>();
   const cartoes: Cartao[] = [];
   for (const it of doDia) {
@@ -36,13 +61,14 @@ export function cartoesDoDia(roteiro: Roteiro, data: string): Cartao[] {
       }
       const arr = [it];
       grupos.set(it.grupo_opcoes, arr);
-      cartoes.push({ chave: `g:${it.grupo_opcoes}`, itens: arr, principal: it, critico: false });
+      cartoes.push({ chave: `g:${it.grupo_opcoes}`, itens: arr, principal: it, critico: false, ideia: false });
     } else {
-      cartoes.push({ chave: it.id, itens: [it], principal: it, critico: it.critico });
+      cartoes.push({ chave: it.id, itens: [it], principal: it, critico: it.critico, ideia: false });
     }
   }
   for (const c of cartoes) {
     c.critico = c.itens.some((i) => i.critico);
+    c.ideia = c.itens.every((i) => i.status === 'ideia');
     // Num grupo de opções, o horário vem da primeira opção que tiver hora.
     const it = c.itens.find((i) => i.hora_inicio) ?? c.principal;
     if (it.hora_inicio) {
@@ -73,6 +99,7 @@ export function cartoesDoDia(roteiro: Roteiro, data: string): Cartao[] {
 }
 
 export function pontosDoCartao(c: Cartao) {
+  if (c.ideia) return PONTOS_IDEIA;
   return c.critico ? PONTOS_CRITICO : PONTOS_ITEM;
 }
 
@@ -101,6 +128,7 @@ export function totalMoedas(roteiro: Roteiro, feitos: Record<string, number>): n
     for (const c of cartoes) if (feitos[c.chave]) soma += pontosDoCartao(c);
     const crit = cartoes.filter((c) => c.critico);
     if (crit.length && crit.every((c) => feitos[c.chave])) soma += PONTOS_DIA_CRITICOS;
+    for (const c of ideiasDoDia(roteiro, dia.data)) if (feitos[c.chave]) soma += PONTOS_IDEIA;
   }
   return soma;
 }

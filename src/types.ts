@@ -7,7 +7,11 @@ export type TipoItem =
   | 'voo' | 'transporte' | 'atracao' | 'parque' | 'refeicao'
   | 'hotel' | 'servico' | 'compras' | 'livre';
 export type StatusItem =
-  | 'comprado' | 'reservado' | 'contratar_no_japao' | 'a_confirmar' | 'a_reservar' | 'ideia';
+  | 'comprado' | 'reservado' | 'contratar_no_japao' | 'a_confirmar' | 'a_reservar' | 'ideia'
+  /** atração fechada no dia: sai da linha do tempo e do jogo, aparece em "Fechado neste dia" */
+  | 'fechado'
+  /** some do app: o parse descarta a linha */
+  | 'descartado';
 export type ComoPagar = 'ic' | 'dinheiro' | 'cartao' | 'incluso' | 'ja_pago';
 
 export interface Viagem {
@@ -19,6 +23,10 @@ export interface Viagem {
   fim_viagem: string;
   moeda_local: string;
   versao_export: string;
+  /** Câmbio ienes por 1 CAD (chave cambio_jpy_cad; aceita "115,6" ou "115.6"). Vazio ou inválido = sem valor. */
+  cambio_jpy_cad?: number;
+  /** Data da cotação acima (chave cambio_data, opcional). */
+  cambio_data?: string;
 }
 
 export interface Dia {
@@ -48,7 +56,23 @@ export interface Item {
   local?: string;
   endereco_jp?: string;
   link_maps?: string;
+  /** site oficial para conferir horário/funcionamento (abre fora do app) */
+  link_oficial?: string;
   linha?: string;
+  /** wayfinding: etiqueta da linha como aparece na placa (ex.: "Tozai T") */
+  codigo_linha?: string;
+  /** wayfinding: por onde sair da estação (selo amarelo "SAÍDA:") */
+  saida_estacao?: string;
+  /** wayfinding: onde e como trocar de linha */
+  baldeacao_info?: string;
+  /** o que levar para este item (vários separados por ";") */
+  levar?: string;
+  /** onde a família se reencontra se alguém se perder (itens de parque/atração) */
+  ponto_encontro?: string;
+  /** quando a ação acontece sem hora fixa: "entrada" = ao passar a catraca (banner no topo do dia) */
+  gatilho?: string;
+  /** faixa curta de atenção no cartão (qualquer tipo de item) */
+  aviso?: string;
   de?: string;
   para?: string;
   duracao_min?: number;
@@ -58,6 +82,8 @@ export interface Item {
   custo_previsto_jpy?: number;
   pago?: boolean;
   comprovante?: string;
+  /** número/código pedido na chegada (texto livre; copiado exatamente como está) */
+  codigo_reserva?: string;
   critico: boolean;
   lembrete_min?: number;
   notas?: string;
@@ -73,7 +99,8 @@ export interface Item {
 
 export interface Contato {
   nome: string;
-  tipo: 'hotel' | 'emergencia' | 'transporte' | 'servico';
+  /** familia = telefones da família para o cartão "Se a gente se perder" */
+  tipo: 'hotel' | 'emergencia' | 'transporte' | 'servico' | 'familia';
   telefone?: string;
   endereco_jp?: string;
   link_maps?: string;

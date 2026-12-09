@@ -7,7 +7,9 @@
     "inicio_japao": "2026-12-29",
     "fim_viagem": "2027-01-12",
     "moeda_local": "JPY",
-    "versao_export": "2026-11-23"
+    "versao_export": "2026-11-23",
+    "cambio_jpy_cad": 112.5,
+    "cambio_data": "2026-12-08"
   },
   "dias": [
     {
@@ -306,7 +308,8 @@
       "link_maps": "https://www.google.com/maps/search/?api=1&query=Osaka%20Kitahama",
       "comprovante": "2026-12-29_reserva_hotel-osaka.pdf",
       "hora_inicio": "15:00",
-      "hora_fim": "15:30"
+      "hora_fim": "15:30",
+      "codigo_reserva": "EX-000123 (exemplo)"
     },
     {
       "id": "20261229-05",
@@ -320,6 +323,15 @@
       "custo_previsto_jpy": 4500,
       "hora_inicio": "18:30",
       "hora_fim": "20:00"
+    },
+    {
+      "id": "20261229-06",
+      "data": "2026-12-29",
+      "tipo": "atracao",
+      "titulo": "Passeio descartado (não deve aparecer)",
+      "status": "descartado",
+      "critico": false,
+      "hora_inicio": "17:00"
     },
     {
       "id": "20261230-01",
@@ -348,7 +360,12 @@
       "local": "Universal City Station",
       "link_maps": "https://www.google.com/maps/search/?api=1&query=Universal%20City%20Station",
       "hora_inicio": "07:45",
-      "hora_fim": "08:20"
+      "hora_fim": "08:20",
+      "taxi_min": 25,
+      "taxi_jpy": 4800,
+      "publico_min": 35,
+      "publico_jpy": 1050,
+      "publico_rota": "Trem JR (exemplo), 1 baldeação"
     },
     {
       "id": "20261230-03",
@@ -365,7 +382,9 @@
       "como_pagar": "ja_pago",
       "notas": "Entrar pela fila da direita.",
       "hora_inicio": "08:30",
-      "hora_fim": "20:00"
+      "hora_fim": "20:00",
+      "ponto_encontro": "Em frente ao globo da entrada (exemplo)",
+      "levar": "bateria externa; capa de chuva"
     },
     {
       "id": "20261230-10",
@@ -463,7 +482,8 @@
       "duracao_min": 90,
       "como_pagar": "cartao",
       "hora_inicio": "08:00",
-      "hora_fim": "09:30"
+      "hora_fim": "09:30",
+      "notas": "Confirmar o horário do ônibus na véspera (exemplo)."
     },
     {
       "id": "20261231-02",
@@ -474,7 +494,9 @@
       "critico": false,
       "custo_previsto_jpy": 24000,
       "hora_inicio": "09:30",
-      "hora_fim": "17:00"
+      "hora_fim": "17:00",
+      "link_oficial": "https://example.com/nagashima",
+      "notas": "Conferir o horário de funcionamento e se as montanhas-russas abrem com vento (exemplo)."
     },
     {
       "id": "20270101-01",
@@ -503,6 +525,29 @@
       "hora_fim": "15:00"
     },
     {
+      "id": "20270102-01",
+      "data": "2027-01-02",
+      "tipo": "parque",
+      "titulo": "Universal Studios Japan (2º dia)",
+      "status": "comprado",
+      "critico": true,
+      "hora_inicio": "08:30",
+      "hora_fim": "20:00",
+      "como_pagar": "ja_pago",
+      "ponto_encontro": "Em frente ao globo da entrada (exemplo)",
+      "levar": "bateria externa"
+    },
+    {
+      "id": "20270102-02",
+      "data": "2027-01-02",
+      "tipo": "servico",
+      "titulo": "Pegar a entrada com horário da área temática no app do parque",
+      "status": "comprado",
+      "critico": true,
+      "gatilho": "entrada",
+      "notas": "Assim que passar a catraca: abrir o app oficial e escolher o primeiro horário livre (exemplo)."
+    },
+    {
       "id": "20270103-01",
       "data": "2027-01-03",
       "tipo": "compras",
@@ -522,9 +567,11 @@
       "lembrete_min": 45,
       "local": "Recepção do hotel",
       "comprovante": "2027-01-04_recibo_yamato-malas.jpg",
-      "notas": "Até as 12h!",
+      "notas": "3 malas (exemplo).",
       "hora_inicio": "09:30",
-      "hora_fim": "10:00"
+      "hora_fim": "10:00",
+      "como_pagar": "dinheiro",
+      "custo_previsto_jpy": 9480
     },
     {
       "id": "20270104-02",
@@ -551,7 +598,11 @@
       "como_pagar": "ja_pago",
       "comprovante": "2027-01-04_passagem_shinkansen.pdf",
       "hora_inicio": "11:00",
-      "hora_fim": "14:00"
+      "hora_fim": "14:00",
+      "codigo_linha": "Shinkansen + ônibus (exemplo)",
+      "saida_estacao": "Saída Sul • Ponto 2 (exemplo)",
+      "baldeacao_info": "30 min de folga entre o trem e o ônibus (exemplo)",
+      "aviso": "Lados norte e sul não se ligam fora das catracas (exemplo)"
     },
     {
       "id": "20270104-04",
@@ -563,7 +614,18 @@
       "local": "Resort do Lago (exemplo)",
       "notas": "Só aceita cartão.",
       "hora_inicio": "15:00",
-      "hora_fim": "15:30"
+      "hora_fim": "15:30",
+      "como_pagar": "cartao",
+      "aviso": "Imposto da cidade: só cartão (exemplo)."
+    },
+    {
+      "id": "20270104-05",
+      "data": "2027-01-04",
+      "tipo": "refeicao",
+      "titulo": "Lanche na estação (exemplo)",
+      "status": "comprado",
+      "critico": false,
+      "como_pagar": "dinheiro"
     },
     {
       "id": "20270105-01",
@@ -573,7 +635,18 @@
       "status": "a_confirmar",
       "critico": false,
       "hora_inicio": "09:00",
-      "hora_fim": "17:00"
+      "hora_fim": "17:00",
+      "levar": "kairo (aquecedor de bolso); agasalho; luvas"
+    },
+    {
+      "id": "20270105-02",
+      "data": "2027-01-05",
+      "tipo": "atracao",
+      "titulo": "Ir direto às 4 montanhas-russas grandes",
+      "status": "comprado",
+      "critico": false,
+      "gatilho": "entrada",
+      "notas": "As filas crescem rápido depois das 10h (exemplo)."
     },
     {
       "id": "20270106-01",
@@ -598,7 +671,39 @@
       "duracao_min": 150,
       "como_pagar": "cartao",
       "hora_inicio": "10:30",
-      "hora_fim": "13:00"
+      "hora_fim": "13:00",
+      "saida_estacao": "Saída Leste (exemplo)"
+    },
+    {
+      "id": "20270106-03",
+      "data": "2027-01-06",
+      "tipo": "transporte",
+      "titulo": "Metrô até o museu (exemplo)",
+      "status": "comprado",
+      "critico": false,
+      "linha": "Tokyo Metro Tozai",
+      "codigo_linha": "Tozai T",
+      "de": "Otemachi",
+      "para": "Nishikasai",
+      "duracao_min": 22,
+      "como_pagar": "ic",
+      "baldeacao_info": "Sentido Nishi-Funabashi, direto (exemplo)",
+      "hora_inicio": "14:00",
+      "hora_fim": "14:30",
+      "levar": "calça que dobre acima do joelho (anda-se na água)"
+    },
+    {
+      "id": "20270106-04",
+      "data": "2027-01-06",
+      "tipo": "refeicao",
+      "titulo": "Almoço no subsolo da estação (exemplo)",
+      "status": "comprado",
+      "critico": false,
+      "local": "Rua do lámen (exemplo)",
+      "codigo_linha": "Subsolo da estação",
+      "saida_estacao": "Yaesu Sul (exemplo)",
+      "hora_inicio": "13:15",
+      "hora_fim": "13:50"
     },
     {
       "id": "20270107-01",
@@ -609,7 +714,76 @@
       "critico": true,
       "comprovante": "2027-01-07_ingresso_disneysea.pdf",
       "hora_inicio": "08:00",
-      "hora_fim": "21:00"
+      "hora_fim": "21:00",
+      "codigo_reserva": "A00000000000 (exemplo)",
+      "ponto_encontro": "Em frente ao vulcão (exemplo)",
+      "levar": "bateria externa; cartão para o Premier Access"
+    },
+    {
+      "id": "20270107-02",
+      "data": "2027-01-07",
+      "tipo": "servico",
+      "titulo": "Comprar o Premier Access",
+      "status": "comprado",
+      "critico": true,
+      "gatilho": "entrada",
+      "notas": "Só no app oficial, depois de entrar no parque (exemplo)."
+    },
+    {
+      "id": "20270107-03",
+      "data": "2027-01-07",
+      "tipo": "atracao",
+      "titulo": "Premier Access: Montanha gelada (exemplo)",
+      "status": "comprado",
+      "critico": false,
+      "gatilho": "premier_access",
+      "custo_previsto_jpy": 2500,
+      "notas": "Esgota por volta das 9h30 (exemplo)."
+    },
+    {
+      "id": "20270107-04",
+      "data": "2027-01-07",
+      "tipo": "atracao",
+      "titulo": "Premier Access: Voo panorâmico (exemplo)",
+      "status": "comprado",
+      "critico": false,
+      "gatilho": "premier_access",
+      "custo_previsto_jpy": 2500,
+      "notas": "Fila média longa à tarde (exemplo)."
+    },
+    {
+      "id": "20270107-05",
+      "data": "2027-01-07",
+      "tipo": "atracao",
+      "titulo": "Premier Access: Viagem ao centro da terra (exemplo)",
+      "status": "ideia",
+      "critico": false,
+      "gatilho": "premier_access",
+      "custo_previsto_jpy": 2000,
+      "notas": "Ver a fila no app antes de pagar (exemplo)."
+    },
+    {
+      "id": "20270107-06",
+      "data": "2027-01-07",
+      "tipo": "transporte",
+      "titulo": "Caminhada até o restaurante (exemplo)",
+      "status": "comprado",
+      "critico": false,
+      "hora_inicio": "17:35",
+      "hora_fim": "17:50",
+      "duracao_min": 15,
+      "como_pagar": "incluso"
+    },
+    {
+      "id": "20270107-07",
+      "data": "2027-01-07",
+      "tipo": "refeicao",
+      "titulo": "Jantar com reserva no parque (exemplo)",
+      "status": "reservado",
+      "critico": true,
+      "hora_inicio": "18:00",
+      "hora_fim": "19:30",
+      "lembrete_min": 30
     },
     {
       "id": "20270108-01",
@@ -620,7 +794,59 @@
       "critico": true,
       "comprovante": "2027-01-08_ingresso_disneyland.pdf",
       "hora_inicio": "08:00",
-      "hora_fim": "21:00"
+      "hora_fim": "21:00",
+      "ponto_encontro": "Em frente ao castelo (exemplo)",
+      "levar": "bateria externa; cartão para o Premier Access"
+    },
+    {
+      "id": "20270108-04",
+      "data": "2027-01-08",
+      "tipo": "servico",
+      "titulo": "Comprar o Premier Access",
+      "status": "comprado",
+      "critico": true,
+      "gatilho": "entrada",
+      "notas": "Só no app oficial, depois de entrar no parque (exemplo)."
+    },
+    {
+      "id": "20270108-05",
+      "data": "2027-01-08",
+      "tipo": "atracao",
+      "titulo": "Premier Access: Conto de fadas no castelo (exemplo)",
+      "status": "comprado",
+      "critico": false,
+      "gatilho": "premier_access",
+      "custo_previsto_jpy": 2500,
+      "notas": "Fila média longa (exemplo)."
+    },
+    {
+      "id": "20270108-06",
+      "data": "2027-01-08",
+      "tipo": "atracao",
+      "titulo": "Premier Access: Casa assombrada (exemplo)",
+      "status": "fechado",
+      "critico": false,
+      "gatilho": "premier_access",
+      "custo_previsto_jpy": 2000,
+      "notas": "Em reforma neste dia (exemplo)."
+    },
+    {
+      "id": "20270108-02",
+      "data": "2027-01-08",
+      "tipo": "atracao",
+      "titulo": "Casa assombrada (exemplo)",
+      "status": "fechado",
+      "critico": false,
+      "notas": "Fechada para reforma neste dia (exemplo). Fonte: site oficial, conferido em 29/11."
+    },
+    {
+      "id": "20270108-03",
+      "data": "2027-01-08",
+      "tipo": "atracao",
+      "titulo": "Montanha-russa da água (exemplo)",
+      "status": "fechado",
+      "critico": false,
+      "notas": "Fechada neste dia (exemplo)."
     },
     {
       "id": "20270109-01",
@@ -654,6 +880,32 @@
       "custo_previsto_jpy": 12000,
       "hora_inicio": "10:00",
       "hora_fim": "10:30"
+    },
+    {
+      "id": "20270111-02",
+      "data": "2027-01-11",
+      "tipo": "transporte",
+      "titulo": "Metrô até o restaurante (exemplo)",
+      "status": "comprado",
+      "critico": false,
+      "hora_inicio": "16:45",
+      "hora_fim": "17:05",
+      "linha": "Linha amarela (exemplo)",
+      "de": "Hotel",
+      "para": "Restaurante",
+      "duracao_min": 20,
+      "como_pagar": "ic"
+    },
+    {
+      "id": "20270111-03",
+      "data": "2027-01-11",
+      "tipo": "refeicao",
+      "titulo": "Jantar com reserva (exemplo)",
+      "status": "reservado",
+      "critico": true,
+      "hora_inicio": "17:15",
+      "hora_fim": "18:45",
+      "lembrete_min": 30
     },
     {
       "id": "20270112-01",
@@ -733,6 +985,18 @@
       "nome": "Resort do Lago (exemplo)",
       "tipo": "hotel",
       "notas": "Só aceita cartão"
+    },
+    {
+      "nome": "Adulto 1 (exemplo)",
+      "tipo": "familia",
+      "telefone": "+1 000-000-0001",
+      "notas": "Telefone fictício"
+    },
+    {
+      "nome": "Adulto 2 (exemplo)",
+      "tipo": "familia",
+      "telefone": "+1 000-000-0002",
+      "notas": "Telefone fictício"
     },
     {
       "nome": "Hotel Baía (exemplo)",

@@ -46,6 +46,23 @@ function normNum(v: Cell): number | undefined {
   return Number.isFinite(n) ? n : undefined;
 }
 
+/** Número decimal com vírgula ou ponto ("115,6", "115.6", "1.234,5", "1,234.5"). Inválido ou ≤ 0 = undefined. */
+export function numeroDecimal(v: Cell): number | undefined {
+  if (typeof v === 'number') return Number.isFinite(v) && v > 0 ? v : undefined;
+  let s = str(v).replace(/[^\d,.-]/g, '');
+  if (!s) return undefined;
+  const virgula = s.lastIndexOf(',');
+  const ponto = s.lastIndexOf('.');
+  if (virgula >= 0 && ponto >= 0) {
+    // O separador que vem por último é o decimal; o outro é de milhar.
+    s = virgula > ponto ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  } else if (virgula >= 0) {
+    s = s.replace(',', '.');
+  }
+  const n = Number(s);
+  return Number.isFinite(n) && n > 0 ? n : undefined;
+}
+
 function simNao(v: Cell): boolean {
   if (typeof v === 'boolean') return v;
   return str(v).toLowerCase() === 'sim';
@@ -85,6 +102,8 @@ export function parseRoteiro(abas: Record<string, Cell[][]>): Roteiro {
     fim_viagem: normData(kv.fim_viagem),
     moeda_local: str(kv.moeda_local) || 'JPY',
     versao_export: normData(kv.versao_export),
+    cambio_jpy_cad: numeroDecimal(kv.cambio_jpy_cad),
+    cambio_data: kv.cambio_data !== undefined && str(kv.cambio_data) ? normData(kv.cambio_data) : undefined,
   };
 
   const dias: Dia[] = rowsToObjects(abas['Dias'] ?? []).map((o) => ({
@@ -113,7 +132,15 @@ export function parseRoteiro(abas: Record<string, Cell[][]>): Roteiro {
     local: opt(o.local),
     endereco_jp: opt(o.endereco_jp),
     link_maps: opt(o.link_maps),
+    link_oficial: opt(o.link_oficial),
     linha: opt(o.linha),
+    codigo_linha: opt(o.codigo_linha),
+    saida_estacao: opt(o.saida_estacao),
+    baldeacao_info: opt(o.baldeacao_info),
+    aviso: opt(o.aviso),
+    gatilho: opt(o.gatilho)?.toLowerCase(),
+    ponto_encontro: opt(o.ponto_encontro),
+    levar: opt(o.levar),
     de: opt(o.de),
     para: opt(o.para),
     duracao_min: normNum(o.duracao_min),
@@ -123,6 +150,7 @@ export function parseRoteiro(abas: Record<string, Cell[][]>): Roteiro {
     custo_previsto_jpy: normNum(o.custo_previsto_jpy),
     pago: o.pago === undefined || str(o.pago) === '' ? undefined : simNao(o.pago),
     comprovante: opt(o.comprovante),
+    codigo_reserva: opt(o.codigo_reserva),
     critico: simNao(o.critico),
     lembrete_min: normNum(o.lembrete_min),
     notas: opt(o.notas),
@@ -145,5 +173,10 @@ export function parseRoteiro(abas: Record<string, Cell[][]>): Roteiro {
 
   const diasValidos = dias.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d.data));
   diasValidos.sort((a, b) => a.data.localeCompare(b.data));
-  return { viagem, dias: diasValidos, itens: itens.filter((i) => i.id && i.data), contatos };
+  return limparRoteiro({ viagem, dias: diasValidos, itens: itens.filter((i) => i.id && i.data), contatos });
+}
+
+/** Itens "descartado" não aparecem em lugar nenhum do app (vale também para o modo exemplo). */
+export function limparRoteiro(r: Roteiro): Roteiro {
+  return { ...r, itens: r.itens.filter((i) => i.status !== 'descartado') };
 }

@@ -179,7 +179,8 @@ a { color: var(--azul); }
 .aba-icone { font-size: 1.25rem; line-height: 1; }
 
 .voltar-hoje {
-  border: 0; background: none; font-weight: 800; color: var(--azul); padding: 4px 0 12px; cursor: pointer; min-height: 44px;
+  border: 0; background: var(--creme); font-weight: 800; color: var(--azul); padding: 4px 14px; margin-bottom: 10px; cursor: pointer; min-height: 44px;
+  border-radius: 999px; box-shadow: var(--sombra-peq);
 }
 
 /* ---------- Contagem ---------- */
@@ -564,3 +565,352 @@ a { color: var(--azul); }
 .conversor-atalhos { display: grid; grid-template-columns: repeat(4, 1fr); }
 .conversor-atalhos .btn-mini { padding: 4px 2px; font-size: 0.85rem; }
 .numeros .stat-rotulo { font-size: 0.68rem; }
+.ideias { margin-top: 18px; }
+.fechados { padding-left: 0; }
+.fechados .opcao small { color: var(--texto-suave); }
+
+/* ---------- V1: céu por hora e tema do mundo ---------- */
+@property --ceu-topo { syntax: '<color>'; inherits: true; initial-value: #fff6e5; }
+@property --ceu-base { syntax: '<color>'; inherits: true; initial-value: #fff6e5; }
+.app { transition: --ceu-topo 1s ease, --ceu-base 1s ease; }
+.app.reduzido { transition: none; }
+/* O céu fica atrás de tudo, no alto da tela, e se dissolve no creme: os cartões têm fundo sólido. */
+.app::before {
+  content: ''; position: fixed; inset: 0 0 auto 0; height: 70vh; z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom, var(--ceu-topo) 0%, var(--ceu-base) 55%, rgba(255, 246, 229, 0) 100%);
+}
+.dia-cabecalho > *:not(.marca-dagua) { position: relative; }
+.marca-dagua {
+  position: absolute; right: -6px; bottom: -22px; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800;
+  font-size: 6.5rem; line-height: 1; color: #fff; opacity: 0.12; pointer-events: none; user-select: none; white-space: nowrap;
+}
+
+/* ---------- Ajustes: escolha do tema ---------- */
+.escolha-tema { border: 0; padding: 0; margin: 0 0 8px; }
+.escolha-tema legend { font-weight: 700; margin-bottom: 6px; }
+.escolha-tema small { color: var(--texto-suave); font-size: 0.85rem; }
+.segmentos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; }
+.segmentos button {
+  min-height: 44px; border: 2.5px solid var(--navy); border-radius: 12px; background: var(--branco);
+  font-family: var(--f-titulo); font-weight: 700; font-size: 0.92rem; cursor: pointer;
+}
+.segmentos button.on { background: var(--amarelo); color: var(--navy); box-shadow: inset 0 0 0 2px var(--navy); }
+
+/* ---------- V3: tema noturno "Tóquio Néon" ----------
+   Página #0B1120, cartões #151F38, texto #F8FAFC/#CBD5E1, bordas elétricas em AGORA e críticos.
+   Chips claros (amarelo, rosa de pendência) mantêm o texto navy: o contraste continua ≥ 4,5:1. */
+[data-tema='neon'] {
+  color-scheme: dark;
+  --texto: #f8fafc;
+  --texto-suave: #cbd5e1;
+  --azul: #7dd3fc;
+  --borda: 3px solid #334155;
+  --sombra: 0 5px 0 #020617;
+  --sombra-peq: 0 3px 0 #020617;
+}
+[data-tema='neon'] body {
+  background-color: #0b1120;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.09) 1.5px, transparent 1.5px);
+}
+[data-tema='neon'] .app::before {
+  background: linear-gradient(to bottom, var(--ceu-topo) 0%, var(--ceu-base) 55%, rgba(11, 17, 32, 0) 100%);
+}
+/* superfícies */
+[data-tema='neon'] .cartao-toy,
+[data-tema='neon'] .item,
+[data-tema='neon'] .abas,
+[data-tema='neon'] .comparador,
+[data-tema='neon'] .btn-comparar.on,
+[data-tema='neon'] .btn-fechar,
+[data-tema='neon'] .taxi,
+[data-tema='neon'] .abas-mini button,
+[data-tema='neon'] .abas-docs button,
+[data-tema='neon'] .segmentos button,
+[data-tema='neon'] .btn,
+[data-tema='neon'] .btn-mini,
+[data-tema='neon'] .btn-seta,
+[data-tema='neon'] .btn-icone { background-color: #151f38; color: var(--texto); }
+[data-tema='neon'] .folha,
+[data-tema='neon'] .fase-ok,
+[data-tema='neon'] .comp-col,
+[data-tema='neon'] .opcao,
+[data-tema='neon'] .lista-pend button,
+[data-tema='neon'] .check,
+[data-tema='neon'] .voltar-hoje,
+[data-tema='neon'] .reserva-detalhe,
+[data-tema='neon'] .barra-progresso,
+[data-tema='neon'] .conversor-campo input { background-color: #0f1830; color: var(--texto); }
+[data-tema='neon'] .selo { background-color: #1e293b; color: var(--texto); border-color: #475569; }
+[data-tema='neon'] .recolhidos { background: rgba(255, 255, 255, 0.06); border-color: #64748b; }
+[data-tema='neon'] .folha-alca { background: #cbd5e1; }
+[data-tema='neon'] .folha-fundo,
+[data-tema='neon'] .fase-ok-fundo { background: rgba(2, 6, 23, 0.7); }
+/* botões e chips claros continuam com texto navy */
+[data-tema='neon'] .btn-primario { background-color: var(--vermelho); color: #fff; }
+[data-tema='neon'] .btn-icone.on,
+[data-tema='neon'] .abas button.on,
+[data-tema='neon'] .segmentos button.on,
+[data-tema='neon'] .abas-mini button.on,
+[data-tema='neon'] .abas-docs button.on,
+[data-tema='neon'] .btn-comparar:not(.on),
+[data-tema='neon'] .selo-critico,
+[data-tema='neon'] .selo-bonus,
+[data-tema='neon'] .selo-saida,
+[data-tema='neon'] .previa-cta { background-color: #facc15; color: #0f172a; }
+[data-tema='neon'] .selo-pendente { background-color: #ffe1dc; color: #8f1a12; border-color: #8f1a12; }
+[data-tema='neon'] .selo-urgente { background-color: var(--vermelho); color: #fff; }
+[data-tema='neon'] .selo-proximo { background: #1565a6; color: #fff; }
+[data-tema='neon'] .check-on { background-color: var(--verde); color: #fff; }
+/* AGORA e críticos: bordas elétricas */
+[data-tema='neon'] .item-agora { background-color: #1a2647; border-color: #38bdf8; box-shadow: 0 5px 0 #0369a1, 0 0 14px rgba(56, 189, 248, 0.45); }
+[data-tema='neon'] .item-critico { border-left-color: #facc15; }
+/* textos que eram navy ou vermelho sobre fundo claro */
+[data-tema='neon'] .baldeacao,
+[data-tema='neon'] .reserva-codigo { color: var(--texto); }
+[data-tema='neon'] .baldeacao-icone { stroke: var(--texto); }
+[data-tema='neon'] .trajeto b,
+[data-tema='neon'] .btn-perigo,
+[data-tema='neon'] .doc-falta,
+[data-tema='neon'] .kanji-grande,
+[data-tema='neon'] .fase-ok-titulo,
+[data-tema='neon'] .barra-valor.estourou,
+[data-tema='neon'] .semaforo-vermelho .semaforo-texto,
+[data-tema='neon'] .cambio-fixo { color: #fca5a5; }
+[data-tema='neon'] .medalha.ganha .medalha-como,
+[data-tema='neon'] .pronto-auto { color: #4ade80 !important; }
+[data-tema='neon'] .hora-fuso { color: #7dd3fc !important; }
+/* caixas rosadas: viram escuras com texto claro */
+[data-tema='neon'] .pendencia-box { background: #2a1418; border-color: #f87171; }
+[data-tema='neon'] .aviso-box,
+[data-tema='neon'] .faixa-login { background: #2a1418; color: #fecaca; border-color: #f87171; }
+[data-tema='neon'] .faixa-aviso { background: #2a1418; color: #fecaca; border-left-color: #f87171; }
+[data-tema='neon'] .barra-trilho { background: rgba(148, 163, 184, 0.2); }
+[data-tema='neon'] .medalha { background: rgba(148, 163, 184, 0.08); }
+[data-tema='neon'] .btn-ligar { background-color: var(--verde); color: #fff; }
+
+/* Pronto para offline (item 8) */
+.pronto-offline .secao-titulo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.pronto-contagem { font-size: 1rem; color: var(--texto-suave); white-space: nowrap; }
+.selo-pronto { background: #15803d; color: #fff; display: inline-block; margin: 0 0 8px; }
+.barra-progresso { height: 12px; border: 2px solid var(--navy); border-radius: 999px; overflow: hidden; background: var(--creme); margin-bottom: 8px; }
+.barra-progresso span { display: block; height: 100%; background: var(--amarelo); transition: width .3s; }
+.lista-pronto { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.lista-pronto .chave { align-items: flex-start; font-weight: 400; padding: 6px 0; }
+.lista-pronto .chave input { flex: none; margin-top: 2px; }
+.lista-pronto small { font-size: 0.85rem; color: var(--texto-suave); }
+.lista-pronto li.ok b { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--texto-suave); }
+.pronto-auto { color: #15803d !important; font-weight: 700; }
+.pronto-acao { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px 38px; }
+.contagem-fato { margin: 10px 96px 0 0; font-size: 0.95rem; line-height: 1.35; color: var(--creme); }
+.cambio-fixo { color: var(--vermelho); font-weight: 700; }
+
+/* ---------- Item 4: código da reserva ---------- */
+.reserva { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 6px 0 0 62px; font-size: 0.95rem; }
+.reserva-rotulo { font-weight: 700; color: var(--texto-suave); }
+.reserva-codigo { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-weight: 800; font-size: 1rem; letter-spacing: 0.02em; color: var(--navy); word-break: break-all; }
+.reserva-detalhe { margin: 8px 0 12px; padding: 8px 10px; border: 2px solid var(--navy); border-radius: 12px; background: var(--creme); }
+.reserva-detalhe .reserva-rotulo { text-transform: uppercase; font-size: 0.82rem; letter-spacing: 0.04em; width: 100%; }
+
+/* ---------- Item 5 + V6: wayfinding ---------- */
+.etiqueta-linha {
+  display: inline-block; align-self: flex-start; font-weight: 800; font-size: 0.92rem; line-height: 1.3;
+  padding: 1px 8px; border: 2px solid var(--navy); border-radius: 6px;
+  background: var(--mundo-a); color: #fff;
+}
+.wayfinding { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.wayfinding-linha1 { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.selo-saida {
+  display: inline-block; background: var(--amarelo); color: var(--navy); border: 2px solid var(--navy);
+  border-radius: 6px; padding: 1px 8px; font-size: 0.92rem; font-weight: 700;
+}
+.selo-saida b { font-weight: 900; letter-spacing: 0.03em; }
+.baldeacao { display: flex; align-items: flex-start; gap: 6px; font-size: 0.92rem; font-weight: 700; color: var(--navy); }
+.baldeacao-icone { flex: none; width: 18px; height: 18px; margin-top: 2px; fill: none; stroke: var(--navy); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.faixa-aviso {
+  display: block; margin-top: 6px; padding: 3px 8px; border-left: 4px solid var(--vermelho);
+  background: #ffe1dc; color: #8f1a12; font-size: 0.9rem; font-weight: 700; border-radius: 0 6px 6px 0;
+}
+.detalhe-aviso { margin: 0 0 10px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* ---------- Item 7: Conferir no dia ---------- */
+.conferir { border-left-width: 9px; border-left-color: var(--azul); margin-bottom: 14px; }
+.lista-conferir { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lista-conferir li { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.conferir-item { width: 100%; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-height: 44px; }
+.conferir-quando { font-size: 0.85rem; font-weight: 800; color: var(--azul); text-transform: uppercase; letter-spacing: 0.03em; }
+.conferir-titulo { font-weight: 800; }
+.conferir-notas { font-size: 0.92rem; color: var(--texto-suave); }
+
+/* ---------- V2: banner panorâmico do mundo e abertura de fase ---------- */
+.banner-mundo {
+  margin: -12px -12px 10px; height: 96px; overflow: hidden; border-bottom: 3px solid var(--navy);
+  border-radius: calc(var(--raio) - 3px) calc(var(--raio) - 3px) 0 0; position: relative;
+}
+.banner-mundo svg { display: block; width: 100%; height: 100%; }
+/* Flutuação: y [0, -3, 0] em 4 s, só com o banner visível e sem animações reduzidas. */
+@keyframes flutua { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes balanca { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.banner-mundo.animado .flutua { animation: flutua 4s ease-in-out infinite; }
+.banner-mundo.animado .balanca { animation: balanca 4s ease-in-out infinite; transform-box: view-box; }
+.reduzido .banner-mundo .flutua, .reduzido .banner-mundo .balanca { animation: none; }
+.intro-banner { width: min(92vw, 420px); border: 3px solid var(--navy); border-radius: 16px; overflow: hidden; box-shadow: var(--sombra); margin-bottom: 8px; }
+.intro-banner svg { display: block; width: 100%; height: auto; }
+.intro-fase { text-align: center; padding: 0 16px; }
+.intro-estatica .intro-fase { font-size: 1.6rem; }
+@media (prefers-reduced-motion: reduce) {
+  .banner-mundo .flutua, .banner-mundo .balanca { animation: none !important; }
+}
+
+/* ---------- Item 10: banner "Ao entrar no parque" ---------- */
+.banner-entrada { padding: 12px; margin-bottom: 14px; background: var(--amarelo); color: var(--navy); }
+.banner-entrada-titulo { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-family: var(--f-titulo); font-size: 1.3rem; }
+.banner-entrada-conta { margin-left: auto; font-family: var(--f-texto); font-size: 0.9rem; font-weight: 800; background: var(--creme); border: 2px solid var(--navy); border-radius: 999px; padding: 0 10px; }
+.banner-entrada-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.banner-entrada-acao { display: flex; align-items: center; gap: 8px; background: var(--branco); border: 2.5px solid var(--navy); border-radius: 14px; padding: 6px 6px 6px 10px; }
+.banner-entrada-texto { flex: 1; min-height: 44px; text-align: left; background: none; border: 0; padding: 0; font: inherit; font-weight: 800; font-size: 1rem; color: var(--navy); cursor: pointer; }
+.btn-feito { flex: none; width: auto; margin-top: 0; padding: 6px 12px; min-height: 44px; white-space: nowrap; background: var(--verde); color: var(--branco); }
+[data-tema='neon'] .banner-entrada { background-color: #151f38; color: var(--texto); border-color: #FACC15; box-shadow: 0 0 0 2px #FACC15, 0 5px 0 #000; }
+[data-tema='neon'] .banner-entrada-acao { background-color: #0f1830; border-color: #475569; }
+[data-tema='neon'] .banner-entrada-texto { color: var(--texto); }
+[data-tema='neon'] .banner-entrada-conta { background-color: #0f1830; color: var(--texto); border-color: #475569; }
+[data-tema='neon'] .btn-feito { background-color: #15803d; color: #fff; }
+
+/* ---------- V5: dias de parque como "Bonus Stage" ---------- */
+/* Borda dupla dourada: a borda navy do cartão + um anel dourado por fora + outro por dentro. */
+.dia-cabecalho.bonus-stage {
+  border-color: #F59E0B;
+  box-shadow: 0 0 0 3px var(--navy), 0 0 0 6px #F59E0B, 0 10px 0 var(--navy);
+  outline: 3px solid #F59E0B; outline-offset: -9px;
+  margin: 6px 6px 20px;
+}
+.bonus-stage .banner-mundo { border-bottom-color: #F59E0B; }
+.bonus-stage .selo-bonus { background: #F59E0B; letter-spacing: 0.04em; font-family: var(--f-titulo); font-size: 0.78rem; }
+.parque-progresso { margin-top: 10px; background: rgba(255, 246, 229, 0.95); color: var(--navy); border-radius: 12px; padding: 6px 10px 8px; border: 2px solid var(--navy); }
+.parque-progresso-texto { display: block; font-weight: 800; font-size: 0.9rem; margin-bottom: 4px; }
+.parque-barra { height: 12px; border: 2px solid var(--navy); border-radius: 999px; overflow: hidden; background: var(--branco); }
+.parque-barra span { display: block; height: 100%; background: #F59E0B; transition: width 0.4s ease; }
+.reduzido .parque-barra span { transition: none; }
+[data-tema='neon'] .parque-progresso { background-color: #0f1830; color: var(--texto); border-color: #F59E0B; }
+[data-tema='neon'] .parque-barra { background-color: #1e293b; border-color: #475569; }
+[data-tema='neon'] .bonus-stage .selo-bonus { background-color: #F59E0B; color: #0B1120; }
+
+/* ---------- Item 11: assistente de Premier Access ---------- */
+.premier { padding: 10px 12px; margin-bottom: 14px; border-color: #F59E0B; }
+.premier-topo { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.premier-titulo { font-family: var(--f-titulo); font-weight: 800; font-size: 1.25rem; }
+.premier-conta { margin-left: auto; font-weight: 800; font-size: 0.9rem; }
+.premier-lista { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.premier-linha { display: flex; align-items: center; gap: 10px; border: 2.5px solid var(--navy); border-radius: 14px; padding: 8px 10px; background: var(--creme); }
+.premier-linha.comprado { background: #dcfce7; }
+.premier-linha.fechada { background: #f1f5f9; border-style: dashed; }
+.premier-ordem { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #F59E0B; color: var(--navy); border: 2px solid var(--navy); font-family: var(--f-titulo); font-weight: 800; }
+.fechada .premier-ordem { background: #cbd5e1; }
+.premier-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.premier-nome { background: none; border: 0; padding: 0; font: inherit; font-weight: 800; font-size: 1rem; color: var(--navy); text-align: left; cursor: pointer; min-height: 28px; }
+.premier-opcional { margin-left: 6px; font-size: 0.8rem; }
+.premier-precos { font-size: 0.95rem; }
+.premier-porque { font-size: 0.85rem; color: var(--texto-suave); }
+.premier-fechada { font-weight: 800; color: #b91c1c; font-size: 0.95rem; }
+.premier-total { margin: 10px 0 0; font-size: 0.95rem; }
+.premier-regras-btn { margin-top: 10px; }
+.premier-regras { margin: 8px 0 0; padding-left: 20px; font-size: 0.92rem; display: grid; gap: 4px; }
+[data-tema='neon'] .premier { border-color: #FACC15; }
+[data-tema='neon'] .premier-linha { background-color: #0f1830; border-color: #475569; }
+[data-tema='neon'] .premier-linha.comprado { background-color: #052e16; }
+[data-tema='neon'] .premier-linha.fechada { background-color: #1e293b; }
+[data-tema='neon'] .premier-nome { color: var(--texto); }
+[data-tema='neon'] .premier-porque { color: #CBD5E1; }
+[data-tema='neon'] .premier-fechada { color: #fca5a5; }
+
+/* ---------- Item 14: ponto de encontro e "Se a gente se perder" ---------- */
+.dia-encontro { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.dia-encontro-ponto { flex: 1 1 100%; background: rgba(255, 246, 229, 0.95); color: var(--navy); border-radius: 12px; padding: 6px 10px; font-weight: 700; font-size: 0.95rem; }
+.btn-perder {
+  min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 2.5px solid var(--navy); background: var(--branco); color: #b91c1c;
+  font: inherit; font-weight: 800; font-size: 0.95rem; box-shadow: var(--sombra-peq); cursor: pointer;
+}
+.btn-perder:active { transform: translateY(3px); box-shadow: none; }
+.perder-bloco { border: 2.5px solid var(--navy); border-radius: 14px; padding: 10px 12px; margin-top: 12px; background: var(--creme); }
+.perder-bloco h3 { margin: 0 0 6px; font-size: 1rem; }
+.perder-ponto { background: var(--amarelo); }
+.perder-grande { margin: 0; font-size: 1.25rem; font-weight: 800; }
+.perder-jp { font-family: var(--f-jp); font-size: 1.35rem; font-weight: 700; line-height: 1.5; margin: 6px 0; }
+.perder-romaji { margin: 0; font-style: italic; color: var(--texto-suave); font-size: 0.92rem; }
+.perder-pt { margin: 4px 0 0; font-weight: 700; }
+.perder-fones { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.perder-fones li { display: flex; flex-direction: column; }
+.perder-nome { font-weight: 800; }
+.perder-numero { font-size: 1.5rem; font-weight: 800; color: var(--navy); letter-spacing: 0.02em; min-height: 44px; display: inline-flex; align-items: center; }
+[data-tema='neon'] .dia-encontro-ponto { background-color: #0f1830; color: var(--texto); border: 2px solid #475569; }
+[data-tema='neon'] .btn-perder { background-color: #151f38; color: #fca5a5; border-color: #fca5a5; }
+[data-tema='neon'] .perder-bloco { background-color: #0f1830; border-color: #475569; }
+[data-tema='neon'] .perder-ponto { background-color: #151f38; border-color: #FACC15; }
+[data-tema='neon'] .perder-numero { color: var(--texto); }
+[data-tema='neon'] .perder-romaji { color: #CBD5E1; }
+
+/* ---------- Item 15: hora de sair ---------- */
+.hora-sair {
+  display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 44px; margin-bottom: 14px; padding: 10px 12px; text-align: left;
+  border: var(--borda); border-radius: 16px; background: var(--branco); color: var(--navy); box-shadow: var(--sombra-peq); font: inherit; cursor: pointer;
+}
+.hora-sair-titulo { font-size: 1.1rem; font-weight: 800; }
+.hora-sair-sub { font-size: 0.92rem; color: var(--texto-suave); font-weight: 700; }
+.hora-sair.urgente { background: var(--vermelho); color: var(--branco); }
+.hora-sair.urgente .hora-sair-sub { color: var(--branco); }
+[data-tema='neon'] .hora-sair { background-color: #151f38; color: var(--texto); border-color: #38BDF8; }
+[data-tema='neon'] .hora-sair-sub { color: #CBD5E1; }
+[data-tema='neon'] .hora-sair.urgente { background-color: #7f1d1d; border-color: #FACC15; color: #fff; }
+
+/* ---------- V4: Musubi com roupa e expressão ---------- */
+.banner-musubi { position: absolute; right: 8px; bottom: -4px; line-height: 0; filter: drop-shadow(0 2px 0 rgba(20, 24, 63, 0.35)); }
+.banner-musubi.pulando { animation: musubi-pula 0.5s cubic-bezier(0.3, 1.6, 0.6, 1) 2; }
+@keyframes musubi-pula { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+.reduzido .banner-musubi.pulando { animation: none; }
+@media (prefers-reduced-motion: reduce) { .banner-musubi.pulando { animation: none; } }
+/* versão de 24 px no cartão: embaixo da hora, sem ocupar espaço do texto */
+.item-linha { position: relative; }
+.item-mascote { position: absolute; left: 14px; bottom: -6px; line-height: 0; opacity: 0.95; pointer-events: none; }
+
+/* ---------- Item 12: carteira do dia ---------- */
+.carteira { margin: -4px 0 14px; border: 2.5px solid var(--navy); border-radius: 14px; background: var(--branco); }
+.carteira-topo { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 12px; background: none; border: 0; font: inherit; color: var(--navy); text-align: left; cursor: pointer; }
+.carteira-topo:disabled { cursor: default; opacity: 1; }
+.carteira-texto { flex: 1; font-weight: 700; }
+.carteira-texto small { color: var(--texto-suave); font-weight: 700; }
+.carteira-verificar { margin-left: 6px; font-size: 0.8rem; }
+.carteira-lista { list-style: none; margin: 0; padding: 0 12px 10px; display: grid; gap: 6px; }
+.carteira-lista button { display: flex; justify-content: space-between; gap: 8px; width: 100%; min-height: 40px; padding: 6px 10px; border: 2px solid var(--navy); border-radius: 10px; background: var(--creme); font: inherit; color: var(--navy); text-align: left; cursor: pointer; }
+.carteira-ideias { font-size: 0.9rem; color: var(--texto-suave); font-weight: 700; }
+[data-tema='neon'] .carteira { background-color: #151f38; border-color: #475569; }
+[data-tema='neon'] .carteira-topo, [data-tema='neon'] .carteira-lista button { color: var(--texto); }
+[data-tema='neon'] .carteira-lista button { background-color: #0f1830; border-color: #475569; }
+[data-tema='neon'] .carteira-texto small, [data-tema='neon'] .carteira-ideias { color: #CBD5E1; }
+.carteira-lista button b { white-space: nowrap; }
+
+/* ---------- Item 13: o que levar ---------- */
+.levar { margin: 0 0 14px; border: 2.5px solid var(--navy); border-radius: 14px; background: var(--branco); }
+.levar-topo { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 12px; background: none; border: 0; font: inherit; color: var(--navy); text-align: left; cursor: pointer; }
+.levar-titulo { font-weight: 800; }
+.levar-conta { margin-left: auto; font-weight: 700; font-size: 0.9rem; color: var(--texto-suave); }
+.levar-lista { list-style: none; margin: 0; padding: 0 12px 10px; display: grid; gap: 6px; }
+.levar-item { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px; border: 2px solid var(--navy); border-radius: 10px; background: var(--creme); font-weight: 700; cursor: pointer; }
+.levar-item input { width: 24px; height: 24px; accent-color: var(--verde); flex: none; }
+.levar-item.ok span { text-decoration: line-through; opacity: 0.7; }
+.levar-detalhe { margin: 0; padding-left: 18px; }
+[data-tema='neon'] .levar { background-color: #151f38; border-color: #475569; }
+[data-tema='neon'] .levar-topo { color: var(--texto); }
+[data-tema='neon'] .levar-conta { color: #CBD5E1; }
+[data-tema='neon'] .levar-item { background-color: #0f1830; border-color: #475569; color: var(--texto); }
+
+/* ---------- Item 16: previsão do tempo ---------- */
+.clima { margin-top: 10px; background: rgba(255, 246, 229, 0.95); color: var(--navy); border-radius: 12px; padding: 6px 10px; font-size: 0.95rem; }
+.clima p { margin: 0; }
+.clima-linha { font-weight: 700; }
+.clima-vazio { font-weight: 700; font-size: 0.9rem; }
+.clima-alerta { background: var(--amarelo); border: 2.5px solid var(--navy); }
+.clima-aviso { margin-top: 4px !important; font-weight: 800; }
+.clima-fonte { margin-top: 2px !important; font-size: 0.8rem; color: var(--texto-suave); }
+[data-tema='neon'] .clima { background-color: #0f1830; color: var(--texto); border: 2px solid #475569; }
+[data-tema='neon'] .clima-alerta { border-color: #FACC15; }
+[data-tema='neon'] .clima-fonte { color: #CBD5E1; }

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Dia, Item } from './types';
 import { useStore } from './lib/store';
 import { useAgora, haQuanto } from './lib/hooks';
+import { kvGet, kvSet } from './lib/db';
 import { dateInTz, simulando, TZ_JAPAO } from './lib/time';
 import { conquistasGanhas, CONQUISTAS } from './lib/conquistas';
 import { soltarConfete } from './lib/fx';
@@ -10,6 +11,7 @@ import type { Acao } from './lib/financas';
 import { AcaoSheet } from './components/Acoes';
 import { FinancasTela } from './components/FinancasTela';
 import { totalMoedas } from './lib/game';
+import { ceuPorHora, fusoDoDia, horaDecimal, mundoDoDia, temaAtivo } from './lib/temas';
 import { UiCtx, type Ui } from './lib/ui';
 import { Moeda, Musubi } from './components/Art';
 import { Comprovante, ItemSheet, StageIntro, Taxi } from './components/Overlays';
@@ -37,21 +39,31 @@ export default function App() {
   const [acao, setAcao] = useState<Acao | null>(null);
   const [voando, setVoando] = useState<MoedaVoando[]>([]);
   const placarRef = useRef<HTMLSpanElement>(null);
-  const introMostrada = useRef(false);
+  const introMostrada = useRef<string | null>(null);
 
   const reduzido = s.ajustes.animReduzidas;
   useEffect(() => {
     if (aba === 'financas' && !s.financas) setAba('hoje');
   }, [aba, s.financas]);
 
-  // Abertura de fase ao abrir o app durante a viagem.
+  // V2: abertura de fase uma vez por dia, por aparelho (guardado em kv:vinhetas).
+  // Também dispara se o dia virar com o app aberto.
+  const dataDaFase = s.roteiro ? (() => { const e = etapaAtual(s.roteiro, agoraMs); return e.tipo === 'durante' ? e.data : null; })() : null;
   useEffect(() => {
-    if (!s.roteiro || introMostrada.current) return;
-    introMostrada.current = true;
-    if (reduzido) return;
-    const e = etapaAtual(s.roteiro, agoraMs);
-    if (e.tipo === 'durante') setIntro(s.roteiro.dias.find((d) => d.data === e.data) ?? null);
-  }, [s.roteiro, agoraMs, reduzido]);
+    if (!s.roteiro || !s.pronto || !dataDaFase || introMostrada.current === dataDaFase) return;
+    introMostrada.current = dataDaFase;
+    const dia = s.roteiro.dias.find((d) => d.data === dataDaFase);
+    if (!dia) return;
+    let cancelado = false;
+    kvGet<string[]>('vinhetas').then((vistas = []) => {
+      if (cancelado || vistas.includes(dataDaFase)) return;
+      kvSet('vinhetas', [...vistas, dataDaFase].slice(-40));
+      setIntro(dia);
+    });
+    return () => {
+      cancelado = true;
+    };
+  }, [s.roteiro, s.pronto, dataDaFase]);
 
   // Moedas voando até o placar.
   useEffect(() => {
@@ -122,10 +134,21 @@ export default function App() {
   const roteiro = s.roteiro;
   const alvo = placarRef.current?.getBoundingClientRect();
 
+  // V1: tema do mundo e céu pela hora. Tela Hoje = dia aberto (ou hoje); outras telas = hoje.
+  const etapa = etapaAtual(roteiro, agoraMs);
+  const dataHoje = etapa.tipo === 'durante' ? etapa.data : null;
+  const dataTema = (aba === 'hoje' ? dataEscolhida : null) ?? dataHoje;
+  const mundo = mundoDoDia(roteiro.dias.find((d) => d.data === dataTema));
+  const fusoCeu = dataTema ? fusoDoDia(roteiro, dataTema) : etapa.tipo === 'antes' ? roteiro.viagem.embarque_fuso : TZ_JAPAO;
+  const ceu = ceuPorHora(horaDecimal(agoraMs, fusoCeu), mundo);
+  const estiloCeu = { '--ceu-topo': ceu.topo, '--ceu-base': ceu.base } as React.CSSProperties;
+  const tema = temaAtivo(s.ajustes.tema ?? 'auto', ceu.faixa);
+
   return (
     <MotionConfig reducedMotion={reduzido ? 'always' : 'user'}>
       <UiCtx.Provider value={ui}>
-        <div className={`app ${reduzido ? 'reduzido' : ''}`}>
+        <AplicarTema tema={tema} />
+        <div className={`app ${reduzido ? 'reduzido' : ''}`} data-mundo={mundo} data-ceu={ceu.faixa} style={estiloCeu}>
           <header className="topo">
             <span className="topo-nome">
               <span lang="ja" className="kanji">今日</span> {roteiro.viagem.nome_viagem}
@@ -163,7 +186,7 @@ export default function App() {
                 {aba === 'pendencias' && <Pendencias roteiro={roteiro} agoraMs={agoraMs} />}
                 {aba === 'contatos' && <Contatos roteiro={roteiro} />}
                 {aba === 'financas' && s.financas && (
-                  <FinancasTela roteiro={roteiro} hoje={diaJapao} durante={etapaAtual(roteiro, agoraMs).tipo === 'durante'} />
+                  <FinancasTela roteiro={roteiro} hoje={diaJapao} durante={etapa.tipo === 'durante'} />
                 )}
                 {aba === 'ajustes' && <Ajustes />}
               </motion.div>
@@ -213,7 +236,7 @@ export default function App() {
           <Taxi alvo={taxi} onFechar={() => setTaxi(null)} />
           <Comprovante nomes={comprovante} onFechar={() => setComprovante(null)} />
           <AcaoSheet acao={acao} hoje={diaCasa} onFechar={() => setAcao(null)} />
-          <StageIntro dia={intro} onFim={fecharIntro} />
+          <StageIntro dia={intro} onFim={fecharIntro} reduzido={reduzido} />
           <AnimatePresence>
             {aviso && (
               <motion.p className="toast" role="status" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }}>
@@ -225,4 +248,17 @@ export default function App() {
       </UiCtx.Provider>
     </MotionConfig>
   );
+}
+
+/** V3: o tema vai no <html> para pintar também o fundo da página e os controles nativos. */
+function AplicarTema({ tema }: { tema: 'claro' | 'neon' }) {
+  useEffect(() => {
+    const raiz = document.documentElement;
+    raiz.dataset.tema = tema;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tema === 'neon' ? '#0B1120' : '#14183F');
+    return () => {
+      delete raiz.dataset.tema;
+    };
+  }, [tema]);
+  return null;
 }

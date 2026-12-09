@@ -31,3 +31,25 @@ export function haQuanto(ms: number | null, agoraMs = Date.now()) {
 export function lancarMoeda(x: number, y: number, pontos: number) {
   window.dispatchEvent(new CustomEvent('moeda', { detail: { x, y, pontos } }));
 }
+
+/**
+ * true só quando o elemento está na tela E a aba está visível.
+ * Usado para ligar loops de animação apenas no que se vê (economia de bateria).
+ */
+export function useVisivelNaTela<T extends Element>(ref: React.RefObject<T | null>) {
+  const [naTela, setNaTela] = useState(false);
+  const [abaVisivel, setAbaVisivel] = useState(() => document.visibilityState === 'visible');
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => setNaTela(e.isIntersecting), { threshold: 0.1 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref]);
+  useEffect(() => {
+    const h = () => setAbaVisivel(document.visibilityState === 'visible');
+    document.addEventListener('visibilitychange', h);
+    return () => document.removeEventListener('visibilitychange', h);
+  }, []);
+  return naTela && abaVisivel;
+}

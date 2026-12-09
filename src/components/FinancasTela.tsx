@@ -4,6 +4,8 @@ import { useStore } from '../lib/store';
 import { gastoPorDia, semaforo, type Financas } from '../lib/financas';
 import { addDays, daysBetween, formatDia } from '../lib/time';
 import { haQuanto } from '../lib/hooks';
+import { useCambio } from '../lib/cambio';
+import { textoCambio, type Cambio } from '../lib/comparador';
 
 const cad = (n: number) => `CAD ${n.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}`;
 const iene = (n: number, cambio?: number) => (cambio ? `¥ ${Math.round(n * cambio).toLocaleString('pt-BR')}` : '');
@@ -144,7 +146,7 @@ const fmtIene = (n: number) => Math.round(n).toLocaleString('pt-BR');
 const fmtCad = (n: number) => n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** Conversor CAD ⇄ ienes com o câmbio lido da Financas 2.0 (funciona offline). */
-function Conversor({ cambio }: { cambio: number }) {
+function Conversor({ cambio, info }: { cambio: number; info: Cambio }) {
   const [ienes, setIenes] = useState(fmtIene(1000));
   const [cads, setCads] = useState(fmtCad(1000 / cambio));
   const mudarIene = (t: string) => {
@@ -184,14 +186,19 @@ function Conversor({ cambio }: { cambio: number }) {
       </div>
       <p className="legenda" style={{ textAlign: 'left', margin: '8px 0 0' }}>
         1 CAD = ¥ {cambio.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} · ¥ 1.000 = CAD {fmtCad(1000 / cambio)}
+        <br />
+        <small className={info.fonte === 'fixo' ? 'cambio-fixo' : undefined}>{textoCambio(info)}</small>
       </p>
     </section>
   );
 }
 
 export function FinancasTela({ roteiro, hoje, durante }: { roteiro: Roteiro; hoje: string; durante: boolean }) {
-  const { financas: fin, online } = useStore();
-  if (!fin) return null;
+  const { financas: lido, online } = useStore();
+  const cambio = useCambio();
+  if (!lido) return null;
+  // O mesmo câmbio do resto do app (Roteiro → Financas 2.0 → fixo).
+  const fin = { ...lido, cambio: cambio.jpyPorCad };
   const sem = semaforo(fin.gasto, fin.orcado);
   const pct = fin.orcado ? Math.round((fin.gasto / fin.orcado) * 100) : 0;
   const aPagar = fin.aPagar.reduce((t, a) => t + a.valorCad, 0);
@@ -203,11 +210,7 @@ export function FinancasTela({ roteiro, hoje, durante }: { roteiro: Roteiro; hoj
         {online ? `Lido da Financas 2.0 ${haQuanto(fin.lidoEm)}` : `Sem internet: dados de ${dataHora(fin.lidoEm)}`}
       </p>
 
-      {fin.cambio ? (
-        <Conversor cambio={fin.cambio} />
-      ) : (
-        <p className="aviso-box" style={{ marginBottom: 16 }}>Conversor indisponível: o câmbio não foi encontrado na Financas 2.0.</p>
-      )}
+      <Conversor cambio={fin.cambio} info={cambio} />
 
       <section className={`cartao-toy bloco semaforo semaforo-${sem}`}>
         <div className="numeros">

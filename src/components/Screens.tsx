@@ -5,12 +5,14 @@ import { useUi, STATUS_PENDENTE, TEXTO_PAGAR, TEXTO_STATUS, ienes, ICONE_TIPO, l
 import { baixarIcs, itensComLembrete } from '../lib/ics';
 import { BlocoAcoes } from './Acoes';
 import { PainelConquistas } from './Conquistas';
-import { referenciasDoRoteiro } from '../lib/comprovantes';
+import { useDocsNoAparelho } from '../lib/docs';
+import { ProntoOffline } from './ProntoOffline';
 import { NOME_MUNDO, KANJI_MUNDO, NUMERO_MUNDO, resumoDoDia, totalMoedas, fusoDoItem, cartoesDoDia } from '../lib/game';
 import { dateInTz, formatDia, TZ_JAPAO, zonedToEpoch } from '../lib/time';
 import { haQuanto } from '../lib/hooks';
 import { CLIENT_ID, prepararLogin } from '../lib/google';
 import { Countdown } from './Countdown';
+import { ConferirNoDia } from './ConferirNoDia';
 import { DayView } from './DayView';
 import { Estrelas, Moeda, Musubi } from './Art';
 
@@ -62,6 +64,7 @@ export function Hoje({ roteiro, agoraMs, dataEscolhida, setDataEscolhida, irPara
           </button>
         )}
         {data === roteiro.viagem.embarque_data && !dataEscolhida && <Countdown roteiro={roteiro} agoraMs={agoraMs} />}
+        {dataHoje && !dataEscolhida && <ConferirNoDia roteiro={roteiro} hoje={dataHoje} />}
         <DayView roteiro={roteiro} data={data} agoraMs={agoraMs} ehHoje={data === dataHoje} onMudarDia={(d) => setDataEscolhida(d === dataHoje ? null : d)} />
       </>
     );
@@ -75,6 +78,8 @@ export function Hoje({ roteiro, agoraMs, dataEscolhida, setDataEscolhida, irPara
   return (
     <div className="antes">
       <Countdown roteiro={roteiro} agoraMs={agoraMs} />
+      <ProntoOffline />
+      <ConferirNoDia roteiro={roteiro} hoje={dateInTz(agoraMs, roteiro.viagem.embarque_fuso)} />
       {primeiroJapao && (
         <button type="button" className={`previa cartao-toy mundo-${primeiroJapao.mundo}`} onClick={() => setDataEscolhida(primeiroJapao.data)}>
           <span className="previa-rotulo">Prévia da primeira fase</span>
@@ -269,10 +274,7 @@ export function Ajustes() {
   const s = useStore();
   const [baixando, setBaixando] = useState<string | null>(null);
   // Cada nome da coluna "comprovante" → documentos achados nas pastas de Viagem-Japao.
-  const relacao = referenciasDoRoteiro(s.roteiro?.itens ?? []).map((ref) => ({ ref, ...s.resolver(ref) }));
-  const arquivos = [...new Map(relacao.flatMap((r) => r.arquivos).map((a) => [a.id, a])).values()];
-  const tamanho = arquivos.reduce((t, a) => t + Number(a.size ?? 0), 0);
-  const jaBaixados = arquivos.filter((a) => s.baixados.has(a.id)).length;
+  const { relacao, arquivos, tamanho, jaBaixados } = useDocsNoAparelho();
   const faltando = relacao.filter((r) => !r.arquivos.length).length;
 
   return (
@@ -362,8 +364,34 @@ export function Ajustes() {
         </section>
       )}
 
+      <ProntoOffline />
+
       <section className="cartao-toy bloco">
         <h2 className="secao-titulo">Preferências</h2>
+        <fieldset className="escolha-tema">
+          <legend>Tema</legend>
+          <div className="segmentos" role="radiogroup" aria-label="Tema">
+            {(
+              [
+                ['claro', '☀️ Claro'],
+                ['neon', '🌃 Néon'],
+                ['auto', '🕔 Automático'],
+              ] as const
+            ).map(([valor, rotulo]) => (
+              <button
+                key={valor}
+                type="button"
+                role="radio"
+                aria-checked={(s.ajustes.tema ?? 'auto') === valor}
+                className={(s.ajustes.tema ?? 'auto') === valor ? 'on' : ''}
+                onClick={() => s.setAjuste('tema', valor)}
+              >
+                {rotulo}
+              </button>
+            ))}
+          </div>
+          <small>Automático: néon das 17:30 às 05:00, na hora do Japão.</small>
+        </fieldset>
         <label className="chave">
           <input type="checkbox" checked={s.ajustes.som} onChange={(e) => s.setAjuste('som', e.target.checked)} />
           <span>Som</span>
@@ -449,8 +477,8 @@ function BlocoLembretes({ roteiro }: { roteiro: Roteiro }) {
 
 // ---------- Contatos ----------
 
-const ICONE_CONTATO: Record<string, string> = { hotel: '🏨', emergencia: '🚨', transporte: '✈️', servico: '🧳' };
-const ORDEM_CONTATO = ['emergencia', 'hotel', 'transporte', 'servico'];
+const ICONE_CONTATO: Record<string, string> = { hotel: '🏨', emergencia: '🚨', familia: '👪', transporte: '✈️', servico: '🧳' };
+const ORDEM_CONTATO = ['emergencia', 'familia', 'hotel', 'transporte', 'servico'];
 
 export function Contatos({ roteiro }: { roteiro: Roteiro }) {
   const ui = useUi();

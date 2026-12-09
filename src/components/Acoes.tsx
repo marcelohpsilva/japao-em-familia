@@ -6,6 +6,7 @@ import { daysBetween } from '../lib/time';
 import type { Acao } from '../lib/financas';
 import { Folha } from './Overlays';
 import { vibrar } from '../lib/fx';
+import { useCambio } from '../lib/cambio';
 
 export function situacao(a: Acao, hoje: string): { texto: string; classe: string } | null {
   if (!a.prazoData) return null;
@@ -55,7 +56,7 @@ export function BlocoAcoes({ hoje, onAbrir }: { hoje: string; onAbrir(a: Acao): 
 }
 
 export function AcaoSheet({ acao, hoje, onFechar }: { acao: Acao | null; hoje: string; onFechar(): void }) {
-  const { concluirAcao, online, financas } = useStore();
+  const { concluirAcao, online } = useStore();
   const ui = useUi();
   const [confirmando, setConfirmando] = useState(false);
   const [gravando, setGravando] = useState(false);
@@ -66,7 +67,7 @@ export function AcaoSheet({ acao, hoje, onFechar }: { acao: Acao | null; hoje: s
     onFechar();
   };
   const sit = acao ? situacao(acao, hoje) : null;
-  const cambio = financas?.cambio;
+  const cambio = useCambio().jpyPorCad;
 
   return (
     <Folha aberta={!!acao} onFechar={fechar} titulo={acao?.acao ?? ''}>

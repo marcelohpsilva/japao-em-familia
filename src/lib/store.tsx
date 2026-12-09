@@ -27,16 +27,23 @@ import {
   type ArquivoDrive,
   type Usuario,
 } from './google';
-import exemplo from '../data/sample-roteiro.json';
+import exemploBruto from '../data/sample-roteiro.json';
 import { referenciasDoRoteiro, resolverComprovante, type Resolucao } from './comprovantes';
 import type { Financas } from './financas';
 import { agora } from './time';
+import { limparRoteiro } from './parse';
+
+const exemplo = limparRoteiro(exemploBruto as Roteiro);
 
 export type Sync = 'ocioso' | 'carregando' | 'precisa_login' | 'sem_acesso' | 'erro';
+
+export type PreferenciaTema = 'claro' | 'neon' | 'auto';
 
 export interface Ajustes {
   som: boolean;
   animReduzidas: boolean;
+  /** V3: 'auto' = néon das 17:30 às 05:00, hora do Japão */
+  tema: PreferenciaTema;
 }
 
 interface Estado {
@@ -87,7 +94,7 @@ interface Api extends Estado {
 
 const Ctx = createContext<Api | null>(null);
 
-const AJUSTES_PADRAO: Ajustes = { som: false, animReduzidas: false };
+const AJUSTES_PADRAO: Ajustes = { som: false, animReduzidas: false, tema: 'auto' };
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [e, setE] = useState<Estado>({
@@ -137,7 +144,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         ...s,
         pronto: true,
         fonte: demoNaUrl ? 'demo' : (fonte ?? null),
-        roteiro: demoNaUrl || fonte === 'demo' ? (exemplo as Roteiro) : (roteiro ?? null),
+        roteiro: demoNaUrl || fonte === 'demo' ? exemplo : roteiro ? limparRoteiro(roteiro) : null,
         atualizadoEm: atualizadoEm ?? null,
         usuario: usuario ?? null,
         arvore: Array.isArray(arvore) ? arvore : [],
@@ -305,7 +312,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ...e,
       async usarExemplo() {
         await kvSet('fonte', 'demo');
-        patch({ fonte: 'demo', roteiro: exemplo as Roteiro, sync: 'ocioso' });
+        patch({ fonte: 'demo', roteiro: exemplo, sync: 'ocioso' });
       },
       async entrarGoogle() {
         const pedido = entrar(false);

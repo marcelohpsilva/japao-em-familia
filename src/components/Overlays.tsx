@@ -3,11 +3,13 @@ import { useEffect, useState } from 'react';
 import type { Dia, Item, StatusItem } from '../types';
 import { useStore, type ResultadoComprovante } from '../lib/store';
 import { ICONE_TIPO, STATUS_PENDENTE, TEXTO_PAGAR, TEXTO_STATUS, copiar, horaAConfirmar, ienes, nomeDoFuso, useUi } from '../lib/ui';
-import { KANJI_MUNDO, rotuloFase, PONTOS_DIA_CRITICOS } from '../lib/game';
+import { KANJI_MUNDO, NOME_MUNDO, rotuloFase, PONTOS_DIA_CRITICOS } from '../lib/game';
 import { formatDuracao } from '../lib/time';
 import { vibrar } from '../lib/fx';
 import { rotuloArquivo } from '../lib/comprovantes';
-import { Estrelas, Musubi } from './Art';
+import { separarLevar } from '../lib/levar';
+import { Estrelas, MundoBanner, Musubi } from './Art';
+import { EtiquetaLinha, FaixaAviso, Wayfinding } from './Wayfinding';
 
 /** Folha que sobe de baixo. */
 export function Folha({ aberta, onFechar, titulo, children }: { aberta: boolean; onFechar(): void; titulo: string; children: React.ReactNode }) {
@@ -42,20 +44,26 @@ export function Folha({ aberta, onFechar, titulo, children }: { aberta: boolean;
   );
 }
 
-/** Copia o endereço em japonês (para colar no app de táxi ou mandar por mensagem). */
-export function BotaoCopiar({ texto }: { texto: string }) {
+/** Copia um texto (por padrão o endereço em japonês, para colar no app de táxi ou mandar por mensagem). */
+export function BotaoCopiar({ texto, rotulo = '📋 Copiar endereço', copiado = '✓ Endereço copiado', className = 'btn' }: {
+  texto: string;
+  rotulo?: string;
+  copiado?: string;
+  className?: string;
+}) {
   const [estado, setEstado] = useState<'' | 'ok' | 'erro'>('');
   return (
     <button
       type="button"
-      className="btn"
+      className={className}
+      aria-live="polite"
       onClick={async (e) => {
         e.stopPropagation();
         setEstado((await copiar(texto)) ? 'ok' : 'erro');
         setTimeout(() => setEstado(''), 2000);
       }}
     >
-      {estado === 'ok' ? '✓ Endereço copiado' : estado === 'erro' ? 'Não deu para copiar' : '📋 Copiar endereço'}
+      {estado === 'ok' ? copiado : estado === 'erro' ? 'Não deu para copiar' : rotulo}
     </button>
   );
 }
@@ -66,14 +74,19 @@ const O_QUE_FALTA: Record<string, string> = {
   contratar_no_japao: 'Falta comprar ou contratar lá no Japão.',
 };
 
-/** Pendência: mostra o que falta e permite concluir (grava o novo status na planilha). */
-function BlocoPendencia({ item, onConcluida }: { item: Item; onConcluida(): void }) {
+/**
+ * Pendência: mostra o que falta e permite concluir (grava o novo status na planilha).
+ * Com promover, serve para uma ideia virar item da linha do tempo (mesma gravação, mesma confirmação).
+ */
+function BlocoPendencia({ item, onConcluida, promover = false }: { item: Item; onConcluida(): void; promover?: boolean }) {
   const { podeEditar, fonte, online, concluirPendencia } = useStore();
   const ui = useUi();
   const [escolha, setEscolha] = useState<StatusItem | null>(null);
   const [gravando, setGravando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const opcoes: StatusItem[] = item.status === 'contratar_no_japao' ? ['comprado', 'reservado'] : ['reservado', 'comprado'];
+  const opcoes: StatusItem[] = promover
+    ? ['contratar_no_japao', 'reservado', 'comprado']
+    : item.status === 'contratar_no_japao' ? ['comprado', 'reservado'] : ['reservado', 'comprado'];
   const pode = fonte === 'demo' || podeEditar;
 
   const confirmar = () => {
@@ -85,7 +98,8 @@ function BlocoPendencia({ item, onConcluida }: { item: Item; onConcluida(): void
       setGravando(false);
       if (r.ok) {
         vibrar(60);
-        ui.aviso(fonte === 'demo' ? '✓ Pendência concluída (modo exemplo: só neste aparelho)' : '✓ Pendência concluída. Planilha atualizada!');
+        const feito = promover ? '✓ Ideia promovida a item' : '✓ Pendência concluída';
+        ui.aviso(fonte === 'demo' ? `${feito} (modo exemplo: só neste aparelho)` : `${feito}. Planilha atualizada!`);
         onConcluida();
       } else {
         setErro(r.motivo);
@@ -96,23 +110,26 @@ function BlocoPendencia({ item, onConcluida }: { item: Item; onConcluida(): void
   return (
     <section className="pendencia-box">
       <p className="pendencia-titulo">
-        <span className="selo selo-pendente">{TEXTO_STATUS[item.status]}</span> {O_QUE_FALTA[item.status] ?? ''}
+        <span className="selo selo-pendente">{TEXTO_STATUS[item.status]}</span>{' '}
+        {promover ? 'Ainda não está no roteiro do dia.' : O_QUE_FALTA[item.status] ?? ''}
       </p>
       {!pode ? (
-        <p className="legenda" style={{ textAlign: 'left' }}>Só quem pode editar a planilha Roteiro consegue concluir esta pendência.</p>
+        <p className="legenda" style={{ textAlign: 'left' }}>
+          Só quem pode editar a planilha Roteiro consegue {promover ? 'promover esta ideia' : 'concluir esta pendência'}.
+        </p>
       ) : escolha ? (
         <div className="pendencia-confirma">
           <p>
             Gravar <b>{TEXTO_STATUS[escolha]}</b> no status deste item{fonte === 'demo' ? '' : ' na planilha Roteiro'}?
           </p>
           <button type="button" className="btn btn-primario" onClick={confirmar} disabled={gravando}>
-            {gravando ? 'Gravando…' : '✓ Sim, concluir'}
+            {gravando ? 'Gravando…' : promover ? '✓ Sim, promover' : '✓ Sim, concluir'}
           </button>
           <button type="button" className="btn" onClick={() => setEscolha(null)} disabled={gravando}>Cancelar</button>
         </div>
       ) : (
         <>
-          <p className="pendencia-pergunta">Já resolveu? Marque como ficou:</p>
+          <p className="pendencia-pergunta">{promover ? 'Promover a item: como vai ficar?' : 'Já resolveu? Marque como ficou:'}</p>
           <div className="pendencia-opcoes">
             {opcoes.map((o) => (
               <button key={o} type="button" className="btn" disabled={fonte !== 'demo' && !online} onClick={() => setEscolha(o)}>
@@ -120,7 +137,7 @@ function BlocoPendencia({ item, onConcluida }: { item: Item; onConcluida(): void
               </button>
             ))}
           </div>
-          {fonte !== 'demo' && !online && <p className="legenda">Sem internet: conclua quando tiver sinal.</p>}
+          {fonte !== 'demo' && !online && <p className="legenda">Sem internet: {promover ? 'promova' : 'conclua'} quando tiver sinal.</p>}
         </>
       )}
       {erro && <p className="aviso-box">{erro}</p>}
@@ -142,12 +159,35 @@ export function ItemSheet({ item, onFechar }: { item: Item | null; onFechar(): v
               : horaAConfirmar(item) ? 'Horário a confirmar' : 'A qualquer hora'}
             {nomeDoFuso(item.fuso) ? ` (hora de ${nomeDoFuso(item.fuso)})` : ''}
           </p>
+          {item.aviso && <p className="detalhe-aviso"><FaixaAviso texto={item.aviso} /></p>}
           {STATUS_PENDENTE.has(item.status) && <BlocoPendencia key={item.id} item={item} onConcluida={onFechar} />}
+          {item.status === 'ideia' && <BlocoPendencia key={item.id} item={item} onConcluida={onFechar} promover />}
+          {item.codigo_reserva && (
+            <div className="reserva reserva-detalhe">
+              <span className="reserva-rotulo">Reserva</span>
+              <span className="reserva-codigo">{item.codigo_reserva}</span>
+              <BotaoCopiar texto={item.codigo_reserva} rotulo="📋 Copiar" copiado="✓ Copiado" className="btn-mini" />
+            </div>
+          )}
           {item.critico && <p className="selo selo-critico">⚠️ Importante{item.lembrete_min ? ` · lembrete ${item.lembrete_min} min antes` : ''}</p>}
           <dl className="detalhe-lista">
             {item.local && (<><dt>Local</dt><dd>{item.local}</dd></>)}
             {item.descricao && (<><dt>Descrição</dt><dd>{item.descricao}</dd></>)}
-            {item.linha && (<><dt>Linha</dt><dd>{item.linha}</dd></>)}
+            {(item.linha || item.codigo_linha) && (
+              <>
+                <dt>Linha</dt>
+                <dd>
+                  <EtiquetaLinha item={item} />
+                  {item.codigo_linha && item.linha && item.linha !== item.codigo_linha && <> {item.linha}</>}
+                </dd>
+              </>
+            )}
+            {(item.saida_estacao || item.baldeacao_info) && (
+              <>
+                <dt>Na estação</dt>
+                <dd><Wayfinding item={{ ...item, codigo_linha: undefined }} comEtiqueta={false} /></dd>
+              </>
+            )}
             {(item.de || item.para) && (<><dt>Trajeto</dt><dd>{item.de} → {item.para}</dd></>)}
             {item.duracao_min !== undefined && (<><dt>Duração</dt><dd>{formatDuracao(item.duracao_min)}</dd></>)}
             {item.como_pagar && (<><dt>Como pagar</dt><dd>{TEXTO_PAGAR[item.como_pagar]}</dd></>)}
@@ -159,11 +199,15 @@ export function ItemSheet({ item, onFechar }: { item: Item | null; onFechar(): v
               </>
             )}
             {item.pago !== undefined && (<><dt>Pago</dt><dd>{item.pago ? 'Sim' : 'Não'}</dd></>)}
+            {item.levar && (<><dt>Levar</dt><dd><ul className="levar-detalhe">{separarLevar(item.levar).map((t) => <li key={t}>{t}</li>)}</ul></dd></>)}
             {item.notas && (<><dt>Notas</dt><dd>{item.notas}</dd></>)}
           </dl>
           <div className="detalhe-botoes">
             {item.comprovante && (
               <button type="button" className="btn" onClick={() => ui.abrirComprovante(item.comprovante!)}>🎫 Comprovante</button>
+            )}
+            {item.link_oficial && (
+              <a className="btn" href={item.link_oficial} target="_blank" rel="noreferrer">🌐 Site oficial ↗</a>
             )}
             {item.link_maps && (
               <a className="btn" href={item.link_maps} target="_blank" rel="noreferrer">📍 Abrir no Maps</a>
@@ -316,13 +360,23 @@ export function Comprovante({ nomes, onFechar }: { nomes: string | null; onFecha
   );
 }
 
-/** Abertura de fase: "Mundo 1 · Fase 3" por 1,5 s. Um toque pula. */
-export function StageIntro({ dia, onFim }: { dia: Dia | null; onFim(): void }) {
+/** Abertura de fase (V2): "Mundo 1 · Fase 3 — Osaka" por 1,2 s. Um toque pula. Com animações reduzidas, só texto. */
+export function StageIntro({ dia, onFim, reduzido = false }: { dia: Dia | null; onFim(): void; reduzido?: boolean }) {
   useEffect(() => {
     if (!dia) return;
-    const t = setTimeout(onFim, 1500);
+    const t = setTimeout(onFim, reduzido ? 1800 : 1200);
     return () => clearTimeout(t);
-  }, [dia, onFim]);
+  }, [dia, onFim, reduzido]);
+  const legenda = dia ? `${rotuloFase(dia)} — ${NOME_MUNDO[dia.mundo] ?? dia.mundo}` : '';
+  if (reduzido) {
+    return dia ? (
+      <button type="button" className={`intro intro-estatica mundo-${dia.mundo}`} onClick={onFim} aria-label={`${legenda}. Tocar para pular`}>
+        <p className="intro-kanji" lang="ja">{KANJI_MUNDO[dia.mundo]}</p>
+        <p className="intro-fase">{legenda}</p>
+        <p className="intro-titulo">{dia.titulo}</p>
+      </button>
+    ) : null;
+  }
   return (
     <AnimatePresence>
       {dia && (
@@ -333,16 +387,20 @@ export function StageIntro({ dia, onFim }: { dia: Dia | null; onFim(): void }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          aria-label="Pular abertura"
+          transition={{ duration: 0.15 }}
+          aria-label={`${legenda}. Tocar para pular`}
         >
-          <motion.div initial={{ scale: 0.6, y: 30 }} animate={{ scale: 1, y: 0 }} transition={{ type: 'spring', damping: 12 }}>
+          <div className="intro-banner" aria-hidden="true">
+            <MundoBanner mundo={dia.mundo} />
+          </div>
+          <motion.div initial={{ scale: 0.6, y: 30 }} animate={{ scale: 1, y: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 15 }}>
             <Musubi pose="jump" size={110} />
           </motion.div>
-          <motion.p className="intro-kanji" lang="ja" initial={{ x: -60, opacity: 0 }} animate={{ x: 0, opacity: 1 }}>
+          <motion.p className="intro-kanji" lang="ja" initial={{ x: -60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.25 }}>
             {KANJI_MUNDO[dia.mundo]}
           </motion.p>
-          <motion.p className="intro-fase" initial={{ x: 60, opacity: 0 }} animate={{ x: 0, opacity: 1 }}>
-            {rotuloFase(dia)}
+          <motion.p className="intro-fase" initial={{ x: 60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.25 }}>
+            {legenda}
           </motion.p>
           <p className="intro-titulo">{dia.titulo}</p>
         </motion.button>
