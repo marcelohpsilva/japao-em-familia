@@ -565,9 +565,11 @@
       "lembrete_min": 45,
       "local": "Recepção do hotel",
       "comprovante": "2027-01-04_recibo_yamato-malas.jpg",
-      "notas": "Até as 12h!",
+      "notas": "3 malas (exemplo).",
       "hora_inicio": "09:30",
-      "hora_fim": "10:00"
+      "hora_fim": "10:00",
+      "como_pagar": "dinheiro",
+      "custo_previsto_jpy": 9480
     },
     {
       "id": "20270104-02",
@@ -610,7 +612,18 @@
       "local": "Resort do Lago (exemplo)",
       "notas": "Só aceita cartão.",
       "hora_inicio": "15:00",
-      "hora_fim": "15:30"
+      "hora_fim": "15:30",
+      "como_pagar": "cartao",
+      "aviso": "Imposto da cidade: só cartão (exemplo)."
+    },
+    {
+      "id": "20270104-05",
+      "data": "2027-01-04",
+      "tipo": "refeicao",
+      "titulo": "Lanche na estação (exemplo)",
+      "status": "comprado",
+      "critico": false,
+      "como_pagar": "dinheiro"
     },
     {
       "id": "20270105-01",

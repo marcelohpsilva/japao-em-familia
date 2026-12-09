@@ -19,6 +19,8 @@ import { SePerder } from './SePerder';
 import { pontoEncontroDoDia } from '../lib/seperder';
 import { proximaSaida } from '../lib/sair';
 import { HoraDeSair } from './HoraDeSair';
+import { carteiraDoDia } from '../lib/carteira';
+import { CarteiraDia } from './CarteiraDia';
 import { ALERTA_MUSUBI_MIN, FELIZ_MS, roupaDoDia } from '../lib/musubi';
 import { fusoDoDia, horaDecimal } from '../lib/temas';
 
@@ -104,6 +106,7 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
   const parque = parqueDoDia(roteiro, dia);
   const pontoEncontro = pontoEncontroDoDia(roteiro, data);
   const saida = ehHoje ? proximaSaida(cartoes, agoraMs, feitos) : null;
+  const carteira = useMemo(() => carteiraDoDia(cartoes, ideias), [cartoes, ideias]);
   // V4: Musubi no cenário. Alerta > feliz > roupa do contexto.
   const alerta = ehHoje && cartoes.some((c) => c.critico && !feitos[c.chave] && c.inicio !== undefined && c.inicio > agoraMs && c.inicio - agoraMs <= ALERTA_MUSUBI_MIN * 60000);
   const horaDoDia = ehHoje ? horaDecimal(agoraMs, fusoDoDia(roteiro, data)) : 12;
@@ -216,6 +219,7 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
         {dia.dica_do_dia && <p className="dica">💡 {dia.dica_do_dia}</p>}
       </header>
 
+      <CarteiraDia carteira={carteira} />
       {mostrarEntrada && <BannerEntrada acoes={acoesEntrada} feitos={feitos} onFeito={(c, x, y) => onMarcar(c)(true, x, y)} />}
       {saida && <HoraDeSair saida={saida} roteiro={roteiro} agoraMs={agoraMs} />}
       {premier.length > 0 && <AssistentePremier key={data} atracoes={premier} abertoInicial={entrouNoDia} />}
