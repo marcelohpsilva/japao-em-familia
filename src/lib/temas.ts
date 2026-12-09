@@ -66,6 +66,12 @@ export function horaDecimal(ms: number, tz: string): number {
   return hourInTz(ms, tz) + Number(min) / 60;
 }
 
+/** V3: tema efetivo. No automático, néon na mesma faixa de noite do céu (17:30–05:00). */
+export function temaAtivo(pref: 'claro' | 'neon' | 'auto', faixa: FaixaCeu): 'claro' | 'neon' {
+  if (pref === 'auto') return faixa === 'noite' ? 'neon' : 'claro';
+  return pref;
+}
+
 /** Mundo de um dia; sem dia (antes ou depois da viagem), o mundo é o voo. */
 export function mundoDoDia(dia?: Dia): Mundo {
   return dia && TEMAS[dia.mundo] ? dia.mundo : 'voo';
