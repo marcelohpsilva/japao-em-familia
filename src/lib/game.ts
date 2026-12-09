@@ -1,6 +1,7 @@
 // Pontos, estrelas e agrupamento dos itens do dia em "cartões".
 import type { Dia, Item, Roteiro } from '../types';
 import { TZ_JAPAO, zonedToEpoch } from './time';
+import { ehPremier } from './premier';
 
 export const PONTOS_ITEM = 10;
 export const PONTOS_CRITICO = 20;
@@ -42,12 +43,13 @@ export function ideiasDoDia(roteiro: Roteiro, data: string): Cartao[] {
 
 /** Atrações fechadas neste dia: fora da linha do tempo, sem moedas nem estrelas. */
 export function fechadosDoDia(roteiro: Roteiro, data: string): Item[] {
-  return roteiro.itens.filter((i) => i.data === data && i.status === 'fechado');
+  return roteiro.itens.filter((i) => i.data === data && i.status === 'fechado' && !ehPremier(i));
 }
 
 function todosOsCartoes(roteiro: Roteiro, data: string): Cartao[] {
   // Fechado nunca é opção: sai até de dentro dos grupos.
-  const doDia = roteiro.itens.filter((i) => i.data === data && i.status !== 'fechado');
+  // Atrações do Premier Access ficam só no assistente (item 11), fora da linha do tempo e do jogo.
+  const doDia = roteiro.itens.filter((i) => i.data === data && i.status !== 'fechado' && !ehPremier(i));
   const grupos = new Map<string, Item[]>();
   const cartoes: Cartao[] = [];
   for (const it of doDia) {

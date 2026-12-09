@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Dia, Item } from './types';
 import { useStore } from './lib/store';
 import { useAgora, haQuanto } from './lib/hooks';
+import { kvGet, kvSet } from './lib/db';
 import { dateInTz, simulando, TZ_JAPAO } from './lib/time';
 import { conquistasGanhas, CONQUISTAS } from './lib/conquistas';
 import { soltarConfete } from './lib/fx';
@@ -38,21 +39,31 @@ export default function App() {
   const [acao, setAcao] = useState<Acao | null>(null);
   const [voando, setVoando] = useState<MoedaVoando[]>([]);
   const placarRef = useRef<HTMLSpanElement>(null);
-  const introMostrada = useRef(false);
+  const introMostrada = useRef<string | null>(null);
 
   const reduzido = s.ajustes.animReduzidas;
   useEffect(() => {
     if (aba === 'financas' && !s.financas) setAba('hoje');
   }, [aba, s.financas]);
 
-  // Abertura de fase ao abrir o app durante a viagem.
+  // V2: abertura de fase uma vez por dia, por aparelho (guardado em kv:vinhetas).
+  // Também dispara se o dia virar com o app aberto.
+  const dataDaFase = s.roteiro ? (() => { const e = etapaAtual(s.roteiro, agoraMs); return e.tipo === 'durante' ? e.data : null; })() : null;
   useEffect(() => {
-    if (!s.roteiro || introMostrada.current) return;
-    introMostrada.current = true;
-    if (reduzido) return;
-    const e = etapaAtual(s.roteiro, agoraMs);
-    if (e.tipo === 'durante') setIntro(s.roteiro.dias.find((d) => d.data === e.data) ?? null);
-  }, [s.roteiro, agoraMs, reduzido]);
+    if (!s.roteiro || !s.pronto || !dataDaFase || introMostrada.current === dataDaFase) return;
+    introMostrada.current = dataDaFase;
+    const dia = s.roteiro.dias.find((d) => d.data === dataDaFase);
+    if (!dia) return;
+    let cancelado = false;
+    kvGet<string[]>('vinhetas').then((vistas = []) => {
+      if (cancelado || vistas.includes(dataDaFase)) return;
+      kvSet('vinhetas', [...vistas, dataDaFase].slice(-40));
+      setIntro(dia);
+    });
+    return () => {
+      cancelado = true;
+    };
+  }, [s.roteiro, s.pronto, dataDaFase]);
 
   // Moedas voando até o placar.
   useEffect(() => {
@@ -225,7 +236,7 @@ export default function App() {
           <Taxi alvo={taxi} onFechar={() => setTaxi(null)} />
           <Comprovante nomes={comprovante} onFechar={() => setComprovante(null)} />
           <AcaoSheet acao={acao} hoje={diaCasa} onFechar={() => setAcao(null)} />
-          <StageIntro dia={intro} onFim={fecharIntro} />
+          <StageIntro dia={intro} onFim={fecharIntro} reduzido={reduzido} />
           <AnimatePresence>
             {aviso && (
               <motion.p className="toast" role="status" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }}>
