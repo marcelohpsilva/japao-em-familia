@@ -19,6 +19,12 @@ import { SePerder } from './SePerder';
 import { pontoEncontroDoDia } from '../lib/seperder';
 import { proximaSaida } from '../lib/sair';
 import { HoraDeSair } from './HoraDeSair';
+import { carteiraDoDia } from '../lib/carteira';
+import { CarteiraDia } from './CarteiraDia';
+import { levarDoDia } from '../lib/levar';
+import { LevarHoje } from './LevarHoje';
+import { useClima } from '../lib/clima';
+import { ClimaDia } from './ClimaDia';
 import { ALERTA_MUSUBI_MIN, FELIZ_MS, roupaDoDia } from '../lib/musubi';
 import { fusoDoDia, horaDecimal } from '../lib/temas';
 
@@ -44,7 +50,8 @@ export function DayView(props: Props) {
 }
 
 function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props & { idx: number }) {
-  const { feitos, marcar, ajustes } = useStore();
+  const { feitos, marcar, ajustes, fonte, online } = useStore();
+  const clima = useClima(roteiro, fonte === 'demo', online);
   const ui = useUi();
   const [expandido, setExpandido] = useState(false);
   const [ideiasAbertas, setIdeiasAbertas] = useState(false);
@@ -104,6 +111,8 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
   const parque = parqueDoDia(roteiro, dia);
   const pontoEncontro = pontoEncontroDoDia(roteiro, data);
   const saida = ehHoje ? proximaSaida(cartoes, agoraMs, feitos) : null;
+  const carteira = useMemo(() => carteiraDoDia(cartoes, ideias), [cartoes, ideias]);
+  const levar = useMemo(() => levarDoDia(data, cartoes), [data, cartoes]);
   // V4: Musubi no cenário. Alerta > feliz > roupa do contexto.
   const alerta = ehHoje && cartoes.some((c) => c.critico && !feitos[c.chave] && c.inicio !== undefined && c.inicio > agoraMs && c.inicio - agoraMs <= ALERTA_MUSUBI_MIN * 60000);
   const horaDoDia = ehHoje ? horaDecimal(agoraMs, fusoDoDia(roteiro, data)) : 12;
@@ -208,6 +217,7 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
           <span>🏨 {dia.hotel}</span>
           <Estrelas n={resumo.estrelas} />
         </div>
+        <ClimaDia dia={dia} clima={clima} />
         {bonus && <ProgressoParque cartoes={cartoes} feitos={feitos} />}
         <div className="dia-encontro">
           {pontoEncontro && <span className="dia-encontro-ponto">📍 Encontro: <b>{pontoEncontro}</b></span>}
@@ -216,9 +226,12 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
         {dia.dica_do_dia && <p className="dica">💡 {dia.dica_do_dia}</p>}
       </header>
 
+      {/* Topo do dia: primeiro o que é da hora (entrada, Premier Access, hora de sair), depois a preparação. */}
       {mostrarEntrada && <BannerEntrada acoes={acoesEntrada} feitos={feitos} onFeito={(c, x, y) => onMarcar(c)(true, x, y)} />}
-      {saida && <HoraDeSair saida={saida} roteiro={roteiro} agoraMs={agoraMs} />}
       {premier.length > 0 && <AssistentePremier key={data} atracoes={premier} abertoInicial={entrouNoDia} />}
+      {saida && <HoraDeSair saida={saida} roteiro={roteiro} agoraMs={agoraMs} />}
+      <CarteiraDia carteira={carteira} />
+      <LevarHoje key={data} coisas={levar} titulo={ehHoje ? 'Levar hoje' : 'Levar neste dia'} />
 
       <AnimatePresence>
         {lembrete && (

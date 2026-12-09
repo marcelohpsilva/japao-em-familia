@@ -871,3 +871,46 @@ a { color: var(--azul); }
 /* versão de 24 px no cartão: embaixo da hora, sem ocupar espaço do texto */
 .item-linha { position: relative; }
 .item-mascote { position: absolute; left: 14px; bottom: -6px; line-height: 0; opacity: 0.95; pointer-events: none; }
+
+/* ---------- Item 12: carteira do dia ---------- */
+.carteira { margin: -4px 0 14px; border: 2.5px solid var(--navy); border-radius: 14px; background: var(--branco); }
+.carteira-topo { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 12px; background: none; border: 0; font: inherit; color: var(--navy); text-align: left; cursor: pointer; }
+.carteira-topo:disabled { cursor: default; opacity: 1; }
+.carteira-texto { flex: 1; font-weight: 700; }
+.carteira-texto small { color: var(--texto-suave); font-weight: 700; }
+.carteira-verificar { margin-left: 6px; font-size: 0.8rem; }
+.carteira-lista { list-style: none; margin: 0; padding: 0 12px 10px; display: grid; gap: 6px; }
+.carteira-lista button { display: flex; justify-content: space-between; gap: 8px; width: 100%; min-height: 40px; padding: 6px 10px; border: 2px solid var(--navy); border-radius: 10px; background: var(--creme); font: inherit; color: var(--navy); text-align: left; cursor: pointer; }
+.carteira-ideias { font-size: 0.9rem; color: var(--texto-suave); font-weight: 700; }
+[data-tema='neon'] .carteira { background-color: #151f38; border-color: #475569; }
+[data-tema='neon'] .carteira-topo, [data-tema='neon'] .carteira-lista button { color: var(--texto); }
+[data-tema='neon'] .carteira-lista button { background-color: #0f1830; border-color: #475569; }
+[data-tema='neon'] .carteira-texto small, [data-tema='neon'] .carteira-ideias { color: #CBD5E1; }
+.carteira-lista button b { white-space: nowrap; }
+
+/* ---------- Item 13: o que levar ---------- */
+.levar { margin: 0 0 14px; border: 2.5px solid var(--navy); border-radius: 14px; background: var(--branco); }
+.levar-topo { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 12px; background: none; border: 0; font: inherit; color: var(--navy); text-align: left; cursor: pointer; }
+.levar-titulo { font-weight: 800; }
+.levar-conta { margin-left: auto; font-weight: 700; font-size: 0.9rem; color: var(--texto-suave); }
+.levar-lista { list-style: none; margin: 0; padding: 0 12px 10px; display: grid; gap: 6px; }
+.levar-item { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px; border: 2px solid var(--navy); border-radius: 10px; background: var(--creme); font-weight: 700; cursor: pointer; }
+.levar-item input { width: 24px; height: 24px; accent-color: var(--verde); flex: none; }
+.levar-item.ok span { text-decoration: line-through; opacity: 0.7; }
+.levar-detalhe { margin: 0; padding-left: 18px; }
+[data-tema='neon'] .levar { background-color: #151f38; border-color: #475569; }
+[data-tema='neon'] .levar-topo { color: var(--texto); }
+[data-tema='neon'] .levar-conta { color: #CBD5E1; }
+[data-tema='neon'] .levar-item { background-color: #0f1830; border-color: #475569; color: var(--texto); }
+
+/* ---------- Item 16: previsão do tempo ---------- */
+.clima { margin-top: 10px; background: rgba(255, 246, 229, 0.95); color: var(--navy); border-radius: 12px; padding: 6px 10px; font-size: 0.95rem; }
+.clima p { margin: 0; }
+.clima-linha { font-weight: 700; }
+.clima-vazio { font-weight: 700; font-size: 0.9rem; }
+.clima-alerta { background: var(--amarelo); border: 2.5px solid var(--navy); }
+.clima-aviso { margin-top: 4px !important; font-weight: 800; }
+.clima-fonte { margin-top: 2px !important; font-size: 0.8rem; color: var(--texto-suave); }
+[data-tema='neon'] .clima { background-color: #0f1830; color: var(--texto); border: 2px solid #475569; }
+[data-tema='neon'] .clima-alerta { border-color: #FACC15; }
+[data-tema='neon'] .clima-fonte { color: #CBD5E1; }

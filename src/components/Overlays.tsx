@@ -7,6 +7,7 @@ import { KANJI_MUNDO, NOME_MUNDO, rotuloFase, PONTOS_DIA_CRITICOS } from '../lib
 import { formatDuracao } from '../lib/time';
 import { vibrar } from '../lib/fx';
 import { rotuloArquivo } from '../lib/comprovantes';
+import { separarLevar } from '../lib/levar';
 import { Estrelas, MundoBanner, Musubi } from './Art';
 import { EtiquetaLinha, FaixaAviso, Wayfinding } from './Wayfinding';
 
@@ -198,6 +199,7 @@ export function ItemSheet({ item, onFechar }: { item: Item | null; onFechar(): v
               </>
             )}
             {item.pago !== undefined && (<><dt>Pago</dt><dd>{item.pago ? 'Sim' : 'Não'}</dd></>)}
+            {item.levar && (<><dt>Levar</dt><dd><ul className="levar-detalhe">{separarLevar(item.levar).map((t) => <li key={t}>{t}</li>)}</ul></dd></>)}
             {item.notas && (<><dt>Notas</dt><dd>{item.notas}</dd></>)}
           </dl>
           <div className="detalhe-botoes">
