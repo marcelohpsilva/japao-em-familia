@@ -226,11 +226,12 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
         {dia.dica_do_dia && <p className="dica">💡 {dia.dica_do_dia}</p>}
       </header>
 
+      {/* Topo do dia: primeiro o que é da hora (entrada, Premier Access, hora de sair), depois a preparação. */}
+      {mostrarEntrada && <BannerEntrada acoes={acoesEntrada} feitos={feitos} onFeito={(c, x, y) => onMarcar(c)(true, x, y)} />}
+      {premier.length > 0 && <AssistentePremier key={data} atracoes={premier} abertoInicial={entrouNoDia} />}
+      {saida && <HoraDeSair saida={saida} roteiro={roteiro} agoraMs={agoraMs} />}
       <CarteiraDia carteira={carteira} />
       <LevarHoje key={data} coisas={levar} titulo={ehHoje ? 'Levar hoje' : 'Levar neste dia'} />
-      {mostrarEntrada && <BannerEntrada acoes={acoesEntrada} feitos={feitos} onFeito={(c, x, y) => onMarcar(c)(true, x, y)} />}
-      {saida && <HoraDeSair saida={saida} roteiro={roteiro} agoraMs={agoraMs} />}
-      {premier.length > 0 && <AssistentePremier key={data} atracoes={premier} abertoInicial={entrouNoDia} />}
 
       <AnimatePresence>
         {lembrete && (
