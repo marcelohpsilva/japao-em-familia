@@ -65,6 +65,8 @@ export interface Item {
   saida_estacao?: string;
   /** wayfinding: onde e como trocar de linha */
   baldeacao_info?: string;
+  /** quando a ação acontece sem hora fixa: "entrada" = ao passar a catraca (banner no topo do dia) */
+  gatilho?: string;
   /** faixa curta de atenção no cartão (qualquer tipo de item) */
   aviso?: string;
   de?: string;

@@ -10,6 +10,8 @@ import { useUi } from '../lib/ui';
 import { ItemCard, type Momento } from './ItemCard';
 import { Estrelas, MundoBanner, Musubi } from './Art';
 import { StageClear } from './Overlays';
+import { BannerEntrada } from './BannerEntrada';
+import { fusoDoDia, horaDecimal } from '../lib/temas';
 
 interface Props {
   roteiro: Roteiro;
@@ -77,6 +79,13 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
       vibrar(200);
     }
   }, [lembrete]);
+
+  // Item 10: ações "ao entrar". Aparecem no dia de hoje depois das 07:00 (hora do dia)
+  // ou assim que o primeiro item do dia for marcado como feito.
+  const acoesEntrada = cartoes.filter((c) => c.itens.some((i) => i.gatilho === 'entrada'));
+  const primeiro = cartoes[0];
+  const entrouNoDia = ehHoje && (horaDecimal(agoraMs, fusoDoDia(roteiro, data)) >= 7 || (!!primeiro && !!feitos[primeiro.chave]));
+  const mostrarEntrada = entrouNoDia && acoesEntrada.length > 0;
 
   const momento = (c: Cartao): Momento => {
     if (c.inicio === undefined) return 'livre';
@@ -170,6 +179,8 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
         </div>
         {dia.dica_do_dia && <p className="dica">💡 {dia.dica_do_dia}</p>}
       </header>
+
+      {mostrarEntrada && <BannerEntrada acoes={acoesEntrada} feitos={feitos} onFeito={(c, x, y) => onMarcar(c)(true, x, y)} />}
 
       <AnimatePresence>
         {lembrete && (

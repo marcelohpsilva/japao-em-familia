@@ -138,6 +138,7 @@ export function parseRoteiro(abas: Record<string, Cell[][]>): Roteiro {
     saida_estacao: opt(o.saida_estacao),
     baldeacao_info: opt(o.baldeacao_info),
     aviso: opt(o.aviso),
+    gatilho: opt(o.gatilho)?.toLowerCase(),
     de: opt(o.de),
     para: opt(o.para),
     duracao_min: normNum(o.duracao_min),

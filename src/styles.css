@@ -761,3 +761,17 @@ a { color: var(--azul); }
 @media (prefers-reduced-motion: reduce) {
   .banner-mundo .flutua, .banner-mundo .balanca { animation: none !important; }
 }
+
+/* ---------- Item 10: banner "Ao entrar no parque" ---------- */
+.banner-entrada { padding: 12px; margin-bottom: 14px; background: var(--amarelo); color: var(--navy); }
+.banner-entrada-titulo { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-family: var(--f-titulo); font-size: 1.3rem; }
+.banner-entrada-conta { margin-left: auto; font-family: var(--f-texto); font-size: 0.9rem; font-weight: 800; background: var(--creme); border: 2px solid var(--navy); border-radius: 999px; padding: 0 10px; }
+.banner-entrada-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.banner-entrada-acao { display: flex; align-items: center; gap: 8px; background: var(--branco); border: 2.5px solid var(--navy); border-radius: 14px; padding: 6px 6px 6px 10px; }
+.banner-entrada-texto { flex: 1; min-height: 44px; text-align: left; background: none; border: 0; padding: 0; font: inherit; font-weight: 800; font-size: 1rem; color: var(--navy); cursor: pointer; }
+.btn-feito { flex: none; width: auto; margin-top: 0; padding: 6px 12px; min-height: 44px; white-space: nowrap; background: var(--verde); color: var(--branco); }
+[data-tema='neon'] .banner-entrada { background-color: #151f38; color: var(--texto); border-color: #FACC15; box-shadow: 0 0 0 2px #FACC15, 0 5px 0 #000; }
+[data-tema='neon'] .banner-entrada-acao { background-color: #0f1830; border-color: #475569; }
+[data-tema='neon'] .banner-entrada-texto { color: var(--texto); }
+[data-tema='neon'] .banner-entrada-conta { background-color: #0f1830; color: var(--texto); border-color: #475569; }
+[data-tema='neon'] .btn-feito { background-color: #15803d; color: #fff; }
