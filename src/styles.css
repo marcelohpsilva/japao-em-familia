@@ -775,3 +775,22 @@ a { color: var(--azul); }
 [data-tema='neon'] .banner-entrada-texto { color: var(--texto); }
 [data-tema='neon'] .banner-entrada-conta { background-color: #0f1830; color: var(--texto); border-color: #475569; }
 [data-tema='neon'] .btn-feito { background-color: #15803d; color: #fff; }
+
+/* ---------- V5: dias de parque como "Bonus Stage" ---------- */
+/* Borda dupla dourada: a borda navy do cartão + um anel dourado por fora + outro por dentro. */
+.dia-cabecalho.bonus-stage {
+  border-color: #F59E0B;
+  box-shadow: 0 0 0 3px var(--navy), 0 0 0 6px #F59E0B, 0 10px 0 var(--navy);
+  outline: 3px solid #F59E0B; outline-offset: -9px;
+  margin: 6px 6px 20px;
+}
+.bonus-stage .banner-mundo { border-bottom-color: #F59E0B; }
+.bonus-stage .selo-bonus { background: #F59E0B; letter-spacing: 0.04em; font-family: var(--f-titulo); font-size: 0.78rem; }
+.parque-progresso { margin-top: 10px; background: rgba(255, 246, 229, 0.95); color: var(--navy); border-radius: 12px; padding: 6px 10px 8px; border: 2px solid var(--navy); }
+.parque-progresso-texto { display: block; font-weight: 800; font-size: 0.9rem; margin-bottom: 4px; }
+.parque-barra { height: 12px; border: 2px solid var(--navy); border-radius: 999px; overflow: hidden; background: var(--branco); }
+.parque-barra span { display: block; height: 100%; background: #F59E0B; transition: width 0.4s ease; }
+.reduzido .parque-barra span { transition: none; }
+[data-tema='neon'] .parque-progresso { background-color: #0f1830; color: var(--texto); border-color: #F59E0B; }
+[data-tema='neon'] .parque-barra { background-color: #1e293b; border-color: #475569; }
+[data-tema='neon'] .bonus-stage .selo-bonus { background-color: #F59E0B; color: #0B1120; }

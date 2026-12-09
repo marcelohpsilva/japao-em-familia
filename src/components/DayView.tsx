@@ -11,6 +11,8 @@ import { ItemCard, type Momento } from './ItemCard';
 import { Estrelas, MundoBanner, Musubi } from './Art';
 import { StageClear } from './Overlays';
 import { BannerEntrada } from './BannerEntrada';
+import { ProgressoParque, SilhuetaParque } from './CabecalhoParque';
+import { parqueDoDia } from '../lib/parques';
 import { fusoDoDia, horaDecimal } from '../lib/temas';
 
 interface Props {
@@ -133,13 +135,15 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
 
   const anterior = roteiro.dias[idx - 1];
   const seguinte = roteiro.dias[idx + 1];
-  const bonus = dia.tipo_dia === 'parque';
+  // V5: dia com item tipo parque vira "Bonus Stage".
+  const parque = parqueDoDia(roteiro, dia);
+  const bonus = parque !== null;
 
   return (
     <div className={`dia mundo-${dia.mundo}`}>
-      <header className={`dia-cabecalho cartao-toy ${bonus ? 'bonus' : ''}`}>
+      <header className={`dia-cabecalho cartao-toy ${bonus ? 'bonus bonus-stage' : ''}`}>
         <div ref={bannerRef} className={`banner-mundo ${bannerVisivel && !ajustes.animReduzidas ? 'animado' : ''}`}>
-          <MundoBanner mundo={dia.mundo} tipoDia={dia.tipo_dia} />
+          {parque ? <SilhuetaParque parque={parque} /> : <MundoBanner mundo={dia.mundo} tipoDia={dia.tipo_dia} />}
         </div>
         <span className="marca-dagua" lang="ja" aria-hidden="true">{KANJI_MUNDO[dia.mundo]}</span>
         <div className="dia-nav">
@@ -155,7 +159,7 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
           <div className="dia-titulos">
             <p className="dia-fase">
               <span className="kanji" lang="ja">{KANJI_MUNDO[dia.mundo]}</span> {rotuloFase(dia)}
-              {bonus && <span className="selo-bonus">★ bônus</span>}
+              {bonus && <span className="selo-bonus">★ BONUS STAGE ★</span>}
             </p>
             <h1 className="dia-titulo">{dia.titulo}</h1>
             <p className="dia-data">
@@ -177,6 +181,7 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
           <span>🏨 {dia.hotel}</span>
           <Estrelas n={resumo.estrelas} />
         </div>
+        {bonus && <ProgressoParque cartoes={cartoes} feitos={feitos} />}
         {dia.dica_do_dia && <p className="dica">💡 {dia.dica_do_dia}</p>}
       </header>
 
