@@ -861,3 +861,13 @@ a { color: var(--azul); }
 [data-tema='neon'] .hora-sair { background-color: #151f38; color: var(--texto); border-color: #38BDF8; }
 [data-tema='neon'] .hora-sair-sub { color: #CBD5E1; }
 [data-tema='neon'] .hora-sair.urgente { background-color: #7f1d1d; border-color: #FACC15; color: #fff; }
+
+/* ---------- V4: Musubi com roupa e expressão ---------- */
+.banner-musubi { position: absolute; right: 8px; bottom: -4px; line-height: 0; filter: drop-shadow(0 2px 0 rgba(20, 24, 63, 0.35)); }
+.banner-musubi.pulando { animation: musubi-pula 0.5s cubic-bezier(0.3, 1.6, 0.6, 1) 2; }
+@keyframes musubi-pula { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+.reduzido .banner-musubi.pulando { animation: none; }
+@media (prefers-reduced-motion: reduce) { .banner-musubi.pulando { animation: none; } }
+/* versão de 24 px no cartão: embaixo da hora, sem ocupar espaço do texto */
+.item-linha { position: relative; }
+.item-mascote { position: absolute; left: 14px; bottom: -6px; line-height: 0; opacity: 0.95; pointer-events: none; }

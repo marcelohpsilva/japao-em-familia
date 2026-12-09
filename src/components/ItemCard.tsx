@@ -9,6 +9,8 @@ import { useCambio } from '../lib/cambio';
 import type { Item } from '../types';
 import { BotaoCopiar } from './Overlays';
 import { EtiquetaLinha, FaixaAviso, Wayfinding } from './Wayfinding';
+import { Musubi } from './Art';
+import { roupaDoCartao } from '../lib/musubi';
 
 export type Momento = 'passado' | 'agora' | 'proximo' | 'futuro' | 'livre';
 
@@ -147,6 +149,7 @@ export function ItemCard({ cartao, feito, momento, minutosParaComecar, onMarcar 
   const [comparando, setComparando] = useState(false);
   const idPainel = useId();
   const pendente = cartao.itens.some((i) => STATUS_PENDENTE.has(i.status));
+  const mascote = grupo ? null : roupaDoCartao(item);
   const classes = ['item', `item-${momento}`, feito ? 'item-feito' : '', cartao.critico ? 'item-critico' : '']
     .filter(Boolean)
     .join(' ');
@@ -172,6 +175,11 @@ export function ItemCard({ cartao, feito, momento, minutosParaComecar, onMarcar 
         )}
         <div className="item-linha">
           <Hora item={item} />
+          {mascote && (
+            <span className="item-mascote" aria-hidden="true">
+              <Musubi roupa={mascote} size={24} />
+            </span>
+          )}
           <button
             type="button"
             className="item-conteudo"

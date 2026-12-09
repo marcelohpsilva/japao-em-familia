@@ -19,6 +19,7 @@ import { SePerder } from './SePerder';
 import { pontoEncontroDoDia } from '../lib/seperder';
 import { proximaSaida } from '../lib/sair';
 import { HoraDeSair } from './HoraDeSair';
+import { ALERTA_MUSUBI_MIN, FELIZ_MS, roupaDoDia } from '../lib/musubi';
 import { fusoDoDia, horaDecimal } from '../lib/temas';
 
 interface Props {
@@ -50,6 +51,9 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
   const [fechadosAbertos, setFechadosAbertos] = useState(false);
   const [faseConcluida, setFaseConcluida] = useState<number | null>(null);
   const [perdidoAberto, setPerdidoAberto] = useState(false);
+  const [feliz, setFeliz] = useState(false);
+  const timerFeliz = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timerFeliz.current), []);
   const vibrados = useRef(new Set<string>());
   const bannerRef = useRef<HTMLDivElement>(null);
   const bannerVisivel = useVisivelNaTela(bannerRef);
@@ -96,8 +100,15 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
   const entrouNoDia = ehHoje && (horaDecimal(agoraMs, fusoDoDia(roteiro, data)) >= 7 || (!!primeiro && !!feitos[primeiro.chave]));
   const mostrarEntrada = entrouNoDia && acoesEntrada.length > 0;
   const premier = useMemo(() => premierDoDia(roteiro, data), [roteiro, data]);
+  // V5: dia com item tipo parque vira "Bonus Stage".
+  const parque = parqueDoDia(roteiro, dia);
   const pontoEncontro = pontoEncontroDoDia(roteiro, data);
   const saida = ehHoje ? proximaSaida(cartoes, agoraMs, feitos) : null;
+  // V4: Musubi no cenário. Alerta > feliz > roupa do contexto.
+  const alerta = ehHoje && cartoes.some((c) => c.critico && !feitos[c.chave] && c.inicio !== undefined && c.inicio > agoraMs && c.inicio - agoraMs <= ALERTA_MUSUBI_MIN * 60000);
+  const horaDoDia = ehHoje ? horaDecimal(agoraMs, fusoDoDia(roteiro, data)) : 12;
+  const roupa = roupaDoDia(dia, horaDoDia, parque !== null);
+  const expressao = alerta ? 'alerta' : feliz ? 'feliz' : 'neutra';
 
   const momento = (c: Cartao): Momento => {
     if (c.inicio === undefined) return 'livre';
@@ -114,6 +125,11 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
     vibrar();
     pling(ajustes.som);
     lancarMoeda(x, y, pontosDoCartao(c));
+    if (c.critico) {
+      setFeliz(true);
+      clearTimeout(timerFeliz.current);
+      timerFeliz.current = setTimeout(() => setFeliz(false), FELIZ_MS);
+    }
     const depois = resumoDoDia(roteiro, dia, { ...feitos, [c.chave]: Date.now() });
     if (!antes.criticosOk && depois.criticosOk) {
       setTimeout(() => {
@@ -145,8 +161,6 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
 
   const anterior = roteiro.dias[idx - 1];
   const seguinte = roteiro.dias[idx + 1];
-  // V5: dia com item tipo parque vira "Bonus Stage".
-  const parque = parqueDoDia(roteiro, dia);
   const bonus = parque !== null;
 
   return (
@@ -154,6 +168,9 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
       <header className={`dia-cabecalho cartao-toy ${bonus ? 'bonus bonus-stage' : ''}`}>
         <div ref={bannerRef} className={`banner-mundo ${bannerVisivel && !ajustes.animReduzidas ? 'animado' : ''}`}>
           {parque ? <SilhuetaParque parque={parque} /> : <MundoBanner mundo={dia.mundo} tipoDia={dia.tipo_dia} />}
+          <span className={`banner-musubi ${expressao === 'feliz' ? 'pulando' : ''}`} aria-hidden="true">
+            <Musubi roupa={roupa} expressao={expressao} size={66} />
+          </span>
         </div>
         <span className="marca-dagua" lang="ja" aria-hidden="true">{KANJI_MUNDO[dia.mundo]}</span>
         <div className="dia-nav">
