@@ -848,3 +848,16 @@ a { color: var(--azul); }
 [data-tema='neon'] .perder-ponto { background-color: #151f38; border-color: #FACC15; }
 [data-tema='neon'] .perder-numero { color: var(--texto); }
 [data-tema='neon'] .perder-romaji { color: #CBD5E1; }
+
+/* ---------- Item 15: hora de sair ---------- */
+.hora-sair {
+  display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 44px; margin-bottom: 14px; padding: 10px 12px; text-align: left;
+  border: var(--borda); border-radius: 16px; background: var(--branco); color: var(--navy); box-shadow: var(--sombra-peq); font: inherit; cursor: pointer;
+}
+.hora-sair-titulo { font-size: 1.1rem; font-weight: 800; }
+.hora-sair-sub { font-size: 0.92rem; color: var(--texto-suave); font-weight: 700; }
+.hora-sair.urgente { background: var(--vermelho); color: var(--branco); }
+.hora-sair.urgente .hora-sair-sub { color: var(--branco); }
+[data-tema='neon'] .hora-sair { background-color: #151f38; color: var(--texto); border-color: #38BDF8; }
+[data-tema='neon'] .hora-sair-sub { color: #CBD5E1; }
+[data-tema='neon'] .hora-sair.urgente { background-color: #7f1d1d; border-color: #FACC15; color: #fff; }

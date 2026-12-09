@@ -745,6 +745,29 @@
       "notas": "Ver a fila no app antes de pagar (exemplo)."
     },
     {
+      "id": "20270107-06",
+      "data": "2027-01-07",
+      "tipo": "transporte",
+      "titulo": "Caminhada até o restaurante (exemplo)",
+      "status": "comprado",
+      "critico": false,
+      "hora_inicio": "17:35",
+      "hora_fim": "17:50",
+      "duracao_min": 15,
+      "como_pagar": "incluso"
+    },
+    {
+      "id": "20270107-07",
+      "data": "2027-01-07",
+      "tipo": "refeicao",
+      "titulo": "Jantar com reserva no parque (exemplo)",
+      "status": "reservado",
+      "critico": true,
+      "hora_inicio": "18:00",
+      "hora_fim": "19:30",
+      "lembrete_min": 30
+    },
+    {
       "id": "20270108-01",
       "data": "2027-01-08",
       "tipo": "parque",
@@ -838,6 +861,32 @@
       "custo_previsto_jpy": 12000,
       "hora_inicio": "10:00",
       "hora_fim": "10:30"
+    },
+    {
+      "id": "20270111-02",
+      "data": "2027-01-11",
+      "tipo": "transporte",
+      "titulo": "Metrô até o restaurante (exemplo)",
+      "status": "comprado",
+      "critico": false,
+      "hora_inicio": "16:45",
+      "hora_fim": "17:05",
+      "linha": "Linha amarela (exemplo)",
+      "de": "Hotel",
+      "para": "Restaurante",
+      "duracao_min": 20,
+      "como_pagar": "ic"
+    },
+    {
+      "id": "20270111-03",
+      "data": "2027-01-11",
+      "tipo": "refeicao",
+      "titulo": "Jantar com reserva (exemplo)",
+      "status": "reservado",
+      "critico": true,
+      "hora_inicio": "17:15",
+      "hora_fim": "18:45",
+      "lembrete_min": 30
     },
     {
       "id": "20270112-01",

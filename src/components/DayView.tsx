@@ -17,6 +17,8 @@ import { premierDoDia } from '../lib/premier';
 import { AssistentePremier } from './AssistentePremier';
 import { SePerder } from './SePerder';
 import { pontoEncontroDoDia } from '../lib/seperder';
+import { proximaSaida } from '../lib/sair';
+import { HoraDeSair } from './HoraDeSair';
 import { fusoDoDia, horaDecimal } from '../lib/temas';
 
 interface Props {
@@ -95,6 +97,7 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
   const mostrarEntrada = entrouNoDia && acoesEntrada.length > 0;
   const premier = useMemo(() => premierDoDia(roteiro, data), [roteiro, data]);
   const pontoEncontro = pontoEncontroDoDia(roteiro, data);
+  const saida = ehHoje ? proximaSaida(cartoes, agoraMs, feitos) : null;
 
   const momento = (c: Cartao): Momento => {
     if (c.inicio === undefined) return 'livre';
@@ -197,6 +200,7 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
       </header>
 
       {mostrarEntrada && <BannerEntrada acoes={acoesEntrada} feitos={feitos} onFeito={(c, x, y) => onMarcar(c)(true, x, y)} />}
+      {saida && <HoraDeSair saida={saida} roteiro={roteiro} agoraMs={agoraMs} />}
       {premier.length > 0 && <AssistentePremier key={data} atracoes={premier} abertoInicial={entrouNoDia} />}
 
       <AnimatePresence>
