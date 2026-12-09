@@ -2,8 +2,10 @@
 // Musubi: um onigiri aventureiro com faixa vermelha na cabeça e mochila vermelha.
 
 type Pose = 'idle' | 'jump' | 'sleep';
+/** Roupa por contexto (camada por cima do mesmo corpo). 'viagem' = mala e passaporte, antes do embarque. */
+export type Roupa = 'padrao' | 'viagem';
 
-export function Musubi({ pose = 'idle', size = 96, className }: { pose?: Pose; size?: number; className?: string }) {
+export function Musubi({ pose = 'idle', size = 96, className, roupa = 'padrao' }: { pose?: Pose; size?: number; className?: string; roupa?: Roupa }) {
   const olhosFechados = pose !== 'idle';
   return (
     <svg
@@ -66,6 +68,23 @@ export function Musubi({ pose = 'idle', size = 96, className }: { pose?: Pose; s
         <ellipse cx="60" cy="68" rx="3" ry="2" fill="#14183F" />
       ) : (
         <path d="M54 66 q6 6 12 0" stroke="#14183F" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+      )}
+      {roupa === 'viagem' && (
+        <g strokeLinejoin="round">
+          {/* mala de rodinhas ao lado */}
+          <path d="M8 70 v-8 h12 v8" fill="none" stroke="#14183F" strokeWidth="3.5" />
+          <rect x="2" y="70" width="24" height="32" rx="5" fill="#FFC72C" stroke="#14183F" strokeWidth="3.5" />
+          <path d="M8 76 v20 M20 76 v20" stroke="#14183F" strokeWidth="2.5" />
+          <circle cx="7" cy="106" r="3" fill="#14183F" />
+          <circle cx="21" cy="106" r="3" fill="#14183F" />
+          {/* passaporte na mão erguida */}
+          {pose === 'idle' && (
+            <g transform="rotate(-12 106 44)">
+              <rect x="98" y="34" width="16" height="20" rx="2" fill="#7a1f2b" stroke="#14183F" strokeWidth="2.5" />
+              <circle cx="106" cy="43" r="3.5" fill="none" stroke="#FFC72C" strokeWidth="1.8" />
+            </g>
+          )}
+        </g>
       )}
       {pose === 'sleep' && (
         <g fill="#1565A6" fontFamily="Baloo 2, sans-serif" fontWeight="800">

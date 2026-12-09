@@ -6,6 +6,37 @@ import { CenaContagem, Musubi } from './Art';
 import { soltarConfete } from '../lib/fx';
 import { useStore } from '../lib/store';
 
+/** Um fato do Japão por dia, até o embarque (lista fixa, sem dado pessoal). */
+const FATOS_DO_JAPAO = [
+  'No Japão os carros andam pela esquerda: na escada rolante, fica-se parado à esquerda (em Osaka, à direita!).',
+  'Gorjeta não é costume no Japão. Deixar dinheiro na mesa pode até fazer o garçom correr atrás para devolver.',
+  'Os trens-bala do Japão atrasam, em média, menos de 1 minuto por viagem.',
+  'Lixeiras na rua são raras: o costume é levar um saquinho e jogar o lixo no hotel.',
+  'Konbini (lojas de conveniência) abrem 24 h e vendem de onigiri quentinho a ingressos.',
+  'No Ano-Novo (shōgatsu), as famílias visitam templos e santuários para o primeiro pedido do ano: hatsumōde.',
+  'O Monte Fuji tem 3.776 m e é mais fácil de ver nas manhãs frias e secas de inverno.',
+  'Falar alto ao telefone no trem é considerado falta de educação: o celular fica no "manner mode".',
+  'Muitos banheiros japoneses têm assento aquecido, ducha e até som de água corrente.',
+  'Onigiri, o bolinho de arroz igual ao Musubi, existe há mais de mil anos.',
+  'No Japão a primeira escrita das crianças usa hiragana; depois vêm o katakana e os kanji.',
+  'As máquinas de bebida (jidōhanbaiki) vendem bebida quente e gelada, até no inverno na rua.',
+  'Tirar os sapatos ao entrar em casa, em alguns restaurantes e provadores é regra. Meias sem furo!',
+  'Kairo são sachês que esquentam sozinhos: ótimos para pôr no bolso nos dias frios do Fuji.',
+  'Shibuya tem um dos cruzamentos de pedestres mais movimentados do mundo.',
+  '"Itadakimasu" se diz antes de comer, e "gochisōsama deshita" depois.',
+  'Os cartões IC (como Suica e ICOCA) pagam trem, ônibus, máquina de bebida e konbini.',
+  'Em janeiro, Tóquio costuma ter dias de sol e céu limpo, com máximas por volta de 10 °C.',
+  'Os japoneses fazem fila organizada até para entrar no trem: há marcas no chão da plataforma.',
+  'Osaka é chamada de "a cozinha do Japão": takoyaki e okonomiyaki nasceram por lá.',
+];
+
+/** Escolhe o fato pela data (muda uma vez por dia, igual em todos os celulares). */
+function fatoDoDia(data: string): string {
+  const [y, m, d] = data.split('-').map(Number);
+  const n = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+  return FATOS_DO_JAPAO[((n % FATOS_DO_JAPAO.length) + FATOS_DO_JAPAO.length) % FATOS_DO_JAPAO.length];
+}
+
 /** Número que "vira" como placar de fliperama. */
 function Placar({ valor }: { valor: number }) {
   const digitos = String(valor).padStart(2, '0').split('');
@@ -70,10 +101,14 @@ export function Countdown({ roteiro, agoraMs }: { roteiro: Roteiro; agoraMs: num
               <Placar valor={faltam} /> <span className="contagem-unidade">{faltam === 1 ? 'dia' : 'dias'}</span>
             </p>
             <p className="contagem-sub">para o embarque</p>
+            <p className="contagem-fato">
+              <span aria-hidden="true">🗾 </span>
+              <b>Fato do Japão:</b> {fatoDoDia(hoje)}
+            </p>
           </>
         )}
       </div>
-      <Musubi pose={ehHoje ? 'jump' : 'idle'} size={84} className="contagem-mascote pula" />
+      <Musubi pose={ehHoje ? 'jump' : 'idle'} roupa="viagem" size={84} className="contagem-mascote pula" />
     </section>
   );
 }
