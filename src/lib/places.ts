@@ -41,31 +41,63 @@ function carregar(chave: string): Promise<PlacesLib> {
   return p;
 }
 
+
+/** Erro de limite diário do Google (cota): a galeria some em silêncio. */
+const ehCota = (e: unknown) => /quota|limit|exceed|RESOURCE_EXHAUSTED|OVER_QUERY|429/i.test(String((e as { message?: string })?.message ?? e));
+
+export const MAX_FOTOS = 10;
+
 export interface FotoReal {
-  url: string;
   autor: string;
   autorUri?: string;
+  /** só chama o Google (e conta na cota) quando a foto é de fato mostrada */
+  url(): string;
 }
 
-/** Até 5 fotos de um lugar. Os endereços das fotos não são guardados em lugar nenhum. */
+/** Marca o dia em que a cota acabou: até meia-noite (UTC) nenhuma galeria tenta de novo. */
+export async function cotaEsgotadaHoje(): Promise<boolean> {
+  return (await kvGet<string>('placesCotaEsgotada')) === new Date().toISOString().slice(0, 10);
+}
+export async function marcarCotaEsgotada() {
+  await kvSet('placesCotaEsgotada', new Date().toISOString().slice(0, 10));
+  window.dispatchEvent(new Event('places-cota'));
+}
+
+function memorizar(fn: () => string): () => string {
+  let v: string | undefined;
+  return () => (v ??= fn());
+}
+
+/** Lista até 10 fotos do lugar. Nenhuma imagem é baixada aqui: cada foto só é pedida ao ser mostrada. */
 export async function fotosDoLugar(chave: string, placeId: string): Promise<FotoReal[]> {
-  const { Place } = await carregar(chave);
-  const lugar = new Place({ id: placeId });
-  await lugar.fetchFields({ fields: ['photos'] });
-  const fotos = (lugar.photos ?? []).slice(0, 5).map((f) => ({
-    url: f.getURI({ maxWidth: 800 }),
-    autor: f.authorAttributions?.[0]?.displayName ?? 'Autor desconhecido',
-    autorUri: f.authorAttributions?.[0]?.uri,
-  }));
-  await somarFotos(fotos.length);
-  return fotos;
+  try {
+    const { Place } = await carregar(chave);
+    const lugar = new Place({ id: placeId });
+    await lugar.fetchFields({ fields: ['photos'] });
+    return (lugar.photos ?? []).slice(0, MAX_FOTOS).map((f) => ({
+      autor: f.authorAttributions?.[0]?.displayName ?? 'Autor desconhecido',
+      autorUri: f.authorAttributions?.[0]?.uri,
+      url: memorizar(() => f.getURI({ maxWidth: 800 })),
+    }));
+  } catch (e) {
+    if (ehCota(e)) await marcarCotaEsgotada();
+    throw e;
+  }
 }
 
-/** Text Search pedindo só o campo id (o mais barato). O resultado precisa ser confirmado por uma pessoa. */
+/** Conta uma foto exibida no contador do mês. */
+export const contarFoto = () => somarFotos(1);
+
+/** Text Search pedindo só o campo id (o mais barato). O primeiro resultado é usado direto e guardado só neste aparelho. */
 export async function procurarPlaceId(chave: string, texto: string): Promise<string | null> {
-  const { Place } = await carregar(chave);
-  const r = await Place.searchByText({ textQuery: texto, fields: ['id'], maxResultCount: 1 });
-  return r.places[0]?.id ?? null;
+  try {
+    const { Place } = await carregar(chave);
+    const r = await Place.searchByText({ textQuery: texto, fields: ['id'], maxResultCount: 1 });
+    return r.places[0]?.id ?? null;
+  } catch (e) {
+    if (ehCota(e)) await marcarCotaEsgotada();
+    throw e;
+  }
 }
 
 // ---------- Só no aparelho: contador do mês e place_id confirmados ----------
@@ -86,5 +118,17 @@ export const lerPlaceIdsLocais = async () => (await kvGet<Record<string, string>
 
 export async function confirmarPlaceId(opId: string, placeId: string) {
   await kvSet('placeIds', { ...(await lerPlaceIdsLocais()), [opId]: placeId });
+  window.dispatchEvent(new Event('place-ids'));
+}
+
+/** Restaurantes cuja galeria a pessoa escondeu ("Fotos erradas? Esconder"). */
+export const lerEscondidos = async () => (await kvGet<Record<string, true>>('placeIdsEscondidos')) ?? {};
+
+/** Apaga o place_id guardado aqui e esconde a galeria deste restaurante (vale também para o place_id da planilha). */
+export async function esconderLugar(opId: string) {
+  const ids = { ...(await lerPlaceIdsLocais()) };
+  delete ids[opId];
+  await kvSet('placeIds', ids);
+  await kvSet('placeIdsEscondidos', { ...(await lerEscondidos()), [opId]: true });
   window.dispatchEvent(new Event('place-ids'));
 }

@@ -1067,3 +1067,9 @@ a { color: var(--azul); }
 .termos a { color: var(--azul); font-weight: 800; }
 [data-tema='neon'] .fotos-carrossel small, [data-tema='neon'] .google-credito { color: #CBD5E1; }
 [data-tema='neon'] .fotos-carrossel img { border-color: #475569; }
+
+/* ---------- G9: galeria sob demanda ---------- */
+.foto-adiada { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; border: var(--borda); border-radius: 14px; background: var(--creme); color: var(--texto-suave); font-weight: 800; }
+.foto-indicador { margin: 2px 0; text-align: center; font-weight: 800; font-size: 0.9rem; }
+.link-discreto { background: none; border: 0; padding: 0 2px; min-height: 44px; font: inherit; font-size: 0.85rem; color: var(--texto-suave); text-decoration: underline; cursor: pointer; }
+[data-tema='neon'] .foto-adiada { background-color: #151f38; border-color: #475569; }

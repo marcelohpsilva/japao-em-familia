@@ -209,7 +209,13 @@ export function parseGastronomia(rows: Cell[][]): OpcaoGastro[] {
     const status: StatusGastro = statusBruto === 'escolhido' || statusBruto === 'comido' ? statusBruto : 'sugestao';
     const ordem = normNum(o.ordem) ?? 99;
     const pratos: PratoGastro[] = [];
-    for (const n of [1, 2, 3]) {
+    // prato1..N: lê quantos houver, em ordem numérica (hoje a aba tem até 6).
+    const numeros = Object.keys(o)
+      .map((k) => /^prato(\d+)$/.exec(k)?.[1])
+      .filter((n): n is string => !!n)
+      .map(Number)
+      .sort((a, b) => a - b);
+    for (const n of numeros) {
       const nome = opt(o[`prato${n}`]);
       if (!nome) continue;
       pratos.push({ nome, desc: opt(o[`prato${n}_desc`]), wiki: opt(o[`prato${n}_foto_wiki`]) });
