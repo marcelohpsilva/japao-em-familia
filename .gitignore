@@ -26,3 +26,7 @@ dist-ssr
 # dados locais
 .env.local
 .env.*.local
+
+# dados da viagem baixados da planilha (nunca vão para o repositório)
+dados-locais/
+*.local.csv

@@ -1,6 +1,6 @@
 // Folhas e telas por cima: detalhe do item, mostrar ao taxista, comprovante, aviso.
 import { createContext, useContext } from 'react';
-import type { Item } from '../types';
+import type { Item, OpcaoGastro } from '../types';
 import type { Acao } from './financas';
 
 export interface Ui {
@@ -10,6 +10,9 @@ export interface Ui {
   aviso(texto: string): void;
   irParaDia(data: string): void;
   abrirAcao(acao: Acao): void;
+  /** Gastronomia: folha "Onde comer" de um dia e cartão completo de um restaurante */
+  abrirComer(data: string): void;
+  abrirRestaurante(op: OpcaoGastro): void;
 }
 
 export const UiCtx = createContext<Ui | null>(null);

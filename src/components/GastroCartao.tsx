@@ -1,0 +1,152 @@
+// Cartão do restaurante (G5) e a versão compacta usada na folha do dia (G4).
+import { useEffect, useState } from 'react';
+import type { OpcaoGastro, PratoGastro } from '../types';
+import { useCambio } from '../lib/cambio';
+import { fmtCad, fmtIenes } from '../lib/comparador';
+import { alertaDaOpcao, pedirSemPicante, ROTULO_REFEICAO } from '../lib/gastronomia';
+import { buscarFoto, corDoPrato, type ResultadoFoto } from '../lib/fotos';
+import { Folha } from './Overlays';
+import { Moeda } from './Art';
+
+/** "~¥ 1.500 (C$ 12,98) por pessoa". Sem preço, sem linha. */
+function Preco({ jpy }: { jpy?: number }) {
+  const cambio = useCambio();
+  if (!jpy) return null;
+  return (
+    <span className="gastro-preco">
+      ~{fmtIenes(jpy)} <small>({fmtCad(jpy, cambio)}) por pessoa</small>
+    </span>
+  );
+}
+
+export function EtiquetaMoedas({ moedas }: { moedas: number }) {
+  return (
+    <span className="gastro-moedas" aria-label={`Vale ${moedas} moedas`}>
+      <Moeda size={16} /> {moedas}
+    </span>
+  );
+}
+
+/** Cartão compacto: toque abre o cartão completo. */
+export function OpcaoCompacta({ op, onAbrir }: { op: OpcaoGastro; onAbrir(): void }) {
+  const alerta = alertaDaOpcao(op);
+  return (
+    <li className={`gastro-op cartao-toy ${op.ordem === 1 ? 'gastro-top' : ''}`}>
+      {op.ordem === 1 && <span className="gastro-faixa">⭐ Mais recomendado</span>}
+      <button type="button" className="gastro-op-corpo" onClick={onAbrir}>
+        <span className="gastro-nome">{op.nome}</span>
+        <span className="gastro-sub">{[op.area, op.cozinha].filter(Boolean).join(' · ')}</span>
+        <span className="gastro-linha">
+          <Preco jpy={op.preco_pessoa_jpy} />
+          {op.nota && <span className="gastro-nota">★ {op.nota}</span>}
+          <EtiquetaMoedas moedas={op.moedas} />
+        </span>
+        {alerta && <span className="gastro-alerta">⚠️ {alerta}</span>}
+        <span className="gastro-ver">Ver detalhes e pratos →</span>
+      </button>
+    </li>
+  );
+}
+
+function FotoPrato({ prato, cozinha }: { prato: PratoGastro; cozinha?: string }) {
+  const [foto, setFoto] = useState<ResultadoFoto | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    if (!prato.wiki) {
+      setFoto({ estado: 'sem_foto' });
+      return;
+    }
+    setFoto(null);
+    void buscarFoto(prato.wiki, cozinha).then((r) => vivo && setFoto(r));
+    return () => {
+      vivo = false;
+    };
+  }, [prato.wiki, cozinha]);
+  if (foto?.estado === 'achou') {
+    return <img className="gastro-foto" src={foto.url} alt={`Foto ilustrativa: ${prato.nome}`} loading="lazy" onError={() => setFoto({ estado: 'sem_foto' })} />;
+  }
+  return (
+    <span className="gastro-foto gastro-foto-vazia" style={{ background: corDoPrato(prato.nome) }} role="img" aria-label={prato.nome}>
+      {foto === null ? '…' : prato.nome}
+    </span>
+  );
+}
+
+export function CartaoRestaurante({ op, onFechar }: { op: OpcaoGastro | null; onFechar(): void }) {
+  // Guarda o último restaurante para o texto não sumir durante a animação de fechar.
+  const [ultimo, setUltimo] = useState<OpcaoGastro | null>(op);
+  useEffect(() => {
+    if (op) setUltimo(op);
+  }, [op]);
+  const o = op ?? ultimo;
+  const alerta = o ? alertaDaOpcao(o) : undefined;
+  return (
+    <Folha aberta={!!op} onFechar={onFechar} titulo={o?.nome ?? 'Restaurante'}>
+      {o && (
+        <div className="gastro-cartao">
+          <p className="gastro-contexto">
+            {ROTULO_REFEICAO[o.refeicao]}
+            {o.hora ? ` · ${o.hora}` : ''}
+          </p>
+          <h2 className="gastro-titulo">{o.nome}</h2>
+          <p className="gastro-sub">{[o.area, o.cozinha].filter(Boolean).join(' · ')}</p>
+          {o.por_que && <p className="gastro-porque">{o.por_que}</p>}
+          <ul className="gastro-fatos">
+            {o.preco_pessoa_jpy && (
+              <li>
+                <span>Preço</span>
+                <Preco jpy={o.preco_pessoa_jpy} />
+              </li>
+            )}
+            {o.nota && (
+              <li>
+                <span>Nota</span>
+                <b>★ {o.nota}</b>
+              </li>
+            )}
+            {o.reserva && (
+              <li>
+                <span>Reserva</span>
+                <b>{o.reserva}</b>
+              </li>
+            )}
+            <li>
+              <span>Moedas</span>
+              <EtiquetaMoedas moedas={o.moedas} />
+            </li>
+          </ul>
+          {alerta && <p className="gastro-alerta">⚠️ {alerta}</p>}
+          {pedirSemPicante(o) && <p className="gastro-picante">🌶️ Pedir sem picante (a Julia e a Fernanda evitam pimenta).</p>}
+
+          {o.pratos.length > 0 && (
+            <>
+              <h3 className="gastro-pratos-titulo">Pratos para pedir</h3>
+              <ul className="gastro-pratos">
+                {o.pratos.map((p) => (
+                  <li key={p.nome}>
+                    <FotoPrato prato={p} cozinha={o.cozinha} />
+                    <b>{p.nome}</b>
+                    {p.desc && <small>{p.desc}</small>}
+                  </li>
+                ))}
+              </ul>
+              <p className="legenda">Foto ilustrativa do prato · Wikipédia</p>
+            </>
+          )}
+
+          {o.link_maps && (
+            <div className="gastro-botoes">
+              <a className="btn btn-primario" href={o.link_maps} target="_blank" rel="noreferrer">
+                📍 Abrir no Google Maps
+              </a>
+              <a className="btn" href={o.link_maps} target="_blank" rel="noreferrer">
+                📷 Ver fotos reais deste lugar
+              </a>
+            </div>
+          )}
+          {o.fonte && <p className="legenda">Fonte: {o.fonte}</p>}
+        </div>
+      )}
+    </Folha>
+  );
+}

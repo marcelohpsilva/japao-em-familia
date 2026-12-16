@@ -1,6 +1,6 @@
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Dia, Item } from './types';
+import type { Dia, Item, OpcaoGastro } from './types';
 import { useStore } from './lib/store';
 import { useAgora, haQuanto } from './lib/hooks';
 import { kvGet, kvSet } from './lib/db';
@@ -15,9 +15,16 @@ import { ceuPorHora, fusoDoDia, horaDecimal, mundoDoDia, temaAtivo } from './lib
 import { UiCtx, type Ui } from './lib/ui';
 import { Moeda, Musubi } from './components/Art';
 import { Comprovante, ItemSheet, StageIntro, Taxi } from './components/Overlays';
+import { GastroMapa } from './components/GastroMapa';
+import { FolhaDoDia } from './components/GastroFolha';
+import { CartaoRestaurante } from './components/GastroCartao';
+import { Mais, type DestinoMais } from './components/Mais';
+import { temPendenciaAtrasada } from './lib/pendencias';
 import { Ajustes, Contatos, Entrada, etapaAtual, Hoje, Agenda, Pendencias, SemAcesso } from './components/Screens';
 
-type Aba = 'hoje' | 'agenda' | 'pendencias' | 'contatos' | 'financas' | 'ajustes';
+type Aba = 'hoje' | 'agenda' | 'gastronomia' | 'mais' | DestinoMais;
+
+const SUBTELAS_MAIS: Aba[] = ['pendencias', 'financas', 'contatos', 'ajustes'];
 
 interface MoedaVoando {
   id: number;
@@ -37,6 +44,8 @@ export default function App() {
   const [aviso, setAviso] = useState<string | null>(null);
   const [intro, setIntro] = useState<Dia | null>(null);
   const [acao, setAcao] = useState<Acao | null>(null);
+  const [comerData, setComerData] = useState<string | null>(null);
+  const [restaurante, setRestaurante] = useState<OpcaoGastro | null>(null);
   const [voando, setVoando] = useState<MoedaVoando[]>([]);
   const placarRef = useRef<HTMLSpanElement>(null);
   const introMostrada = useRef<string | null>(null);
@@ -91,6 +100,8 @@ export default function App() {
       abrirComprovante: setComprovante,
       aviso: setAviso,
       abrirAcao: setAcao,
+      abrirComer: setComerData,
+      abrirRestaurante: setRestaurante,
       irParaDia: (d) => {
         setDataEscolhida(d);
         setAba('hoje');
@@ -132,6 +143,7 @@ export default function App() {
   }
 
   const roteiro = s.roteiro;
+  const pendAtrasada = temPendenciaAtrasada(roteiro, agoraMs);
   const alvo = placarRef.current?.getBoundingClientRect();
 
   // V1: tema do mundo e céu pela hora. Tela Hoje = dia aberto (ou hoje); outras telas = hoje.
@@ -179,10 +191,17 @@ export default function App() {
           {s.sync === 'erro' && s.erro && <p className="faixa-login">⚠️ {s.erro}</p>}
 
           <main className="conteudo">
+            {SUBTELAS_MAIS.includes(aba) && (
+              <button type="button" className="voltar-mais" onClick={() => setAba('mais')}>
+                ← Mais
+              </button>
+            )}
             <AnimatePresence mode="wait">
               <motion.div key={aba + (dataEscolhida ?? '')} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
                 {aba === 'hoje' && <Hoje roteiro={roteiro} agoraMs={agoraMs} dataEscolhida={dataEscolhida} setDataEscolhida={setDataEscolhida} irPara={setAba} />}
                 {aba === 'agenda' && <Agenda roteiro={roteiro} agoraMs={agoraMs} abrirDia={ui.irParaDia} />}
+                {aba === 'gastronomia' && <GastroMapa roteiro={roteiro} hoje={dataHoje} />}
+                {aba === 'mais' && <Mais roteiro={roteiro} agoraMs={agoraMs} ir={setAba} />}
                 {aba === 'pendencias' && <Pendencias roteiro={roteiro} agoraMs={agoraMs} />}
                 {aba === 'contatos' && <Contatos roteiro={roteiro} />}
                 {aba === 'financas' && s.financas && (
@@ -198,25 +217,29 @@ export default function App() {
               [
                 ['hoje', '今日', 'Hoje'],
                 ['agenda', '🗓️', 'Agenda'],
-                ['pendencias', '📋', 'Pendências'],
-                ['contatos', '📞', 'Contatos'],
-                ...(s.financas ? ([['financas', '💴', 'Finanças']] as const) : []),
+                ['gastronomia', '🍜', 'Gastronomia'],
+                ['mais', '☰', 'Mais'],
               ] as const
-            ).map(([k, icone, nome]) => (
-              <button
-                key={k}
-                type="button"
-                className={aba === k ? 'on' : ''}
-                aria-current={aba === k ? 'page' : undefined}
-                onClick={() => {
-                  setAba(k);
-                  if (k === 'hoje') setDataEscolhida(null);
-                }}
-              >
-                <span className="aba-icone" lang={k === 'hoje' ? 'ja' : undefined} aria-hidden="true">{icone}</span>
-                {nome}
-              </button>
-            ))}
+            ).map(([k, icone, nome]) => {
+              const naSecaoMais = k === 'mais' && SUBTELAS_MAIS.includes(aba);
+              const ativa = aba === k || naSecaoMais;
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  className={ativa ? 'on' : ''}
+                  aria-current={ativa ? 'page' : undefined}
+                  onClick={() => {
+                    setAba(k);
+                    if (k === 'hoje') setDataEscolhida(null);
+                  }}
+                >
+                  <span className="aba-icone" lang={k === 'hoje' ? 'ja' : undefined} aria-hidden="true">{icone}</span>
+                  {nome}
+                  {k === 'mais' && pendAtrasada && <span className="ponto-alerta ponto-aba" role="img" aria-label="Pendência atrasada" />}
+                </button>
+              );
+            })}
           </nav>
 
           {voando.map((m) => (
@@ -236,6 +259,8 @@ export default function App() {
           <Taxi alvo={taxi} onFechar={() => setTaxi(null)} />
           <Comprovante nomes={comprovante} onFechar={() => setComprovante(null)} />
           <AcaoSheet acao={acao} hoje={diaCasa} onFechar={() => setAcao(null)} />
+          <FolhaDoDia roteiro={roteiro} data={comerData} onFechar={() => setComerData(null)} onAbrir={setRestaurante} />
+          <CartaoRestaurante op={restaurante} onFechar={() => setRestaurante(null)} />
           <StageIntro dia={intro} onFim={fecharIntro} reduzido={reduzido} />
           <AnimatePresence>
             {aviso && (

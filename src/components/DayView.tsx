@@ -27,6 +27,7 @@ import { useClima } from '../lib/clima';
 import { ClimaDia } from './ClimaDia';
 import { ALERTA_MUSUBI_MIN, FELIZ_MS, roupaDoDia } from '../lib/musubi';
 import { fusoDoDia, horaDecimal } from '../lib/temas';
+import { ComerNoDia } from './ComerNoDia';
 
 interface Props {
   roteiro: Roteiro;
@@ -232,6 +233,7 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
       {saida && <HoraDeSair saida={saida} roteiro={roteiro} agoraMs={agoraMs} />}
       <CarteiraDia carteira={carteira} />
       <LevarHoje key={data} coisas={levar} titulo={ehHoje ? 'Levar hoje' : 'Levar neste dia'} />
+      <ComerNoDia roteiro={roteiro} data={data} />
 
       <AnimatePresence>
         {lembrete && (
