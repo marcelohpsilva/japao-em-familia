@@ -107,11 +107,51 @@ export interface Contato {
   notas?: string;
 }
 
+/** Gastronomia: refeição do dia a que a sugestão pertence. */
+export type Refeicao = 'padaria' | 'almoco' | 'janta';
+export type StatusGastro = 'sugestao' | 'escolhido' | 'comido';
+
+export interface PratoGastro {
+  nome: string;
+  desc?: string;
+  /** título do artigo da Wikipédia usado para a foto ilustrativa */
+  wiki?: string;
+}
+
+/** Uma linha da aba Gastronomia: uma opção de restaurante para uma refeição de um dia. */
+export interface OpcaoGastro {
+  id: string;
+  data: string;
+  refeicao: Refeicao;
+  /** horário sugerido (HH:MM) */
+  hora?: string;
+  /** 1 = mais recomendado */
+  ordem: number;
+  moedas: number;
+  nome: string;
+  area?: string;
+  cozinha?: string;
+  por_que?: string;
+  preco_pessoa_jpy?: number;
+  nota?: string;
+  reserva?: string;
+  alerta?: string;
+  link_maps?: string;
+  pratos: PratoGastro[];
+  fonte?: string;
+  /** opções com o mesmo grupo se substituem (usado na escolha "Vamos aqui") */
+  substitui_grupo?: string;
+  status: StatusGastro;
+  place_id?: string;
+}
+
 export interface Roteiro {
   viagem: Viagem;
   dias: Dia[];
   itens: Item[];
   contatos: Contato[];
+  /** aba Gastronomia (opcional: roteiros antigos não têm) */
+  gastronomia?: OpcaoGastro[];
 }
 
 export type Fonte = 'demo' | 'google';

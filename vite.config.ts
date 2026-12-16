@@ -43,6 +43,25 @@ export default defineConfig({
               cacheableResponse: { statuses: [0, 200] },
             },
           },
+          {
+            // Fotos ilustrativas dos pratos (Wikipédia): ficam no aparelho para ver sem internet.
+            urlPattern: /^https:\/\/(en|pt)\.wikipedia\.org\/api\/rest_v1\/page\/summary\/.*/i,
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'fotos-pratos-resumos',
+              expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 60 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
+            urlPattern: /^https:\/\/(upload|thumb)\.wikimedia\.org\/.*/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'fotos-pratos',
+              expiration: { maxEntries: 250, maxAgeSeconds: 60 * 60 * 24 * 60 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
         ],
       },
     }),

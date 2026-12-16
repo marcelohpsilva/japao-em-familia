@@ -1,6 +1,6 @@
 // Converte as abas da planilha Roteiro (linhas cruas da Sheets API) no formato do app.
 // O app acha as colunas pelo nome do cabeçalho, então a ordem pode mudar.
-import type { Contato, Dia, Item, Roteiro, Viagem } from '../types';
+import type { Contato, Dia, Item, OpcaoGastro, PratoGastro, Refeicao, Roteiro, StatusGastro, Viagem } from '../types';
 
 type Cell = string | number | boolean | null | undefined;
 
@@ -173,10 +173,77 @@ export function parseRoteiro(abas: Record<string, Cell[][]>): Roteiro {
 
   const diasValidos = dias.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d.data));
   diasValidos.sort((a, b) => a.data.localeCompare(b.data));
-  return limparRoteiro({ viagem, dias: diasValidos, itens: itens.filter((i) => i.id && i.data), contatos });
+  const gastronomia = parseGastronomia(abas['Gastronomia'] ?? []);
+  return limparRoteiro({ viagem, dias: diasValidos, itens: itens.filter((i) => i.id && i.data), contatos, gastronomia });
+}
+
+const MOEDAS_POR_ORDEM = [30, 20, 10];
+
+function semAcento(v: Cell): string {
+  return str(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+function refeicaoDe(v: Cell): Refeicao | null {
+  const t = semAcento(v);
+  if (/padaria|cafe|lanche/.test(t)) return 'padaria';
+  if (/almoc/.test(t)) return 'almoco';
+  if (/jant|janta/.test(t)) return 'janta';
+  return null;
+}
+
+/**
+ * Aba Gastronomia (lida com FORMATTED_VALUE, então vem tudo como texto pt-BR).
+ * As colunas são achadas pelo cabeçalho; linha sem id, data ou refeição válidos é ignorada.
+ * Status "descartado" nunca aparece. Preço e nota vazios continuam vazios.
+ */
+export function parseGastronomia(rows: Cell[][]): OpcaoGastro[] {
+  const out: OpcaoGastro[] = [];
+  for (const o of rowsToObjects(rows)) {
+    const refeicao = refeicaoDe(o.refeicao);
+    const id = str(o.id);
+    const data = normData(o.data);
+    if (!id || !refeicao || !/^\d{4}-\d{2}-\d{2}$/.test(data)) continue;
+    const statusBruto = semAcento(o.status);
+    if (statusBruto === 'descartado') continue;
+    const status: StatusGastro = statusBruto === 'escolhido' || statusBruto === 'comido' ? statusBruto : 'sugestao';
+    const ordem = normNum(o.ordem) ?? 99;
+    const pratos: PratoGastro[] = [];
+    for (const n of [1, 2, 3]) {
+      const nome = opt(o[`prato${n}`]);
+      if (!nome) continue;
+      pratos.push({ nome, desc: opt(o[`prato${n}_desc`]), wiki: opt(o[`prato${n}_foto_wiki`]) });
+    }
+    out.push({
+      id,
+      data,
+      refeicao,
+      hora: normHora(o.hora) || undefined,
+      ordem,
+      moedas: normNum(o.moedas) ?? MOEDAS_POR_ORDEM[ordem - 1] ?? 10,
+      nome: str(o.nome),
+      area: opt(o.area),
+      cozinha: opt(o.cozinha),
+      por_que: opt(o.por_que),
+      preco_pessoa_jpy: normNum(o.preco_pessoa_jpy),
+      nota: opt(o.nota),
+      reserva: opt(o.reserva),
+      alerta: opt(o.alerta),
+      link_maps: opt(o.link_maps),
+      pratos,
+      fonte: opt(o.fonte),
+      substitui_grupo: opt(o.substitui_grupo),
+      status,
+      place_id: opt(o.place_id),
+    });
+  }
+  return out;
 }
 
 /** Itens "descartado" não aparecem em lugar nenhum do app (vale também para o modo exemplo). */
 export function limparRoteiro(r: Roteiro): Roteiro {
-  return { ...r, itens: r.itens.filter((i) => i.status !== 'descartado') };
+  return {
+    ...r,
+    itens: r.itens.filter((i) => i.status !== 'descartado'),
+    gastronomia: r.gastronomia?.filter((g) => (g.status as string) !== 'descartado'),
+  };
 }

@@ -265,6 +265,18 @@ export async function lerRoteiro(token: string, ids: IdsDrive): Promise<Roteiro>
   r.valueRanges.forEach((vr, i) => {
     dados[abas[i]] = vr.values ?? [];
   });
+  // Gastronomia vem em texto formatado (pt-BR: decimais com vírgula). Falhar aqui não derruba o resto.
+  if (existentes.has('Gastronomia')) {
+    try {
+      const g = await api<{ values?: (string | number | boolean)[][] }>(
+        `${base}/values/${encodeURIComponent('Gastronomia!A1:AZ500')}?valueRenderOption=FORMATTED_VALUE`,
+        token,
+      );
+      dados['Gastronomia'] = g.values ?? [];
+    } catch (err) {
+      if (err instanceof TokenExpiradoError) throw err;
+    }
+  }
   return parseRoteiro(dados);
 }
 

@@ -1024,5 +1024,515 @@
       "telefone": "+1 000-000-0000",
       "notas": "Telefone fictício"
     }
+  ],
+  "gastronomia": [
+    {
+      "id": "G-20261229-A1",
+      "data": "2026-12-29",
+      "refeicao": "almoco",
+      "hora": "13:30",
+      "ordem": 1,
+      "moedas": 30,
+      "nome": "Casa Exemplo do Omurice (fictício)",
+      "area": "Bairro Exemplo",
+      "cozinha": "Omurice",
+      "por_que": "Omelete macia por cima de arroz frito. Agrada todo mundo.",
+      "link_maps": "https://www.google.com/maps/search/?api=1&query=Exemplo",
+      "pratos": [
+        {
+          "nome": "Omurice clássico",
+          "desc": "Arroz frito com frango embrulhado em omelete.",
+          "wiki": "Omurice"
+        },
+        {
+          "nome": "Croquete",
+          "desc": "Acompanhamento empanado.",
+          "wiki": "Korokke"
+        },
+        {
+          "nome": "Prato Inventado",
+          "desc": "Para testar a foto de reserva.",
+          "wiki": "Prato Inventado Xyz Qwerty"
+        }
+      ],
+      "fonte": "Exemplo",
+      "status": "sugestao",
+      "preco_pessoa_jpy": 1500,
+      "reserva": "não",
+      "alerta": "Almoço até ~14h30. Fim de ano: conferir se abre neste dia (muitas casas fecham de 29/12 a 03/01).",
+      "substitui_grupo": "almoco-20261229"
+    },
+    {
+      "id": "G-20261229-A2",
+      "data": "2026-12-29",
+      "refeicao": "almoco",
+      "hora": "13:30",
+      "ordem": 2,
+      "moedas": 20,
+      "nome": "Enguia do Exemplo (fictício)",
+      "area": "Bairro Exemplo",
+      "cozinha": "Unagi",
+      "por_que": "Enguia grelhada no carvão, casa tradicional.",
+      "link_maps": "https://www.google.com/maps/search/?api=1&query=Exemplo",
+      "pratos": [
+        {
+          "nome": "Unadon",
+          "desc": "Enguia sobre arroz.",
+          "wiki": "Unadon"
+        },
+        {
+          "nome": "Unaju",
+          "desc": "Em caixa laqueada.",
+          "wiki": "Unagi"
+        }
+      ],
+      "fonte": "Exemplo",
+      "status": "sugestao",
+      "preco_pessoa_jpy": 4500,
+      "nota": "Nota exemplo 3,5",
+      "reserva": "não",
+      "alerta": "Pode ter fila. Fim de ano: conferir se abre neste dia (muitas casas fecham de 29/12 a 03/01).",
+      "substitui_grupo": "almoco-20261229"
+    },
+    {
+      "id": "G-20261229-A3",
+      "data": "2026-12-29",
+      "refeicao": "almoco",
+      "hora": "13:30",
+      "ordem": 3,
+      "moedas": 10,
+      "nome": "Soba Exemplo (fictício)",
+      "area": "Bairro Exemplo",
+      "cozinha": "Soba",
+      "por_que": "Soba leve depois do voo.",
+      "link_maps": "https://www.google.com/maps/search/?api=1&query=Exemplo",
+      "pratos": [
+        {
+          "nome": "Kake soba",
+          "desc": "Soba quente no caldo.",
+          "wiki": "Soba"
+        },
+        {
+          "nome": "Tempurá",
+          "desc": "Para acompanhar.",
+          "wiki": "Tempura"
+        }
+      ],
+      "fonte": "Exemplo",
+      "status": "sugestao",
+      "preco_pessoa_jpy": 1500,
+      "reserva": "não",
+      "substitui_grupo": "almoco-20261229"
+    },
+    {
+      "id": "G-20261229-P1",
+      "data": "2026-12-29",
+      "refeicao": "padaria",
+      "hora": "15:30",
+      "ordem": 1,
+      "moedas": 30,
+      "nome": "Salão de Chá Exemplo (fictício)",
+      "area": "Bairro Exemplo",
+      "cozinha": "Salão de chá inglês",
+      "por_que": "Prédio histórico virado salão de chá.",
+      "link_maps": "https://www.google.com/maps/search/?api=1&query=Exemplo",
+      "pratos": [
+        {
+          "nome": "Afternoon tea",
+          "desc": "Bandeja de 3 andares.",
+          "wiki": "Afternoon tea"
+        },
+        {
+          "nome": "Scones",
+          "desc": "Com clotted cream.",
+          "wiki": "Scone"
+        }
+      ],
+      "fonte": "Exemplo",
+      "status": "sugestao",
+      "preco_pessoa_jpy": 1800,
+      "nota": "Nota exemplo 3,7",
+      "reserva": "não (fila)",
+      "alerta": "Costuma ter fila. Fim de ano: conferir se abre neste dia (muitas casas fecham de 29/12 a 03/01)."
+    },
+    {
+      "id": "G-20261229-P2",
+      "data": "2026-12-29",
+      "refeicao": "padaria",
+      "hora": "15:30",
+      "ordem": 2,
+      "moedas": 20,
+      "nome": "Café do Rio Exemplo (fictício)",
+      "area": "Bairro Exemplo",
+      "cozinha": "Café",
+      "por_que": "Terraço sobre o rio. Pedir mesa interna no frio.",
+      "link_maps": "https://www.google.com/maps/search/?api=1&query=Exemplo",
+      "pratos": [
+        {
+          "nome": "Café latte",
+          "desc": "Café especial.",
+          "wiki": "Latte"
+        },
+        {
+          "nome": "Torrada",
+          "desc": "Pão grosso com manteiga.",
+          "wiki": "Toast"
+        }
+      ],
+      "fonte": "Exemplo",
+      "status": "sugestao",
+      "preco_pessoa_jpy": 1200,
+      "reserva": "não",
+      "alerta": "Fim de ano: conferir se abre neste dia (muitas casas fecham de 29/12 a 03/01)."
+    },
+    {
+      "id": "G-20261229-J1",
+      "data": "2026-12-29",
+      "refeicao": "janta",
+      "hora": "18:30",
+      "ordem": 1,
+      "moedas": 30,
+      "nome": "Okonomiyaki Exemplo (fictício)",
+      "area": "Bairro Exemplo",
+      "cozinha": "Okonomiyaki",
+      "por_que": "O modanyaki é o prato da casa. Barato e perto da estação.",
+      "link_maps": "https://www.google.com/maps/search/?api=1&query=Exemplo",
+      "pratos": [
+        {
+          "nome": "Modanyaki",
+          "desc": "Okonomiyaki com yakisoba.",
+          "wiki": "Okonomiyaki"
+        },
+        {
+          "nome": "Yakisoba",
+          "desc": "Macarrão na chapa.",
+          "wiki": "Yakisoba"
+        }
+      ],
+      "fonte": "Exemplo",
+      "status": "sugestao",
+      "preco_pessoa_jpy": 2000,
+      "reserva": "não (fila)",
+      "alerta": "Casa pequena: chegar cedo. Fim de ano: conferir se abre neste dia (muitas casas fecham de 29/12 a 03/01)."
+    },
+    {
+      "id": "G-20261229-J2",
+      "data": "2026-12-29",
+      "refeicao": "janta",
+      "hora": "18:30",
+      "ordem": 2,
+      "moedas": 20,
+      "nome": "Monja na Mesa Exemplo (fictício)",
+      "area": "Bairro Exemplo",
+      "cozinha": "Monjayaki",
+      "por_que": "Vocês cozinham na chapa da mesa.",
+      "link_maps": "https://www.google.com/maps/search/?api=1&query=Exemplo",
+      "pratos": [
+        {
+          "nome": "Monjayaki",
+          "desc": "Massa líquida na chapa.",
+          "wiki": "Monjayaki"
+        }
+      ],
+      "fonte": "Exemplo",
+      "status": "sugestao",
+      "preco_pessoa_jpy": 3500,
+      "reserva": "sim (online)",
+      "alerta": "Aberto até 23h."
+    },
+    {
+      "id": "G-20261230-J1",
+      "data": "2026-12-30",
+      "refeicao": "janta",
+      "hora": "20:45",
+      "ordem": 1,
+      "moedas": 30,
+      "nome": "Gyukatsu Exemplo (fictício)",
+      "area": "CityWalk Exemplo",
+      "cozinha": "Gyukatsu",
+      "por_que": "Bife empanado que vocês terminam na pedra quente. Aberto até 23h.",
+      "link_maps": "https://www.google.com/maps/search/?api=1&query=Exemplo",
+      "pratos": [
+        {
+          "nome": "Gyukatsu",
+          "desc": "Bife empanado na pedra.",
+          "wiki": "Gyūkatsu"
+        },
+        {
+          "nome": "Gyukatsu com curry",
+          "desc": "Curry japonês suave.",
+          "wiki": "Japanese curry"
+        }
+      ],
+      "fonte": "Exemplo",
+      "status": "sugestao",
+      "preco_pessoa_jpy": 2500,
+      "reserva": "não"
+    },
+    {
+      "id": "G-20261230-J2",
+      "data": "2026-12-30",
+      "refeicao": "janta",
+      "hora": "20:45",
+      "ordem": 2,
+      "moedas": 20,
+      "nome": "Takoyaki Museu Exemplo (fictício)",
+      "area": "CityWalk Exemplo",
+      "cozinha": "Takoyaki",
+      "por_que": "Várias casas de takoyaki num andar só.",
+      "link_maps": "https://www.google.com/maps/search/?api=1&query=Exemplo",
+      "pratos": [
+        {
+          "nome": "Takoyaki",
+          "desc": "Bolinho de polvo.",
+          "wiki": "Takoyaki"
+        }
+      ],
+      "fonte": "Exemplo",
+      "status": "sugestao",
+      "preco_pessoa_jpy": 1500,
+      "reserva": "não",
+      "alerta": "Fecha às 22h: ir direto depois da última atração."
+    },
+    {
+      "id": "G-20270101-A1",
+      "data": "2027-01-01",
+      "refeicao": "almoco",
+      "hora": "12:00",
+      "ordem": 1,
+      "moedas": 30,
+      "nome": "Udon de Nara Exemplo (fictício)",
+      "area": "Nara",
+      "cozinha": "Udon",
+      "por_que": "Kitsune udon caseiro.",
+      "link_maps": "https://www.google.com/maps/search/?api=1&query=Exemplo",
+      "pratos": [
+        {
+          "nome": "Kitsune udon",
+          "desc": "Udon com tofu frito doce.",
+          "wiki": "Kitsune udon"
+        },
+        {
+          "nome": "Inari",
+          "desc": "Arroz no tofu frito.",
+          "wiki": "Inarizushi"
+        }
+      ],
+      "fonte": "Exemplo",
+      "status": "sugestao",
+      "preco_pessoa_jpy": 1500,
+      "nota": "Nota exemplo 3,7",
+      "reserva": "não (fila)",
+      "alerta": "Fecha na quarta. Fim de ano: conferir se abre neste dia (muitas casas fecham de 29/12 a 03/01)."
+    },
+    {
+      "id": "G-20270101-A2",
+      "data": "2027-01-01",
+      "refeicao": "almoco",
+      "hora": "12:00",
+      "ordem": 2,
+      "moedas": 20,
+      "nome": "Ramen Exemplo Nara (fictício)",
+      "area": "Nara",
+      "cozinha": "Ramen",
+      "por_que": "Ramen de caldo cremoso de frango.",
+      "link_maps": "https://www.google.com/maps/search/?api=1&query=Exemplo",
+      "pratos": [
+        {
+          "nome": "Tori paitan ramen",
+          "desc": "Caldo branco de frango.",
+          "wiki": "Ramen"
+        }
+      ],
+      "fonte": "Exemplo",
+      "status": "sugestao",
+      "preco_pessoa_jpy": 1300,
+      "reserva": "não",
+      "alerta": "Pedir o ramen suave, sem picante, para Julia e Fernanda. Fim de ano: conferir se abre neste dia (muitas casas fecham de 29/12 a 03/01)."
+    },
+    {
+      "id": "G-20270101-P1",
+      "data": "2027-01-01",
+      "refeicao": "padaria",
+      "hora": "15:30",
+      "ordem": 1,
+      "moedas": 30,
+      "nome": "Mochi Exemplo (fictício)",
+      "area": "Nara",
+      "cozinha": "Doce japonês",
+      "por_que": "Mochi de artemísia batido na hora, um show.",
+      "link_maps": "https://www.google.com/maps/search/?api=1&query=Exemplo",
+      "pratos": [
+        {
+          "nome": "Yomogi mochi",
+          "desc": "Mochi verde quente.",
+          "wiki": "Kusa mochi"
+        },
+        {
+          "nome": "Chá verde",
+          "desc": "Para acompanhar.",
+          "wiki": "Green tea"
+        }
+      ],
+      "fonte": "Exemplo",
+      "status": "sugestao",
+      "preco_pessoa_jpy": 300,
+      "reserva": "não (fila rápida)",
+      "alerta": "Ano-Novo: muita fila."
+    },
+    {
+      "id": "G-20270101-P2",
+      "data": "2027-01-01",
+      "refeicao": "padaria",
+      "hora": "15:30",
+      "ordem": 2,
+      "moedas": 20,
+      "nome": "Pudim do Buda Exemplo (fictício)",
+      "area": "Nara",
+      "cozinha": "Pudim",
+      "por_que": "Lembrança clássica de Nara.",
+      "link_maps": "https://www.google.com/maps/search/?api=1&query=Exemplo",
+      "pratos": [
+        {
+          "nome": "Pudim cremoso",
+          "desc": "Em pote.",
+          "wiki": "Custard pudding"
+        }
+      ],
+      "fonte": "Exemplo",
+      "status": "sugestao",
+      "preco_pessoa_jpy": 600,
+      "reserva": "não"
+    },
+    {
+      "id": "G-20270101-J1",
+      "data": "2027-01-01",
+      "refeicao": "janta",
+      "hora": "18:30",
+      "ordem": 1,
+      "moedas": 30,
+      "nome": "Okonomiyaki Dotonbori Exemplo (fictício)",
+      "area": "Dotonbori",
+      "cozinha": "Okonomiyaki",
+      "por_que": "Massa de inhame, muito leve.",
+      "link_maps": "https://www.google.com/maps/search/?api=1&query=Exemplo",
+      "pratos": [
+        {
+          "nome": "Yamaimo-yaki",
+          "desc": "Okonomiyaki de inhame.",
+          "wiki": "Okonomiyaki"
+        }
+      ],
+      "fonte": "Exemplo",
+      "status": "sugestao",
+      "preco_pessoa_jpy": 2500,
+      "nota": "Nota exemplo 3,6",
+      "reserva": "não (fila)",
+      "alerta": "Sem reserva: chegar às 18h. Fim de ano: conferir se abre neste dia (muitas casas fecham de 29/12 a 03/01)."
+    },
+    {
+      "id": "G-20270101-J2",
+      "data": "2027-01-01",
+      "refeicao": "janta",
+      "hora": "18:30",
+      "ordem": 2,
+      "moedas": 20,
+      "nome": "Caranguejo Exemplo (fictício)",
+      "area": "Dotonbori",
+      "cozinha": "Caranguejo",
+      "por_que": "Menu de caranguejo em vários pratos.",
+      "link_maps": "https://www.google.com/maps/search/?api=1&query=Exemplo",
+      "pratos": [
+        {
+          "nome": "Caranguejo cozido",
+          "desc": "Patas de caranguejo.",
+          "wiki": "Snow crab"
+        }
+      ],
+      "fonte": "Exemplo",
+      "status": "sugestao",
+      "preco_pessoa_jpy": 8000,
+      "reserva": "sim",
+      "alerta": "Mais caro. Fim de ano: conferir se abre neste dia (muitas casas fecham de 29/12 a 03/01)."
+    },
+    {
+      "id": "G-20270107-J1",
+      "data": "2027-01-07",
+      "refeicao": "janta",
+      "hora": "18:00",
+      "ordem": 1,
+      "moedas": 30,
+      "nome": "Jantar Exemplo no Parque (fictício)",
+      "area": "Parque",
+      "cozinha": "Variado",
+      "por_que": "Sugestão que a reserva do dia substitui.",
+      "link_maps": "https://www.google.com/maps/search/?api=1&query=Exemplo",
+      "pratos": [
+        {
+          "nome": "Prato do dia",
+          "desc": "Exemplo.",
+          "wiki": "Tonkatsu"
+        }
+      ],
+      "fonte": "Exemplo",
+      "status": "sugestao",
+      "preco_pessoa_jpy": 3000,
+      "reserva": "sim"
+    },
+    {
+      "id": "G-20270111-A1",
+      "data": "2027-01-11",
+      "refeicao": "almoco",
+      "hora": "12:30",
+      "ordem": 1,
+      "moedas": 30,
+      "nome": "Curry Exemplo (fictício)",
+      "area": "Bairro Exemplo",
+      "cozinha": "Indiano",
+      "por_que": "Curry cremoso e suave: pedir \"no spicy\".",
+      "link_maps": "https://www.google.com/maps/search/?api=1&query=Exemplo",
+      "pratos": [
+        {
+          "nome": "Butter chicken",
+          "desc": "Curry suave.",
+          "wiki": "Butter chicken"
+        },
+        {
+          "nome": "Naan",
+          "desc": "Pão indiano.",
+          "wiki": "Naan"
+        }
+      ],
+      "fonte": "Exemplo",
+      "status": "sugestao",
+      "preco_pessoa_jpy": 1700,
+      "reserva": "não",
+      "alerta": "Pedir sem picante para Julia e Fernanda."
+    },
+    {
+      "id": "G-20270111-P1",
+      "data": "2027-01-11",
+      "refeicao": "padaria",
+      "hora": "15:30",
+      "ordem": 1,
+      "moedas": 30,
+      "nome": "Torteria Exemplo (fictício)",
+      "area": "Ikebukuro",
+      "cozinha": "Tortas de frutas",
+      "por_que": "Tortas de frutas da estação.",
+      "link_maps": "https://www.google.com/maps/search/?api=1&query=Exemplo",
+      "pratos": [
+        {
+          "nome": "Torta de morango",
+          "desc": "Fruta da estação.",
+          "wiki": "Tart"
+        }
+      ],
+      "fonte": "Exemplo",
+      "status": "sugestao",
+      "preco_pessoa_jpy": 1800,
+      "reserva": "não (fila)",
+      "alerta": "Feriado: fila de ~30 min."
+    }
   ]
 }

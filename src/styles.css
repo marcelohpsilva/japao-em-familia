@@ -914,3 +914,131 @@ a { color: var(--azul); }
 [data-tema='neon'] .clima { background-color: #0f1830; color: var(--texto); border: 2px solid #475569; }
 [data-tema='neon'] .clima-alerta { border-color: #FACC15; }
 [data-tema='neon'] .clima-fonte { color: #CBD5E1; }
+
+/* ---------- Gastronomia (G1–G5) ---------- */
+.ponto-alerta { width: 12px; height: 12px; border-radius: 50%; background: var(--vermelho); border: 2px solid var(--branco); flex: none; }
+.abas button { position: relative; }
+.ponto-aba { position: absolute; top: 6px; left: calc(50% + 6px); }
+.voltar-mais {
+  border: 0; background: var(--creme); font-weight: 800; color: var(--azul); padding: 4px 14px; margin-bottom: 10px; cursor: pointer; min-height: 44px;
+  border-radius: 999px; box-shadow: var(--sombra-peq);
+}
+
+.mais-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.mais-item { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 64px; text-align: left; cursor: pointer; font: inherit; color: var(--texto); background: var(--branco); }
+.mais-icone { font-size: 1.6rem; width: 36px; text-align: center; }
+.mais-texto { flex: 1; display: flex; flex-direction: column; }
+.mais-texto small { color: var(--texto-suave); font-weight: 700; }
+
+/* mapa de mundos */
+.gastro-legenda { margin: 0 4px 10px; text-align: left; }
+.mapa-trilha { position: relative; width: 100%; max-width: 520px; margin: 0 auto; }
+.mapa-caminho { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.mapa-caminho path { fill: none; stroke: var(--navy); stroke-width: 5; stroke-dasharray: 2 12; stroke-linecap: round; opacity: 0.35; }
+.mapa-mundo {
+  position: absolute; left: 0; right: 0; height: 40px; display: flex; align-items: center; justify-content: center; gap: 4px;
+  font-family: var(--f-titulo); font-weight: 800; color: var(--branco); border: var(--borda); border-radius: 999px; box-shadow: var(--sombra-peq);
+  background: linear-gradient(135deg, var(--mundo-a), var(--mundo-b)); margin: 0 12%;
+}
+.mapa-no {
+  position: absolute; width: 84px; margin-left: -42px; padding: 0; background: none; border: 0; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; font: inherit; color: var(--texto);
+}
+.mapa-no:disabled { cursor: default; opacity: 0.7; }
+.mapa-no:focus-visible { outline: 3px solid var(--azul); outline-offset: 4px; border-radius: 16px; }
+.mapa-circulo {
+  position: relative; width: 62px; height: 62px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
+  font-family: var(--f-titulo); font-weight: 800; color: var(--branco);
+  background: linear-gradient(135deg, var(--mundo-a), var(--mundo-b)); border: var(--borda); box-shadow: var(--sombra-peq);
+}
+.mapa-dia { font-size: 1.35rem; }
+.mapa-mes { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.mapa-icone {
+  position: absolute; top: -8px; right: -8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 0.85rem;
+  background: var(--branco); border: 2.5px solid var(--navy); color: var(--navy);
+}
+.mapa-livre .mapa-circulo { width: 82px; height: 82px; background: radial-gradient(circle at 30% 25%, #ffe27a, var(--amarelo)); color: var(--navy); }
+.mapa-livre .mapa-dia { font-size: 1.7rem; }
+.mapa-livre .mapa-icone { background: var(--vermelho); color: var(--amarelo); }
+.mapa-parque .mapa-circulo { background: #dfe1ee; color: var(--navy); }
+.mapa-transito .mapa-circulo { background: #8a8fb3; filter: saturate(0.6); }
+.mapa-hoje .mapa-circulo { animation: pulsar 1s ease-in-out infinite; outline: 4px solid var(--amarelo); }
+.mapa-musubi { position: absolute; top: -34px; left: 50%; margin-left: 20px; pointer-events: none; }
+.mapa-bolinhas { display: flex; gap: 5px; margin-top: 8px; min-height: 14px; }
+.bolinha { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2.5px solid var(--navy); background: var(--branco); vertical-align: middle; }
+.bolinha.cheia { background: var(--verde); }
+.bolinha.meia { background: linear-gradient(90deg, var(--amarelo) 50%, var(--branco) 50%); }
+.mapa-rotulo {
+  position: absolute; top: 14px; width: 118px; font-size: 0.8rem; font-weight: 800; line-height: 1.15; color: var(--texto-suave);
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+}
+.mapa-no.lado-dir .mapa-rotulo { left: calc(100% + 14px); text-align: left; }
+.mapa-no.lado-esq .mapa-rotulo { right: calc(100% + 14px); text-align: right; }
+.mapa-livre .mapa-rotulo { top: 22px; }
+
+/* folha do dia e cartão do restaurante */
+.gastro-dia, .gastro-cartao { padding: 6px 4px 8px; }
+.gastro-titulo { font-size: 1.5rem; margin: 4px 0 2px; }
+.gastro-sub { margin: 0; color: var(--texto-suave); font-weight: 700; font-size: 0.9rem; }
+.gastro-contexto { margin: 0; font-weight: 800; color: var(--azul); }
+.gastro-porque { margin: 10px 0; }
+.gastro-vazio { margin: 14px 0; font-weight: 700; }
+.gastro-bloco { margin: 16px 0; }
+.gastro-bloco-titulo { font-size: 1.15rem; margin: 0 0 8px; }
+.gastro-bloco-titulo small { font-weight: 700; color: var(--texto-suave); }
+.gastro-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.gastro-op { position: relative; background: var(--branco); padding: 0; overflow: hidden; }
+.gastro-top { border-color: var(--navy); box-shadow: 0 5px 0 var(--navy), 0 0 0 3px var(--amarelo); }
+.gastro-faixa { display: block; padding: 3px 12px; background: var(--amarelo); color: var(--navy); font-weight: 800; font-size: 0.85rem; border-bottom: 3px solid var(--navy); }
+.gastro-op-corpo { width: 100%; text-align: left; background: none; border: 0; font: inherit; color: var(--texto); padding: 10px 14px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; min-height: 44px; }
+.gastro-nome { font-family: var(--f-titulo); font-weight: 800; font-size: 1.1rem; }
+.gastro-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-weight: 800; }
+.gastro-preco small { font-weight: 700; color: var(--texto-suave); }
+.gastro-nota { font-weight: 700; }
+.gastro-moedas { display: inline-flex; align-items: center; gap: 3px; background: var(--creme); border: 2px solid var(--navy); border-radius: 999px; padding: 0 8px 0 4px; font-weight: 800; }
+.gastro-alerta { display: block; margin: 6px 0 0; padding: 6px 10px; background: #fff0a8; border: 2.5px solid var(--navy); border-radius: 10px; font-weight: 700; font-size: 0.9rem; }
+.gastro-picante { margin: 6px 0; padding: 6px 10px; background: #ffe1dc; border: 2.5px solid var(--navy); border-radius: 10px; font-weight: 800; font-size: 0.9rem; }
+.gastro-ver { color: var(--azul); font-weight: 800; font-size: 0.9rem; margin-top: 4px; }
+.gastro-bloco-resolvido .gastro-reservado { margin: 0; padding: 10px 12px; background: #dff5e7; border: 2.5px solid var(--navy); border-radius: 12px; font-weight: 700; }
+.gastro-fatos { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 6px; }
+.gastro-fatos li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; border-bottom: 2px dotted rgba(20, 24, 63, 0.25); }
+.gastro-fatos li > span:first-child { color: var(--texto-suave); font-weight: 700; }
+.gastro-pratos-titulo { margin: 14px 0 6px; font-size: 1.05rem; }
+.gastro-pratos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.gastro-pratos li { display: flex; flex-direction: column; gap: 4px; }
+.gastro-pratos small { color: var(--texto-suave); font-weight: 700; line-height: 1.25; }
+.gastro-foto { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: var(--borda); border-radius: 14px; background: var(--creme); display: block; }
+.gastro-foto-vazia { display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px; font-weight: 800; color: var(--navy); }
+.gastro-botoes { margin-top: 10px; }
+.gastro-botoes .btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.comer-linhas { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 6px; }
+.comer-linhas li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.comer-linhas small { color: var(--texto-suave); font-weight: 700; }
+.comer-estado { flex-basis: 100%; padding-left: 26px; font-weight: 700; color: var(--texto-suave); }
+
+[data-tema='neon'] .mapa-caminho path { stroke: #38BDF8; opacity: 0.5; }
+[data-tema='neon'] .mapa-no, [data-tema='neon'] .mais-item { color: var(--texto); }
+[data-tema='neon'] .mapa-rotulo, [data-tema='neon'] .mais-texto small, [data-tema='neon'] .gastro-sub, [data-tema='neon'] .gastro-bloco-titulo small,
+[data-tema='neon'] .gastro-preco small, [data-tema='neon'] .gastro-pratos small, [data-tema='neon'] .comer-estado, [data-tema='neon'] .comer-linhas small,
+[data-tema='neon'] .gastro-fatos li > span:first-child { color: #CBD5E1; }
+[data-tema='neon'] .mapa-parque .mapa-circulo { background: #94a3b8; color: #0B1120; }
+[data-tema='neon'] .mapa-circulo, [data-tema='neon'] .mapa-mundo { border-color: #475569; }
+[data-tema='neon'] .mapa-livre .mapa-circulo { border-color: #FACC15; box-shadow: 0 0 14px rgba(250, 204, 21, 0.55); }
+[data-tema='neon'] .mapa-icone { background: #151f38; color: var(--texto); border-color: #475569; }
+[data-tema='neon'] .bolinha { background: #0f1830; border-color: #94a3b8; }
+[data-tema='neon'] .bolinha.cheia { background: #34D399; border-color: #34D399; }
+[data-tema='neon'] .bolinha.meia { background: linear-gradient(90deg, #FACC15 50%, #0f1830 50%); }
+[data-tema='neon'] .gastro-op { background-color: #151f38; }
+[data-tema='neon'] .gastro-op-corpo { color: var(--texto); }
+[data-tema='neon'] .gastro-faixa { background: #FACC15; color: #0B1120; border-color: #FACC15; }
+[data-tema='neon'] .gastro-top { box-shadow: 0 0 0 2px #FACC15, 0 0 16px rgba(250, 204, 21, 0.35); }
+[data-tema='neon'] .gastro-alerta { background: #422006; color: #FEF3C7; border-color: #FACC15; }
+[data-tema='neon'] .gastro-picante { background: #3b0d0d; color: #FECACA; border-color: #F87171; }
+[data-tema='neon'] .gastro-moedas { background-color: #0f1830; border-color: #475569; }
+[data-tema='neon'] .gastro-ver { color: #7DD3FC; }
+[data-tema='neon'] .gastro-bloco-resolvido .gastro-reservado { background: #052e1b; color: #BBF7D0; border-color: #34D399; }
+[data-tema='neon'] .gastro-foto { border-color: #475569; }
+[data-tema='neon'] .voltar-mais { background-color: #151f38; color: #7DD3FC; }
+[data-tema='neon'] .ponto-alerta { border-color: #151f38; }
+@media (prefers-reduced-motion: reduce) { .mapa-hoje .mapa-circulo { animation: none; } }
+.reduzido .mapa-hoje .mapa-circulo { animation: none; }
