@@ -12,6 +12,7 @@ import { dateInTz, formatDia, TZ_JAPAO, zonedToEpoch } from '../lib/time';
 import { haQuanto } from '../lib/hooks';
 import { CLIENT_ID, prepararLogin } from '../lib/google';
 import { Countdown } from './Countdown';
+import { AjustesLugares } from './AjustesLugares';
 import { ConferirNoDia } from './ConferirNoDia';
 import { DayView } from './DayView';
 import { Estrelas, Moeda, Musubi } from './Art';
@@ -401,6 +402,8 @@ export function Ajustes() {
           <span>Animações reduzidas</span>
         </label>
       </section>
+
+      <AjustesLugares />
 
       <section className="cartao-toy bloco">
         <button

@@ -3,7 +3,7 @@ import type { Roteiro } from '../types';
 import { useStore } from '../lib/store';
 import { temPendenciaAtrasada } from '../lib/pendencias';
 
-export type DestinoMais = 'pendencias' | 'financas' | 'contatos' | 'ajustes';
+export type DestinoMais = 'pendencias' | 'financas' | 'contatos' | 'termos' | 'ajustes';
 
 export function Mais({ roteiro, agoraMs, ir }: { roteiro: Roteiro; agoraMs: number; ir(d: DestinoMais): void }) {
   const { financas } = useStore();
@@ -12,6 +12,7 @@ export function Mais({ roteiro, agoraMs, ir }: { roteiro: Roteiro; agoraMs: numb
     { id: 'pendencias', icone: '📋', nome: 'Pendências', sub: atrasada ? 'Tem coisa atrasada' : 'O que falta resolver', alerta: atrasada },
     ...(financas ? [{ id: 'financas' as const, icone: '💴', nome: 'Finanças', sub: 'Orçamento e ações' }] : []),
     { id: 'contatos', icone: '📞', nome: 'Contatos', sub: 'Hotéis, emergência e família' },
+    { id: 'termos', icone: '📄', nome: 'Termos e Privacidade', sub: 'Fotos do Google e da Wikipédia' },
     { id: 'ajustes', icone: '⚙️', nome: 'Ajustes e sincronizar', sub: 'Conta, documentos e aparência' },
   ];
   return (

@@ -27,6 +27,8 @@ export interface Viagem {
   cambio_jpy_cad?: number;
   /** Data da cotação acima (chave cambio_data, opcional). */
   cambio_data?: string;
+  /** Chave do Google Maps Platform (restrita ao endereço do app) para as fotos reais dos restaurantes. Vem da aba Viagem, nunca do repositório. */
+  google_places_key?: string;
 }
 
 export interface Dia {
