@@ -2,6 +2,7 @@
 import type { Dia, Item, Roteiro } from '../types';
 import { TZ_JAPAO, zonedToEpoch } from './time';
 import { ehPremier } from './premier';
+import { ehEscolhaDaFamilia, moedasGastronomia } from './gastronomia';
 
 export const PONTOS_ITEM = 10;
 export const PONTOS_CRITICO = 20;
@@ -113,7 +114,7 @@ export function estrelas(feitos: number, total: number): number {
 }
 
 export function resumoDoDia(roteiro: Roteiro, dia: Dia, feitos: Record<string, number>) {
-  const cartoes = cartoesDoDia(roteiro, dia.data);
+  const cartoes = cartoesDoDia(roteiro, dia.data).filter((c) => !ehEscolhaDaFamilia(c.principal.id));
   const total = cartoes.length;
   const feitosN = cartoes.filter((c) => feitos[c.chave]).length;
   const criticos = cartoes.filter((c) => c.critico);
@@ -124,13 +125,13 @@ export function resumoDoDia(roteiro: Roteiro, dia: Dia, feitos: Record<string, n
 export function totalMoedas(roteiro: Roteiro, feitos: Record<string, number>): number {
   let soma = 0;
   for (const dia of roteiro.dias) {
-    const cartoes = cartoesDoDia(roteiro, dia.data);
+    const cartoes = cartoesDoDia(roteiro, dia.data).filter((c) => !ehEscolhaDaFamilia(c.principal.id));
     for (const c of cartoes) if (feitos[c.chave]) soma += pontosDoCartao(c);
     const crit = cartoes.filter((c) => c.critico);
     if (crit.length && crit.every((c) => feitos[c.chave])) soma += PONTOS_DIA_CRITICOS;
     for (const c of ideiasDoDia(roteiro, dia.data)) if (feitos[c.chave]) soma += PONTOS_IDEIA;
   }
-  return soma;
+  return soma + moedasGastronomia(roteiro, feitos);
 }
 
 export const NUMERO_MUNDO: Record<string, number> = { osaka: 1, fuji: 2, toquio: 3 };

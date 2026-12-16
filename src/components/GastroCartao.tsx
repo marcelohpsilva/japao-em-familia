@@ -7,6 +7,10 @@ import { alertaDaOpcao, pedirSemPicante, ROTULO_REFEICAO } from '../lib/gastrono
 import { buscarFoto, corDoPrato, type ResultadoFoto } from '../lib/fotos';
 import { Folha } from './Overlays';
 import { Moeda } from './Art';
+import { FotosReais } from './FotosReais';
+import { useGastroAcoes } from '../lib/gastroAcoes';
+import { useStore } from '../lib/store';
+import { blocosDoDia } from '../lib/gastronomia';
 
 /** "~¥ 1.500 (C$ 12,98) por pessoa". Sem preço, sem linha. */
 function Preco({ jpy }: { jpy?: number }) {
@@ -27,8 +31,29 @@ export function EtiquetaMoedas({ moedas }: { moedas: number }) {
   );
 }
 
+/** "Comi aqui!" e "Vamos aqui" de uma opção (G6 e G7). */
+export function BotoesDaOpcao({ op, escolhida }: { op: OpcaoGastro; escolhida: boolean }) {
+  const a = useGastroAcoes();
+  return (
+    <div className="gastro-acoes">
+      <button type="button" className="btn-mini btn-comi" onClick={(e) => a.comiAqui(op, e.currentTarget)}>
+        🍽️ Comi aqui! <b>+{op.moedas}</b>
+      </button>
+      {escolhida ? (
+        <button type="button" className="btn-mini btn-vamos on" aria-pressed="true" onClick={() => a.desfazerVamos(op.data, op.refeicao)}>
+          ✓ Escolhido (desfazer)
+        </button>
+      ) : (
+        <button type="button" className="btn-mini btn-vamos" aria-pressed="false" onClick={() => a.vamosAqui(op)}>
+          📌 Vamos aqui
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** Cartão compacto: toque abre o cartão completo. */
-export function OpcaoCompacta({ op, onAbrir }: { op: OpcaoGastro; onAbrir(): void }) {
+export function OpcaoCompacta({ op, onAbrir, escolhida = false }: { op: OpcaoGastro; onAbrir(): void; escolhida?: boolean }) {
   const alerta = alertaDaOpcao(op);
   return (
     <li className={`gastro-op cartao-toy ${op.ordem === 1 ? 'gastro-top' : ''}`}>
@@ -44,6 +69,7 @@ export function OpcaoCompacta({ op, onAbrir }: { op: OpcaoGastro; onAbrir(): voi
         {alerta && <span className="gastro-alerta">⚠️ {alerta}</span>}
         <span className="gastro-ver">Ver detalhes e pratos →</span>
       </button>
+      <BotoesDaOpcao op={op} escolhida={escolhida} />
     </li>
   );
 }
@@ -73,6 +99,7 @@ function FotoPrato({ prato, cozinha }: { prato: PratoGastro; cozinha?: string })
 }
 
 export function CartaoRestaurante({ op, onFechar }: { op: OpcaoGastro | null; onFechar(): void }) {
+  const { roteiro, feitos } = useStore();
   // Guarda o último restaurante para o texto não sumir durante a animação de fechar.
   const [ultimo, setUltimo] = useState<OpcaoGastro | null>(op);
   useEffect(() => {
@@ -80,6 +107,7 @@ export function CartaoRestaurante({ op, onFechar }: { op: OpcaoGastro | null; on
   }, [op]);
   const o = op ?? ultimo;
   const alerta = o ? alertaDaOpcao(o) : undefined;
+  const bloco = o && roteiro ? blocosDoDia(roteiro, o.data, feitos).find((b) => b.refeicao === o.refeicao) : undefined;
   return (
     <Folha aberta={!!op} onFechar={onFechar} titulo={o?.nome ?? 'Restaurante'}>
       {o && (
@@ -133,6 +161,11 @@ export function CartaoRestaurante({ op, onFechar }: { op: OpcaoGastro | null; on
               <p className="legenda">Foto ilustrativa do prato · Wikipédia</p>
             </>
           )}
+
+          {bloco?.estado !== 'comido' && <BotoesDaOpcao op={o} escolhida={bloco?.escolhidoId === o.id} />}
+          {bloco?.estado === 'comido' && <p className="gastro-reservado">🍽️ {bloco.comidoId === o.id ? 'Vocês comeram aqui.' : 'Esta refeição já foi anotada.'}</p>}
+
+          {op && <FotosReais key={o.id} op={o} />}
 
           {o.link_maps && (
             <div className="gastro-botoes">

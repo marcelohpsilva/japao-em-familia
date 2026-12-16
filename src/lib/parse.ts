@@ -103,6 +103,7 @@ export function parseRoteiro(abas: Record<string, Cell[][]>): Roteiro {
     moeda_local: str(kv.moeda_local) || 'JPY',
     versao_export: normData(kv.versao_export),
     cambio_jpy_cad: numeroDecimal(kv.cambio_jpy_cad),
+    google_places_key: opt(kv.google_places_key),
     cambio_data: kv.cambio_data !== undefined && str(kv.cambio_data) ? normData(kv.cambio_data) : undefined,
   };
 

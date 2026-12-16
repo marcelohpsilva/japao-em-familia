@@ -16,8 +16,23 @@ export const ICONE_REFEICAO: Record<Refeicao, string> = {
   janta: '🍱',
 };
 
-/** Chave local (aparelho) de "já comeram": usada pelo mapa e pela folha do dia. */
-export const chaveComida = (data: string, refeicao: Refeicao) => `comi:${data}:${refeicao}`;
+/** Id usado quando a família comeu em outro lugar (sem moedas). */
+export const COMEU_FORA = 'outro';
+export const BONUS_EXPLORADOR = 20;
+
+/** Chaves locais (só no aparelho). O id do restaurante vai no fim da chave. */
+export const chaveComida = (data: string, refeicao: Refeicao, id: string) => `comi:${data}:${refeicao}:${id}`;
+export const chaveVamos = (data: string, refeicao: Refeicao, id: string) => `vamos:${data}:${refeicao}:${id}`;
+
+function idMarcado(feitos: Record<string, number>, prefixo: string, data: string, refeicao: Refeicao): string | null {
+  const inicio = `${prefixo}:${data}:${refeicao}:`;
+  const k = Object.keys(feitos).find((c) => c.startsWith(inicio));
+  return k ? k.slice(inicio.length) : null;
+}
+/** Em qual restaurante comeram (ou 'outro'); null = ainda não. */
+export const comidoEm = (f: Record<string, number>, data: string, r: Refeicao) => idMarcado(f, 'comi', data, r);
+/** Qual restaurante a família escolheu com "Vamos aqui"; null = nenhum. */
+export const escolhidoEm = (f: Record<string, number>, data: string, r: Refeicao) => idMarcado(f, 'vamos', data, r);
 
 /** Período de uma refeição reservada na aba Itens, pela hora: <11h padaria, 11h–15h almoço, 15h–17h café da tarde, >17h jantar. */
 export function refeicaoDoItem(item: Item): Refeicao | null {
@@ -42,6 +57,10 @@ export interface BlocoRefeicao {
   hora?: string;
   opcoes: OpcaoGastro[];
   estado: EstadoBloco;
+  /** id do restaurante onde comeram (ou 'outro') */
+  comidoId?: string;
+  /** id do restaurante escolhido com "Vamos aqui" */
+  escolhidoId?: string;
   /** refeição já reservada na aba Itens (estado "reservado") */
   reservado?: Item;
 }
@@ -76,8 +95,10 @@ export function blocosDoDia(roteiro: Roteiro, data: string, feitos: Record<strin
     const opcoes = doDia.filter((g) => g.refeicao === refeicao).sort((a, b) => a.ordem - b.ordem);
     if (!opcoes.length) continue;
     const reservado = reservados.find((i) => refeicaoDoItem(i) === refeicao);
-    const estado: EstadoBloco = feitos[chaveComida(data, refeicao)] ? 'comido' : reservado ? 'reservado' : 'aberto';
-    blocos.push({ refeicao, hora: opcoes.find((o) => o.hora)?.hora, opcoes, estado, reservado });
+    const comidoId = comidoEm(feitos, data, refeicao) ?? undefined;
+    const escolhidoId = escolhidoEm(feitos, data, refeicao) ?? opcoes.find((o) => o.status === 'escolhido')?.id;
+    const estado: EstadoBloco = comidoId ? 'comido' : reservado ? 'reservado' : 'aberto';
+    blocos.push({ refeicao, hora: opcoes.find((o) => o.hora)?.hora, opcoes, estado, comidoId, escolhidoId, reservado });
   }
   return blocos.sort((a, b) => (a.hora ?? '99').localeCompare(b.hora ?? '99'));
 }
@@ -120,4 +141,63 @@ export function diaDeParqueSemBlocos(roteiro: Roteiro, data: string): boolean {
   const i = roteiro.dias.findIndex((d) => d.data === data);
   if (i < 0) return false;
   return tipoNoMapa(roteiro, roteiro.dias[i], roteiro.dias[i - 1]) === 'parque';
+}
+
+/** Moedas da gastronomia: cada "Comi aqui!" vale as moedas da opção; "Dia de explorador" = dia livre com tudo resolvido. */
+export function moedasGastronomia(roteiro: Roteiro, feitos: Record<string, number>): number {
+  const ops = roteiro.gastronomia ?? [];
+  let soma = 0;
+  for (const dia of roteiro.dias) {
+    const blocos = blocosDoDia(roteiro, dia.data, feitos);
+    for (const b of blocos) {
+      if (b.comidoId && b.comidoId !== COMEU_FORA) soma += ops.find((o) => o.id === b.comidoId)?.moedas ?? 0;
+    }
+    if (explorador(roteiro, dia, blocos)) soma += BONUS_EXPLORADOR;
+  }
+  return soma;
+}
+
+/** Dia livre em que todas as refeições com sugestão foram resolvidas (comeram ou já estavam reservadas). */
+export function explorador(roteiro: Roteiro, dia: Dia, blocos: BlocoRefeicao[]): boolean {
+  const i = roteiro.dias.indexOf(dia);
+  if (tipoNoMapa(roteiro, dia, roteiro.dias[i - 1]) !== 'livre') return false;
+  return blocos.length > 0 && blocos.every((b) => b.estado !== 'aberto') && blocos.some((b) => b.estado === 'comido');
+}
+
+const ID_ESCOLHA = 'gv-';
+export const ehEscolhaDaFamilia = (id: string) => id.startsWith(ID_ESCOLHA);
+
+/**
+ * "Vamos aqui" (só no aparelho): o restaurante escolhido entra na linha do tempo no horário sugerido
+ * e as opções antigas do mesmo grupo (substitui_grupo = grupo_opcoes da aba Itens) somem do Hoje e da Agenda.
+ */
+export function comEscolhas(roteiro: Roteiro, feitos: Record<string, number>): Roteiro {
+  if (!roteiro.gastronomia?.length) return roteiro;
+  const novos: Item[] = [];
+  const grupos = new Set<string>();
+  for (const dia of roteiro.dias) {
+    for (const b of blocosDoDia(roteiro, dia.data, feitos)) {
+      const op = b.opcoes.find((o) => o.id === b.escolhidoId);
+      if (!op) continue;
+      if (op.substitui_grupo) grupos.add(op.substitui_grupo);
+      novos.push({
+        id: `${ID_ESCOLHA}${op.id}`,
+        data: op.data,
+        hora_inicio: op.hora,
+        tipo: 'refeicao',
+        titulo: `${ROTULO_REFEICAO[op.refeicao]}: ${op.nome}`,
+        descricao: [op.area, op.cozinha].filter(Boolean).join(' · ') || undefined,
+        local: op.area,
+        link_maps: op.link_maps,
+        status: 'comprado',
+        critico: false,
+        notas: 'Escolha da família na aba Gastronomia (só neste aparelho).',
+      });
+    }
+  }
+  if (!novos.length && !grupos.size) return roteiro;
+  const ultimo = Math.max(-1, ...roteiro.itens.map((i) => i.ordem ?? 0));
+  const itens = roteiro.itens.filter((i) => !(i.grupo_opcoes && grupos.has(i.grupo_opcoes)));
+  novos.forEach((n, k) => (n.ordem = ultimo + 1 + k));
+  return { ...roteiro, itens: [...itens, ...novos] };
 }

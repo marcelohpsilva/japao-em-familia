@@ -1042,3 +1042,28 @@ a { color: var(--azul); }
 [data-tema='neon'] .ponto-alerta { border-color: #151f38; }
 @media (prefers-reduced-motion: reduce) { .mapa-hoje .mapa-circulo { animation: none; } }
 .reduzido .mapa-hoje .mapa-circulo { animation: none; }
+
+/* ---------- Gastronomia (G6, G7) ---------- */
+.gastro-acoes { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 14px 12px; margin-top: 4px; }
+.gastro-cartao .gastro-acoes { padding: 0; margin: 10px 0; }
+.btn-comi { background: var(--verde); color: var(--branco); }
+.btn-vamos.on { background: var(--amarelo); color: var(--navy); }
+.gastro-fora { margin-top: 10px; width: 100%; background: var(--creme); }
+.gastro-bloco-resolvido .btn-mini { margin-top: 8px; }
+[data-tema='neon'] .btn-comi { background-color: #065f46; color: #ecfdf5; }
+[data-tema='neon'] .btn-vamos.on { background-color: #FACC15; color: #0B1120; }
+[data-tema='neon'] .gastro-fora { background-color: #151f38; }
+
+/* ---------- Gastronomia (G9) ---------- */
+.fotos-carrossel { list-style: none; margin: 0; padding: 0 0 6px; display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; }
+.fotos-carrossel li { flex: none; width: 82%; scroll-snap-align: start; display: flex; flex-direction: column; gap: 4px; }
+.fotos-carrossel img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: var(--borda); border-radius: 14px; background: var(--creme); }
+.fotos-carrossel small { color: var(--texto-suave); font-weight: 700; }
+.fotos-carrossel a { color: var(--azul); }
+.google-credito { margin: 4px 0 10px; text-align: left; }
+.lugares-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lugares-acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.lugares-acoes .btn-mini { display: inline-flex; align-items: center; text-decoration: none; }
+.termos a { color: var(--azul); font-weight: 800; }
+[data-tema='neon'] .fotos-carrossel small, [data-tema='neon'] .google-credito { color: #CBD5E1; }
+[data-tema='neon'] .fotos-carrossel img { border-color: #475569; }

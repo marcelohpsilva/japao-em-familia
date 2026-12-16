@@ -18,13 +18,15 @@ import { Comprovante, ItemSheet, StageIntro, Taxi } from './components/Overlays'
 import { GastroMapa } from './components/GastroMapa';
 import { FolhaDoDia } from './components/GastroFolha';
 import { CartaoRestaurante } from './components/GastroCartao';
+import { Termos } from './components/Termos';
 import { Mais, type DestinoMais } from './components/Mais';
 import { temPendenciaAtrasada } from './lib/pendencias';
+import { comEscolhas } from './lib/gastronomia';
 import { Ajustes, Contatos, Entrada, etapaAtual, Hoje, Agenda, Pendencias, SemAcesso } from './components/Screens';
 
 type Aba = 'hoje' | 'agenda' | 'gastronomia' | 'mais' | DestinoMais;
 
-const SUBTELAS_MAIS: Aba[] = ['pendencias', 'financas', 'contatos', 'ajustes'];
+const SUBTELAS_MAIS: Aba[] = ['pendencias', 'financas', 'contatos', 'termos', 'ajustes'];
 
 interface MoedaVoando {
   id: number;
@@ -131,6 +133,8 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ganhasAgora]);
   const moedas = s.roteiro ? totalMoedas(s.roteiro, s.feitos) : 0;
+  // "Vamos aqui": a escolha da família entra no dia e as opções antigas somem (só no aparelho).
+  const roteiroComEscolhas = useMemo(() => (s.roteiro ? comEscolhas(s.roteiro, s.feitos) : null), [s.roteiro, s.feitos]);
 
   if (!s.pronto) return <div className="carregando-tela"><Musubi pose="idle" /></div>;
 
@@ -142,7 +146,7 @@ export default function App() {
     );
   }
 
-  const roteiro = s.roteiro;
+  const roteiro = roteiroComEscolhas ?? s.roteiro;
   const pendAtrasada = temPendenciaAtrasada(roteiro, agoraMs);
   const alvo = placarRef.current?.getBoundingClientRect();
 
@@ -207,6 +211,7 @@ export default function App() {
                 {aba === 'financas' && s.financas && (
                   <FinancasTela roteiro={roteiro} hoje={diaJapao} durante={etapa.tipo === 'durante'} />
                 )}
+                {aba === 'termos' && <Termos />}
                 {aba === 'ajustes' && <Ajustes />}
               </motion.div>
             </AnimatePresence>
