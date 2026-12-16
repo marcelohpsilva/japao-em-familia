@@ -98,6 +98,37 @@ function FotoPrato({ prato, cozinha }: { prato: PratoGastro; cozinha?: string })
   );
 }
 
+const PRATOS_VISIVEIS = 3;
+
+/** Os 3 primeiros pratos; o resto do cardápio abre com o botão. */
+function ListaPratos({ op }: { op: OpcaoGastro }) {
+  const [todos, setTodos] = useState(false);
+  // Outro restaurante: volta a mostrar só os 3 primeiros pratos.
+  useEffect(() => setTodos(false), [op.id]);
+  if (!op.pratos.length) return null;
+  const lista = todos ? op.pratos : op.pratos.slice(0, PRATOS_VISIVEIS);
+  return (
+    <>
+      <h3 className="gastro-pratos-titulo">Pratos para pedir</h3>
+      <ul className="gastro-pratos">
+        {lista.map((p) => (
+          <li key={p.nome}>
+            <FotoPrato prato={p} cozinha={op.cozinha} />
+            <b>{p.nome}</b>
+            {p.desc && <small>{p.desc}</small>}
+          </li>
+        ))}
+      </ul>
+      {op.pratos.length > PRATOS_VISIVEIS && (
+        <button type="button" className="btn-mini gastro-fora" aria-expanded={todos} onClick={() => setTodos((v) => !v)}>
+          {todos ? 'Mostrar só os 3 primeiros' : `Ver cardápio completo (+${op.pratos.length - PRATOS_VISIVEIS})`}
+        </button>
+      )}
+      <p className="legenda">Foto ilustrativa do prato · Wikipédia</p>
+    </>
+  );
+}
+
 export function CartaoRestaurante({ op, onFechar }: { op: OpcaoGastro | null; onFechar(): void }) {
   const { roteiro, feitos } = useStore();
   // Guarda o último restaurante para o texto não sumir durante a animação de fechar.
@@ -146,26 +177,12 @@ export function CartaoRestaurante({ op, onFechar }: { op: OpcaoGastro | null; on
           {alerta && <p className="gastro-alerta">⚠️ {alerta}</p>}
           {pedirSemPicante(o) && <p className="gastro-picante">🌶️ Pedir sem picante (a Julia e a Fernanda evitam pimenta).</p>}
 
-          {o.pratos.length > 0 && (
-            <>
-              <h3 className="gastro-pratos-titulo">Pratos para pedir</h3>
-              <ul className="gastro-pratos">
-                {o.pratos.map((p) => (
-                  <li key={p.nome}>
-                    <FotoPrato prato={p} cozinha={o.cozinha} />
-                    <b>{p.nome}</b>
-                    {p.desc && <small>{p.desc}</small>}
-                  </li>
-                ))}
-              </ul>
-              <p className="legenda">Foto ilustrativa do prato · Wikipédia</p>
-            </>
-          )}
+          <ListaPratos op={o} />
 
           {bloco?.estado !== 'comido' && <BotoesDaOpcao op={o} escolhida={bloco?.escolhidoId === o.id} />}
           {bloco?.estado === 'comido' && <p className="gastro-reservado">🍽️ {bloco.comidoId === o.id ? 'Vocês comeram aqui.' : 'Esta refeição já foi anotada.'}</p>}
 
-          {op && <FotosReais key={o.id} op={o} />}
+          {op && <FotosReais op={o} />}
 
           {o.link_maps && (
             <div className="gastro-botoes">

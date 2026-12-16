@@ -9,7 +9,7 @@ export function Termos() {
           As fotos reais vêm do <b>Google Maps</b>. Elas só carregam quando o aparelho está com internet e você abre o cartão de um restaurante.
           Cada foto mostra o nome de quem tirou e fica só na tela: o app não guarda nenhuma foto do Google.
         </p>
-        <p>Para buscar as fotos, o aparelho envia ao Google o código do lugar (ou o nome do restaurante, na busca de confirmação) e a chave do app. Nenhum dado seu ou da viagem vai junto.</p>
+        <p>Para buscar as fotos, o aparelho envia ao Google o código do lugar (ou o nome, a área e a palavra "Japan", na busca automática do lugar; o código achado fica guardado só neste aparelho) e a chave do app. Nenhum dado seu ou da viagem vai junto.</p>
         <p>
           <a href="https://cloud.google.com/maps-platform/terms" target="_blank" rel="noreferrer">Termos do Google Maps Platform</a>
         </p>

@@ -1316,6 +1316,16 @@
           "nome": "Inari",
           "desc": "Arroz no tofu frito.",
           "wiki": "Inarizushi"
+        },
+        {
+          "nome": "Tempurá de legumes",
+          "desc": "Exemplo de 4º prato.",
+          "wiki": "Tempura"
+        },
+        {
+          "nome": "Chá quente",
+          "desc": "Exemplo de 5º prato.",
+          "wiki": "Green tea"
         }
       ],
       "fonte": "Exemplo",
