@@ -154,6 +154,8 @@ export interface Roteiro {
   contatos: Contato[];
   /** aba Gastronomia (opcional: roteiros antigos não têm) */
   gastronomia?: OpcaoGastro[];
+  /** problemas achados na planilha e contornados pelo app */
+  avisos?: string[];
 }
 
 export type Fonte = 'demo' | 'google';

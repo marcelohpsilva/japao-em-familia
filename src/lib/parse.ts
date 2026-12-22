@@ -146,7 +146,7 @@ export function parseRoteiro(abas: Record<string, Cell[][]>): Roteiro {
     para: opt(o.para),
     duracao_min: normNum(o.duracao_min),
     como_pagar: opt(o.como_pagar) as Item['como_pagar'],
-    status: (str(o.status) || 'comprado') as Item['status'],
+    status: (str(o.status).toLowerCase() || 'a_confirmar') as Item['status'],
     grupo_opcoes: opt(o.grupo_opcoes),
     custo_previsto_jpy: normNum(o.custo_previsto_jpy),
     pago: o.pago === undefined || str(o.pago) === '' ? undefined : simNao(o.pago),
@@ -172,10 +172,10 @@ export function parseRoteiro(abas: Record<string, Cell[][]>): Roteiro {
     notas: opt(o.notas),
   }));
 
-  const diasValidos = dias.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d.data));
+  const diasValidos = [...dias];
   diasValidos.sort((a, b) => a.data.localeCompare(b.data));
   const gastronomia = parseGastronomia(abas['Gastronomia'] ?? []);
-  return limparRoteiro({ viagem, dias: diasValidos, itens: itens.filter((i) => i.id && i.data), contatos, gastronomia });
+  return limparRoteiro({ viagem, dias: diasValidos, itens: itens.filter((i) => i.id || i.titulo).map((i) => (i.id ? i : { ...i, id: `linha-${(i.ordem ?? 0) + 2}` })), contatos, gastronomia });
 }
 
 const MOEDAS_POR_ORDEM = [30, 20, 10];
@@ -246,11 +246,87 @@ export function parseGastronomia(rows: Cell[][]): OpcaoGastro[] {
   return out;
 }
 
-/** Itens "descartado" não aparecem em lugar nenhum do app (vale também para o modo exemplo). */
+const DATA_OK = /^\d{4}-\d{2}-\d{2}$/;
+
+export function dataValida(d: unknown): d is string {
+  if (typeof d !== 'string' || !DATA_OK.test(d)) return false;
+  const t = new Date(`${d}T00:00:00Z`);
+  return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d;
+}
+
+function fusoValido(tz: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function horaValida(h: string | undefined): boolean {
+  return !h || /^([01]\d|2[0-3]):[0-5]\d$/.test(h);
+}
+
+function mundoValido(m: unknown): Dia['mundo'] {
+  const t = semAcento(String(m ?? ''));
+  if (t === 'tokyo') return 'toquio';
+  return t === 'fuji' || t === 'toquio' || t === 'voo' ? t : 'osaka';
+}
+
+/**
+ * Última barreira antes das telas (vale para a planilha e para a cópia do aparelho):
+ * um valor digitado errado nunca pode derrubar o app. Corrige ou ignora e registra o aviso.
+ * Itens "descartado" não aparecem em lugar nenhum.
+ */
 export function limparRoteiro(r: Roteiro): Roteiro {
+  const avisos = new Set(r.avisos ?? []);
+  const dias: Dia[] = [];
+  for (const d of r.dias ?? []) {
+    if (dataValida(d.data)) dias.push({ ...d, mundo: mundoValido(d.mundo) });
+    else avisos.add(`Aba Dias: data inválida "${d.data}" (linha ignorada).`);
+  }
+  const itens: Item[] = [];
+  for (const i of r.itens ?? []) {
+    if (i.status === 'descartado') continue;
+    if (!dataValida(i.data)) {
+      avisos.add(`Item ${i.id}: data inválida "${i.data}" (item ignorado).`);
+      continue;
+    }
+    const limpo = { ...i };
+    if (limpo.fuso && !fusoValido(limpo.fuso)) {
+      avisos.add(`Item ${i.id}: fuso inválido "${limpo.fuso}" (usei o fuso padrão).`);
+      delete limpo.fuso;
+    }
+    for (const c of ['hora_inicio', 'hora_fim'] as const) {
+      if (!horaValida(limpo[c])) {
+        avisos.add(`Item ${i.id}: ${c} inválida "${limpo[c]}" (ignorada).`);
+        delete limpo[c];
+      }
+    }
+    itens.push(limpo);
+  }
+  const datas = dias.map((d) => d.data).sort();
+  const japao = dias.filter((d) => d.mundo !== 'voo').map((d) => d.data).sort();
+  const viagem = { ...r.viagem };
+  const corrigir = (campo: 'embarque_data' | 'inicio_japao' | 'fim_viagem', reserva: string | undefined) => {
+    if (dataValida(viagem[campo])) return;
+    avisos.add(`Aba Viagem: ${campo} vazio ou inválido (usei a data da aba Dias).`);
+    viagem[campo] = reserva ?? '2026-12-27';
+  };
+  corrigir('embarque_data', datas[0]);
+  corrigir('inicio_japao', japao[0]);
+  corrigir('fim_viagem', datas[datas.length - 1]);
+  if (!fusoValido(viagem.embarque_fuso)) {
+    avisos.add(`Aba Viagem: embarque_fuso inválido "${viagem.embarque_fuso}" (usei America/Vancouver).`);
+    viagem.embarque_fuso = 'America/Vancouver';
+  }
   return {
     ...r,
-    itens: r.itens.filter((i) => i.status !== 'descartado'),
-    gastronomia: r.gastronomia?.filter((g) => (g.status as string) !== 'descartado'),
+    viagem,
+    dias,
+    itens,
+    contatos: r.contatos ?? [],
+    gastronomia: r.gastronomia?.filter((g) => (g.status as string) !== 'descartado' && dataValida(g.data)),
+    avisos: [...avisos],
   };
 }

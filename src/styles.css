@@ -1073,3 +1073,14 @@ a { color: var(--azul); }
 .foto-indicador { margin: 2px 0; text-align: center; font-weight: 800; font-size: 0.9rem; }
 .link-discreto { background: none; border: 0; padding: 0 2px; min-height: 44px; font: inherit; font-size: 0.85rem; color: var(--texto-suave); text-decoration: underline; cursor: pointer; }
 [data-tema='neon'] .foto-adiada { background-color: #151f38; border-color: #475569; }
+
+/* Gasto rápido */
+.btn-gasto { position: fixed; right: 14px; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 30; width: 58px; height: 58px; border-radius: 50%; border: 3px solid var(--navy); background: var(--amarelo); color: var(--navy); font-weight: 900; font-size: 1.1rem; box-shadow: 0 4px 0 var(--navy); }
+.btn-gasto-fila { position: absolute; top: -6px; right: -6px; min-width: 22px; padding: 0 5px; border-radius: 11px; background: var(--vermelho); color: #fff; font-size: 0.75rem; line-height: 22px; }
+.gasto-valor { display: flex; align-items: center; gap: 8px; font-size: 2rem; font-weight: 900; }
+.gasto-valor input, .gasto-nota { width: 100%; min-width: 0; border: 2.5px solid var(--navy); border-radius: 12px; padding: 8px 12px; font: inherit; }
+.gasto-nota { font-size: 1rem; margin-bottom: 10px; }
+.gasto-opcoes { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.gasto-opcoes button { padding: 10px 12px; border-radius: 12px; border: 2.5px solid var(--navy); background: var(--branco); color: var(--navy); font-weight: 800; }
+.gasto-opcoes button.on { background: var(--amarelo); }
+[data-tema='neon'] .gasto input { background: #0f1830; color: var(--texto); }

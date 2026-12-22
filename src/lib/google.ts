@@ -46,6 +46,7 @@ export interface IdsDrive {
 }
 
 import type { ArquivoDrive } from './comprovantes';
+import { linhaDoGasto, marca, type Gasto } from './gastos';
 import { lerAcoes, lerAPagar, lerCambio, lerCategorias, lerLancamentos, lerProjeto, type Financas } from './financas';
 export type { ArquivoDrive };
 
@@ -54,6 +55,7 @@ interface ArquivoDriveApi {
   name: string;
   mimeType: string;
   size?: string;
+  modifiedTime?: string;
 }
 
 // ---------- Script do Google Identity Services ----------
@@ -297,7 +299,7 @@ export async function listarArvore(token: string, pastaRaiz: string): Promise<Ar
     do {
       const params = new URLSearchParams({
         q: `'${atual.id}' in parents and trashed = false`,
-        fields: 'nextPageToken, files(id,name,mimeType,size)',
+        fields: 'nextPageToken, files(id,name,mimeType,size,modifiedTime)',
         pageSize: '200',
         supportsAllDrives: 'true',
         includeItemsFromAllDrives: 'true',
@@ -310,7 +312,7 @@ export async function listarArvore(token: string, pastaRaiz: string): Promise<Ar
       for (const f of r.files) {
         if (f.mimeType === MIME_PASTA) fila.push({ id: f.id, caminho: [...atual.caminho, f.name] });
         else if (!f.mimeType.startsWith('application/vnd.google-apps.')) {
-          out.push({ id: f.id, nome: f.name, mimeType: f.mimeType, size: f.size, caminho: atual.caminho });
+          out.push({ id: f.id, nome: f.name, mimeType: f.mimeType, size: f.size, modifiedTime: f.modifiedTime, caminho: atual.caminho });
         }
       }
       pageToken = r.nextPageToken;
@@ -482,4 +484,60 @@ export async function gravarStatusAcao(token: string, numero: string, status: st
   const id = await acharFinancas(token);
   if (!id) throw new Error('Planilha Financas 2.0 não encontrada.');
   return gravarPorChave({ token, planilhaId: id, aba: 'Ações Japão', chave: 'Nº', valorChave: numero, coluna: 'Status', valor: status });
+}
+
+/** Acrescenta gastos no fim da aba Lancamentos (colunas pelo nome). Não altera linhas existentes. */
+export async function acrescentarLancamentos(token: string, gastos: Gasto[]) {
+  const id = await acharFinancas(token);
+  if (!id) throw new Error('Planilha Financas 2.0 não encontrada.');
+  const base = `https://sheets.googleapis.com/v4/spreadsheets/${id}`;
+  const meta = await api<{ sheets: { properties: { title: string; sheetId: number } }[] }>(`${base}?fields=sheets.properties(title,sheetId)`, token);
+  const aba = meta.sheets.find((s) => s.properties.title === 'Lancamentos');
+  if (!aba) throw new Error('A aba Lancamentos não foi encontrada.');
+  const cab = (await api<{ values?: string[][] }>(`${base}/values/Lancamentos!1:1`, token)).values?.[0] ?? [];
+  const faltam = ['ID', 'Data', 'Descrição', 'Valor (CAD)', 'Natureza', 'Projeto', 'Arquivo'].filter((c) => !cab.includes(c));
+  if (faltam.length) throw new Error(`A aba Lancamentos mudou (faltam: ${faltam.join(', ')}).`);
+  const coluna = async (nome: string) => {
+    const L = letraColuna(cab.indexOf(nome));
+    const r = await api<{ values?: string[][] }>(`${base}/values/Lancamentos!${L}:${L}`, token);
+    return (r.values ?? []).map((l) => String(l[0] ?? ''));
+  };
+  // Se um envio anterior gravou mas a resposta se perdeu, não grava de novo.
+  const jaGravados = new Set(await coluna('Arquivo'));
+  const novos = gastos.filter((g) => !jaGravados.has(marca(g)));
+  if (!novos.length) return;
+  let ultimo = 0;
+  for (const v of await coluna('ID')) {
+    const m = /^L(\d+)$/.exec(v.trim());
+    if (m) ultimo = Math.max(ultimo, Number(m[1]));
+  }
+  const formatos: Record<string, { type: string; pattern: string }> = {
+    Data: { type: 'DATE', pattern: 'dd/mm/yyyy' },
+    'Mês': { type: 'DATE', pattern: 'mmm/yyyy' },
+    'Valor (CAD)': { type: 'NUMBER', pattern: '#,##0.00' },
+  };
+  const rows = novos.map((g, k) => {
+    const linha = linhaDoGasto(g, `L${String(ultimo + 1 + k).padStart(5, '0')}`);
+    return {
+      values: cab.map((nome) => {
+        const v = linha[nome];
+        const userEnteredValue =
+          v === undefined ? undefined
+          : typeof v === 'number' ? { numberValue: v }
+          : v.startsWith('=') && ['Mês', 'Grupo', 'Tipo'].includes(nome) ? { formulaValue: v }
+          : { stringValue: v };
+        return { userEnteredValue, userEnteredFormat: formatos[nome] ? { numberFormat: formatos[nome] } : undefined };
+      }),
+    };
+  });
+  const r = await fetch(`${base}:batchUpdate`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      requests: [{ appendCells: { sheetId: aba.properties.sheetId, rows, fields: 'userEnteredValue,userEnteredFormat.numberFormat' } }],
+    }),
+  });
+  if (r.status === 401) throw new TokenExpiradoError('Token expirou');
+  if (r.status === 403) throw new SemPermissaoEscritaError('Esta conta não tem permissão para editar a Financas 2.0.');
+  if (!r.ok) throw new Error(`Erro ${r.status} ao gravar na Financas 2.0.`);
 }

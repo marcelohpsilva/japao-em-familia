@@ -10,6 +10,7 @@ import { soltarConfete } from './lib/fx';
 import type { Acao } from './lib/financas';
 import { AcaoSheet } from './components/Acoes';
 import { FinancasTela } from './components/FinancasTela';
+import { GastoRapido } from './components/GastoRapido';
 import { totalMoedas } from './lib/game';
 import { ceuPorHora, fusoDoDia, horaDecimal, mundoDoDia, temaAtivo } from './lib/temas';
 import { UiCtx, type Ui } from './lib/ui';
@@ -193,6 +194,12 @@ export default function App() {
             </button>
           )}
           {s.sync === 'erro' && s.erro && <p className="faixa-login">⚠️ {s.erro}</p>}
+          {!!roteiro.avisos?.length && (
+            <details className="faixa-login">
+              <summary>⚠️ {roteiro.avisos.length} erro(s) na planilha, contornado(s)</summary>
+              {roteiro.avisos.map((a) => <p key={a}>{a}</p>)}
+            </details>
+          )}
 
           <main className="conteudo">
             {SUBTELAS_MAIS.includes(aba) && (
@@ -216,6 +223,8 @@ export default function App() {
               </motion.div>
             </AnimatePresence>
           </main>
+
+          {s.financas && <GastoRapido />}
 
           <nav className="abas" aria-label="Telas">
             {(

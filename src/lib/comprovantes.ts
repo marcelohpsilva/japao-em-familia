@@ -14,6 +14,7 @@ export interface ArquivoDrive {
   nome: string;
   mimeType: string;
   size?: string;
+  modifiedTime?: string;
   /** pastas desde Viagem-Japao (sem incluir ela), ex.: ["Parques", "Universal"] */
   caminho: string[];
 }

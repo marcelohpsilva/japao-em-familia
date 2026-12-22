@@ -36,7 +36,8 @@ Acrescente `agora=` na URL para o app agir como se fosse aquele momento (o reló
    - Escopos: `spreadsheets.readonly`, `drive.readonly`, `openid`, `email`, `profile` e `spreadsheets`
      (este último só é pedido quando alguém conclui uma pendência; o app grava apenas a coluna `status`
      do item, e só para quem pode editar a planilha).
-   - Status de publicação: **Testing**. Em **Test users**, adicione as três contas Google da família.
+   - Status de publicação: **In production** (botão *Publish app*). Em **Testing** a autorização vence a cada
+     7 dias, no meio da viagem. Sem verificação do Google, o aviso "app não verificado" continua aparecendo.
 4. Em **APIs e serviços → Credenciais → Criar credenciais → ID do cliente OAuth**:
    - Tipo: **Aplicativo da Web**.
    - **Origens JavaScript autorizadas**: `https://SEU-USUARIO.github.io` e `http://localhost:5173`.
@@ -45,7 +46,7 @@ Acrescente `agora=` na URL para o app agir como se fosse aquele momento (o reló
 5. Para testar no computador, crie `.env.local` com `VITE_GOOGLE_CLIENT_ID=<o Client ID>`.
 
 Na primeira entrada, cada pessoa vê uma vez o aviso "O Google não verificou este app": toque em
-**Continuar**. Isso é esperado no modo Testing.
+**Continuar**. Isso é esperado em um app não verificado.
 
 ## Publicar no GitHub Pages
 
@@ -87,3 +88,10 @@ src/
   components/      telas (Hoje, Mapa, Pendências, Ajustes) e arte provisória em SVG
   data/sample-roteiro.json   dados fictícios
 ```
+
+## Gasto rápido (ienes)
+
+Botão **＋¥** para quem abre a Financas 2.0. Guarda no aparelho e acrescenta uma linha na aba
+`Lancamentos` (Conta `MANUAL` para dinheiro, `MH-WISE-CAD` para Wise). Precisa de permissão de edição na
+planilha. Compra com cartão de crédito não se lança aqui: já entra pela importação do banco. A compra de
+ienes em espécie deve ser lançada como `Transferência Interna`, senão o gasto conta duas vezes.

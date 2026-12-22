@@ -4,7 +4,7 @@ import { openDB, type IDBPDatabase } from 'idb';
 
 interface Schema {
   kv: { key: string; value: unknown };
-  arquivos: { key: string; value: { blob: Blob; mime: string; salvoEm: number } };
+  arquivos: { key: string; value: { blob: Blob; mime: string; salvoEm: number; versao?: string } };
 }
 
 let dbp: Promise<IDBPDatabase<Schema>> | null = null;
@@ -46,15 +46,22 @@ export async function arquivoGet(id: string) {
   }
 }
 
-export async function arquivoSet(id: string, blob: Blob, mime: string) {
-  await (await db()).put('arquivos', { blob, mime, salvoEm: Date.now() }, id);
+export async function arquivoSet(id: string, blob: Blob, mime: string, versao?: string) {
+  await (await db()).put('arquivos', { blob, mime, salvoEm: Date.now(), versao }, id);
 }
 
-export async function arquivosSalvos(): Promise<string[]> {
+/** id do arquivo → versão (modifiedTime do Drive) da cópia guardada. */
+export async function arquivosSalvos(): Promise<Record<string, string>> {
   try {
-    return (await (await db()).getAllKeys('arquivos')) as string[];
+    const out: Record<string, string> = {};
+    let cur = await (await db()).transaction('arquivos').store.openCursor();
+    while (cur) {
+      out[cur.key as string] = cur.value.versao ?? '';
+      cur = await cur.continue();
+    }
+    return out;
   } catch {
-    return [];
+    return {};
   }
 }
 
