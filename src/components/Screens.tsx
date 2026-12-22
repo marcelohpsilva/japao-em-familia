@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Roteiro } from '../types';
 import { useStore } from '../lib/store';
-import { useUi, STATUS_PENDENTE, TEXTO_PAGAR, TEXTO_STATUS, ienes, ICONE_TIPO, linkTelefone } from '../lib/ui';
+import { useUi, TEXTO_PAGAR, TEXTO_STATUS, ienes, ICONE_TIPO, linkTelefone } from '../lib/ui';
 import { baixarIcs, itensComLembrete } from '../lib/ics';
 import { BlocoAcoes } from './Acoes';
+import { ehPendencia } from '../lib/pendencias';
 import { PainelConquistas } from './Conquistas';
 import { useDocsNoAparelho } from '../lib/docs';
 import { ProntoOffline } from './ProntoOffline';
@@ -38,7 +39,7 @@ function pendenciasEmOrdem(roteiro: Roteiro) {
     cartoesDoDia(roteiro, d.data).forEach((c, k) => c.itens.forEach((i) => posicao.set(i.id, k)));
   }
   return roteiro.itens
-    .filter((i) => STATUS_PENDENTE.has(i.status))
+    .filter(ehPendencia)
     .sort((a, b) => a.data.localeCompare(b.data) || (posicao.get(a.id) ?? 0) - (posicao.get(b.id) ?? 0));
 }
 
@@ -410,7 +411,7 @@ export function Ajustes() {
           type="button"
           className="btn btn-perigo"
           onClick={() => {
-            if (confirm('Sair e apagar todos os dados deste aparelho (roteiro, comprovantes, moedas)?')) void s.sairEApagar();
+            if (confirm(`Sair e apagar todos os dados deste aparelho (roteiro, comprovantes, moedas)?${s.gastos.length ? ` ATENÇÃO: ${s.gastos.length} gasto(s) ainda não enviado(s) serão perdidos.` : ''}`)) void s.sairEApagar();
           }}
         >
           Sair e apagar dados deste aparelho

@@ -1,8 +1,9 @@
 import { useId, useState } from 'react';
+import { ehPendencia } from '../lib/pendencias';
 import { motion, useMotionValue, useTransform, type PanInfo } from 'framer-motion';
 import type { Cartao } from '../lib/game';
 import { pontosDoCartao } from '../lib/game';
-import { ICONE_TIPO, STATUS_PENDENTE, TEXTO_PAGAR, TEXTO_STATUS, horaAConfirmar, ienes, nomeDoFuso, useUi } from '../lib/ui';
+import { ICONE_TIPO, TEXTO_PAGAR, TEXTO_STATUS, horaAConfirmar, ienes, nomeDoFuso, useUi } from '../lib/ui';
 import { formatDuracao } from '../lib/time';
 import { fmtCad, fmtIenes, resumoComparador, temComparador, textoCambio, type Cambio } from '../lib/comparador';
 import { useCambio } from '../lib/cambio';
@@ -148,7 +149,7 @@ export function ItemCard({ cartao, feito, momento, minutosParaComecar, onMarcar 
   const itemComparador = cartao.itens.find(temComparador);
   const [comparando, setComparando] = useState(false);
   const idPainel = useId();
-  const pendente = cartao.itens.some((i) => STATUS_PENDENTE.has(i.status));
+  const pendente = cartao.itens.some(ehPendencia);
   const mascote = grupo ? null : roupaDoCartao(item);
   const classes = ['item', `item-${momento}`, feito ? 'item-feito' : '', cartao.critico ? 'item-critico' : '']
     .filter(Boolean)

@@ -31,6 +31,8 @@ import exemploBruto from '../data/sample-roteiro.json';
 import { referenciasDoRoteiro, resolverComprovante, type Resolucao } from './comprovantes';
 import type { Financas } from './financas';
 import { agora } from './time';
+import { copiaEmDia } from './docs-versao';
+import { enviarFila, type Gasto } from './gastos';
 import { limparRoteiro } from './parse';
 
 const exemplo = limparRoteiro(exemploBruto as Roteiro);
@@ -56,8 +58,8 @@ interface Estado {
   erro?: string;
   /** todos os documentos dentro de Viagem-Japao (qualquer subpasta) */
   arvore: ArquivoDrive[];
-  /** IDs dos arquivos já guardados no aparelho */
-  baixados: Set<string>;
+  /** arquivos guardados no aparelho: id → versão (modifiedTime) */
+  baixados: Record<string, string>;
   /** a conta logada pode editar a planilha (só então aparece "Concluir pendência") */
   podeEditar: boolean;
   /** só existe para quem consegue abrir a Financas 2.0 */
@@ -67,6 +69,8 @@ interface Estado {
   /** conquistas já ganhas: id → quando */
   conquistas: Record<string, number>;
   feitos: Record<string, number>;
+  /** gastos ainda não gravados na Financas 2.0 */
+  gastos: Gasto[];
   ajustes: Ajustes;
   online: boolean;
 }
@@ -88,6 +92,9 @@ interface Api extends Estado {
   registrarAbertura(datas: string[]): void;
   ganharConquistas(ids: string[]): void;
   baixarTudo(progresso: (feitos: number, total: number) => void): Promise<void>;
+  lancarGasto(g: Gasto): Promise<void>;
+  descartarGasto(uid: string): Promise<void>;
+  enviarGastos(pedirPermissao: boolean, antes?: Promise<void>): Promise<{ ok: true } | { ok: false; motivo: string }>;
   sairEApagar(): Promise<void>;
   setAjuste<K extends keyof Ajustes>(k: K, v: Ajustes[K]): void;
 }
@@ -105,12 +112,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     usuario: null,
     sync: 'ocioso',
     arvore: [],
-    baixados: new Set(),
+    baixados: {},
     podeEditar: false,
     financas: null,
     aberturas: [],
     conquistas: {},
     feitos: {},
+    gastos: [],
     ajustes: AJUSTES_PADRAO,
     online: navigator.onLine,
   });
@@ -134,6 +142,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         carregarPreferenciaEscrita(),
       ]);
       const podeEditar = !!(await kvGet<boolean>('podeEditar'));
+      const gastos = await kvGet<Gasto[]>('filaGastos');
       const [financas, aberturas, conquistas] = await Promise.all([
         kvGet<Financas>('financas'),
         kvGet<string[]>('aberturas'),
@@ -150,7 +159,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         arvore: Array.isArray(arvore) ? arvore : [],
         feitos: feitos ?? {},
         ajustes: { ...AJUSTES_PADRAO, ...ajustes },
-        baixados: new Set(baixados),
+        baixados,
+        gastos: gastos ?? [],
         podeEditar,
         financas: fonte === 'google' && !demoNaUrl ? (financas ?? null) : null,
         aberturas: aberturas ?? [],
@@ -166,6 +176,38 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('offline', off);
     };
   }, [patch]);
+
+  // Comprovantes citados na planilha: baixa os que faltam ou mudaram no Drive. Um lote por vez.
+  const loteDocs = useRef<Promise<void> | null>(null);
+  const baixarPendentes = useCallback((token: string, progresso?: (feitos: number, total: number) => void) => {
+    const rodar = async () => {
+      const s = estado.current;
+      const usados = new Map<string, ArquivoDrive>();
+      for (const ref of referenciasDoRoteiro(s.roteiro?.itens ?? [])) {
+        for (const a of resolverComprovante(ref, s.arvore).arquivos) usados.set(a.id, a);
+      }
+      const salvos = await arquivosSalvos();
+      const faltam = [...usados.values()].filter((a) => !copiaEmDia(salvos, a));
+      let n = 0;
+      let falhas = 0;
+      progresso?.(0, faltam.length);
+      for (const arq of faltam) {
+        try {
+          const blob = await baixarArquivo(token, arq.id);
+          await arquivoSet(arq.id, blob, arq.mimeType, arq.modifiedTime);
+          setE((x) => ({ ...x, baixados: { ...x.baixados, [arq.id]: arq.modifiedTime ?? '' } }));
+        } catch (err) {
+          if (err instanceof TokenExpiradoError) throw err;
+          falhas++;
+        }
+        progresso?.(++n, faltam.length);
+      }
+      if (falhas) throw new Error(`${falhas} documento(s) não baixaram. Tente de novo com Wi-Fi.`);
+    };
+    const lote = (loteDocs.current ?? Promise.resolve()).catch(() => {}).then(rodar);
+    loteDocs.current = lote;
+    return lote;
+  }, []);
 
   const sincronizar = useCallback(
     async (token: string) => {
@@ -189,6 +231,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
       const [roteiro, usuario, arvore, podeEditar] = resultado;
       const agoraMs = Date.now();
+      // Planilha esvaziada ou cabeçalho renomeado: melhor ficar com a cópia boa.
+      const atual = estado.current.roteiro;
+      if (atual && (!roteiro.dias.length || !roteiro.itens.length)) {
+        throw new Error('A planilha veio sem dias ou itens. Mantive a última cópia boa.');
+      }
+      if (atual) await kvSet('roteiroAnterior', atual);
       await Promise.all([
         kvSet('roteiro', roteiro),
         kvSet('usuario', usuario),
@@ -197,6 +245,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         kvSet('atualizadoEm', agoraMs),
       ]);
       patch({ roteiro, usuario, arvore, podeEditar, atualizadoEm: agoraMs, sync: 'ocioso', erro: undefined });
+      estado.current = { ...estado.current, roteiro, arvore };
+      void baixarPendentes(token).catch(() => {
+        /* tenta de novo na próxima sincronização */
+      });
       // Finanças: só aparece se esta conta abrir a Financas 2.0. Falhar aqui não atrapalha o resto.
       try {
         const financas = await lerFinancas(token, roteiro.viagem.embarque_data);
@@ -206,7 +258,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         /* mantém a última leitura guardada */
       }
     },
-    [patch],
+    [patch, baixarPendentes],
   );
 
   const tratarErro = useCallback(
@@ -351,19 +403,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       async abrirArquivo(arq) {
         const local = await arquivoGet(arq.id);
-        if (local) return { ok: true, url: URL.createObjectURL(local.blob), mime: local.mime, nome: arq.nome };
-        if (!navigator.onLine) return { ok: false, motivo: 'Sem internet, e este documento ainda não foi baixado para o aparelho.' };
+        const abrir = (blob: Blob, mime: string) => ({ ok: true as const, url: URL.createObjectURL(blob), mime, nome: arq.nome });
+        const emDia = !!local && (!arq.modifiedTime || local.versao === arq.modifiedTime);
+        if (local && emDia) return abrir(local.blob, local.mime);
         const token = tokenAgora();
-        if (!token) {
+        if (!navigator.onLine || !token) {
+          if (local) return abrir(local.blob, local.mime); // cópia antiga é melhor que nada
+          if (!navigator.onLine) return { ok: false, motivo: 'Sem internet, e este documento ainda não foi baixado para o aparelho.' };
           renovarNoToque();
           return { ok: false, motivo: 'A conexão com o Google expirou. Toque em qualquer lugar para reconectar e abra de novo.' };
         }
         try {
           const blob = await baixarArquivo(token, arq.id);
-          await arquivoSet(arq.id, blob, arq.mimeType);
-          setE((s) => ({ ...s, baixados: new Set([...s.baixados, arq.id]) }));
-          return { ok: true, url: URL.createObjectURL(blob), mime: arq.mimeType, nome: arq.nome };
+          try {
+            await arquivoSet(arq.id, blob, arq.mimeType, arq.modifiedTime);
+            setE((s) => ({ ...s, baixados: { ...s.baixados, [arq.id]: arq.modifiedTime ?? '' } }));
+          } catch {
+            /* sem espaço: abre assim mesmo */
+          }
+          return abrir(blob, arq.mimeType);
         } catch (err) {
+          if (local) return abrir(local.blob, local.mime);
           return { ok: false, motivo: err instanceof Error ? err.message : 'Erro ao abrir' };
         }
       },
@@ -371,20 +431,44 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const s = estado.current;
         if (s.fonte !== 'google') return;
         const token = tokenAgora() ?? (await entrar(false, s.usuario?.email));
-        const usados = new Map<string, ArquivoDrive>();
-        for (const ref of referenciasDoRoteiro(s.roteiro?.itens ?? [])) {
-          for (const a of resolverComprovante(ref, s.arvore).arquivos) usados.set(a.id, a);
-        }
-        const faltam = [...usados.values()].filter((a) => !s.baixados.has(a.id));
-        let n = 0;
-        progresso(0, faltam.length);
-        for (const arq of faltam) {
-          const blob = await baixarArquivo(token, arq.id);
-          await arquivoSet(arq.id, blob, arq.mimeType);
-          n++;
-          setE((x) => ({ ...x, baixados: new Set([...x.baixados, arq.id]) }));
-          progresso(n, faltam.length);
-        }
+        await baixarPendentes(token, progresso);
+      },
+      async lancarGasto(novo) {
+        const fila = [...((await kvGet<Gasto[]>('filaGastos')) ?? []), novo];
+        await kvSet('filaGastos', fila);
+        setE((x) => ({ ...x, gastos: fila }));
+      },
+      async descartarGasto(uid) {
+        const fila = ((await kvGet<Gasto[]>('filaGastos')) ?? []).filter((g) => g.uid !== uid);
+        await kvSet('filaGastos', fila);
+        setE((x) => ({ ...x, gastos: fila }));
+      },
+      enviarGastos(pedirPermissao, antes) {
+        const s = estado.current;
+        if (s.fonte === 'demo') return Promise.resolve({ ok: false as const, motivo: 'Modo exemplo: o gasto fica só neste aparelho.' });
+        if (!navigator.onLine) return Promise.resolve({ ok: false as const, motivo: 'Sem internet. Guardei no aparelho.' });
+        const token = tokenAgora();
+        const pronto = token && tokenPodeEscrever();
+        if (!pronto && !pedirPermissao) return Promise.resolve({ ok: false as const, motivo: 'Guardado. Toque em Enviar para gravar.' });
+        // Pede a permissão já, dentro do toque (senão o Safari bloqueia a janela).
+        const pedido = pronto ? Promise.resolve(token) : entrar(false, s.usuario?.email, true);
+        return (async () => {
+          try {
+            await antes;
+            const t = await pedido;
+            if (!tokenPodeEscrever()) return { ok: false as const, motivo: 'O Google não deu permissão para editar. O gasto segue guardado.' };
+            await enviarFila(t);
+            const restantes = (await kvGet<Gasto[]>('filaGastos')) ?? [];
+            setE((x) => ({ ...x, gastos: restantes }));
+            void atualizar(false);
+            return { ok: true as const };
+          } catch (err) {
+            if (err instanceof TokenExpiradoError) esquecerToken();
+            const restantes = (await kvGet<Gasto[]>('filaGastos')) ?? [];
+            setE((x) => ({ ...x, gastos: restantes }));
+            return { ok: false as const, motivo: `${err instanceof Error ? err.message : 'Erro ao gravar'} O gasto segue guardado.` };
+          }
+        })();
       },
       concluirPendencia(itemId, novoStatus) {
         const s = estado.current;
@@ -486,8 +570,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         });
       },
     }),
-    [e, patch, atualizar, sincronizar, tratarErro, renovarNoToque],
+    [e, patch, atualizar, sincronizar, tratarErro, renovarNoToque, baixarPendentes],
   );
+
+  // Pede ao navegador para não apagar os comprovantes quando faltar espaço.
+  useEffect(() => {
+    void navigator.storage?.persist?.().catch(() => {});
+  }, []);
+
+  // Gastos guardados sem sinal: tenta enviar quando a internet volta ou após sincronizar.
+  const { gastos, online, fonte, atualizadoEm } = e;
+  useEffect(() => {
+    const token = tokenAgora();
+    if (fonte !== 'google' || !online || !gastos.length || !token || !tokenPodeEscrever()) return;
+    void enviarFila(token)
+      .catch(() => {})
+      .then(async () => {
+        const restantes = (await kvGet<Gasto[]>('filaGastos')) ?? [];
+        setE((x) => ({ ...x, gastos: restantes }));
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [online, fonte, atualizadoEm]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }
