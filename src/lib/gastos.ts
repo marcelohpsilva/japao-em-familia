@@ -8,11 +8,11 @@ export const FORMAS = { dinheiro: 'MANUAL', wise: 'MH-WISE-CAD' } as const;
 export type Forma = keyof typeof FORMAS;
 
 export const CATEGORIAS = [
-  ['Viagem: Alimentação', '🍜 Comida'],
-  ['Viagem: Transporte', '🚇 Transporte'],
-  ['Viagem: Compras', '🛍️ Compras'],
-  ['Viagem: Ingressos', '🎟️ Ingressos'],
-  ['Viagem: Taxas', '🧾 Taxas'],
+  ['Viagem: Alimentação', 'Comida', 'refeicao'],
+  ['Viagem: Transporte', 'Transporte', 'transporte'],
+  ['Viagem: Compras', 'Compras', 'compras'],
+  ['Viagem: Ingressos', 'Ingressos', 'ingresso'],
+  ['Viagem: Taxas', 'Taxas', 'documento'],
 ] as const;
 
 export interface Gasto {

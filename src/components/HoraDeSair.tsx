@@ -3,6 +3,7 @@ import type { Roteiro } from '../types';
 import { fusoDoItem } from '../lib/game';
 import { ALERTA_SAIR_MIN, FOLGA_SAIR_MIN, type HoraDeSair as Saida } from '../lib/sair';
 import { useUi } from '../lib/ui';
+import { Icone } from './Icone';
 
 function hhmm(ms: number, tz: string) {
   return new Intl.DateTimeFormat('pt-BR', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ms));
@@ -23,7 +24,7 @@ export function HoraDeSair({ saida, roteiro, agoraMs }: { saida: Saida; roteiro:
   if (saida.sairMs === undefined) {
     return (
       <button type="button" className="hora-sair" onClick={() => ui.abrirItem(item)}>
-        <span className="hora-sair-titulo">⏱️ Próximo importante: {item.titulo}</span>
+        <span className="hora-sair-titulo"><Icone n="relogio" t={24} /> Próximo importante: {item.titulo}</span>
         <span className="hora-sair-sub">Começa às {comeca}</span>
       </button>
     );
@@ -38,7 +39,7 @@ export function HoraDeSair({ saida, roteiro, agoraMs }: { saida: Saida; roteiro:
       aria-live={urgente ? 'polite' : undefined}
     >
       <span className="hora-sair-titulo">
-        🚶 {falta > 0 ? <>Sair em <b>{emQuanto(falta)}</b> ({hhmm(saida.sairMs, tz)})</> : <b>Hora de sair!</b>}
+        <Icone n="andar" t={24} /> {falta > 0 ? <>Sair em <b>{emQuanto(falta)}</b> ({hhmm(saida.sairMs, tz)})</> : <b>Hora de sair!</b>}
       </span>
       <span className="hora-sair-sub">
         Para {item.titulo}, às {comeca} · {saida.trajetoMin} min de trajeto + {FOLGA_SAIR_MIN} de folga

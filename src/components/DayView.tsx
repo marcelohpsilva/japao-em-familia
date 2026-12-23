@@ -1,17 +1,26 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Roteiro } from '../types';
-import { cartoesDoDia, fechadosDoDia, ideiasDoDia, KANJI_MUNDO, NOME_MUNDO, PONTOS_DIA_CRITICOS, PONTOS_IDEIA, pontosDoCartao, resumoDoDia, rotuloFase, type Cartao } from '../lib/game';
-import { formatDia } from '../lib/time';
+import { cartoesDoDia, fechadosDoDia, ideiasDoDia, PONTOS_DIA_CRITICOS, PONTOS_IDEIA, pontosDoCartao, resumoDoDia, rotuloFase, type Cartao } from '../lib/game';
+import { formatDia, zonedToEpoch } from '../lib/time';
+import { kvGet, kvSet } from '../lib/db';
 import { useStore } from '../lib/store';
-import { lancarMoeda, useVisivelNaTela } from '../lib/hooks';
+import { lancarMoeda } from '../lib/hooks';
 import { pling, soltarConfete, vibrar } from '../lib/fx';
 import { useUi } from '../lib/ui';
 import { ItemCard, type Momento } from './ItemCard';
-import { Estrelas, MundoBanner, Musubi } from './Art';
+import { Estrelas, Musubi } from './Art';
+import { ComSeta, Icone } from './Icone';
+import { Palco, segredoPorId, type Marco } from './Palco';
+import { MusubiVivo, type Fala } from './MusubiVivo';
+import { Momento as CartaoDoMomento, noMomento } from './Momento';
+import { Bolsos } from './Bolsos';
+import { cenaDoDia, segredosDaCena, type Segredo } from '../cena/segredos';
+import { HORA_MIN, textoDaHora } from '../cena/tinta';
+import { useSegredos } from '../lib/segredosAchados';
 import { StageClear } from './Overlays';
 import { BannerEntrada } from './BannerEntrada';
-import { ProgressoParque, SilhuetaParque } from './CabecalhoParque';
+import { ProgressoParque } from './CabecalhoParque';
 import { parqueDoDia } from '../lib/parques';
 import { premierDoDia } from '../lib/premier';
 import { AssistentePremier } from './AssistentePremier';
@@ -20,14 +29,11 @@ import { pontoEncontroDoDia } from '../lib/seperder';
 import { proximaSaida } from '../lib/sair';
 import { HoraDeSair } from './HoraDeSair';
 import { carteiraDoDia } from '../lib/carteira';
-import { CarteiraDia } from './CarteiraDia';
 import { levarDoDia } from '../lib/levar';
-import { LevarHoje } from './LevarHoje';
-import { useClima } from '../lib/clima';
+import { condicao, LIMITE_RAJADA_KMH, useClima } from '../lib/clima';
 import { ClimaDia } from './ClimaDia';
 import { ALERTA_MUSUBI_MIN, FELIZ_MS, roupaDoDia } from '../lib/musubi';
 import { fusoDoDia, horaDecimal } from '../lib/temas';
-import { ComerNoDia } from './ComerNoDia';
 
 interface Props {
   roteiro: Roteiro;
@@ -35,6 +41,8 @@ interface Props {
   agoraMs: number;
   ehHoje: boolean;
   onMudarDia(data: string): void;
+  /** avisos da tela Hoje que entram logo abaixo dos bolsos */
+  antes?: React.ReactNode;
 }
 
 export function DayView(props: Props) {
@@ -50,7 +58,7 @@ export function DayView(props: Props) {
   return <DiaDoRoteiro {...props} idx={idx} />;
 }
 
-function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props & { idx: number }) {
+function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, antes, idx }: Props & { idx: number }) {
   const { feitos, marcar, ajustes, fonte, online } = useStore();
   const clima = useClima(roteiro, fonte === 'demo', online);
   const ui = useUi();
@@ -63,8 +71,25 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
   const timerFeliz = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timerFeliz.current), []);
   const vibrados = useRef(new Set<string>());
-  const bannerRef = useRef<HTMLDivElement>(null);
-  const bannerVisivel = useVisivelNaTela(bannerRef);
+  // Hora em que a pessoa deixou o sol. Vale só para o dia em que ela mexeu.
+  const [vista, setVista] = useState<{ data: string; hora: number } | null>(null);
+  const [achou, setAchou] = useState<Segredo | null>(null);
+  const achados = useSegredos();
+  const dicaVista = useRef(true);
+  const [dicaSol, setDicaSol] = useState(false);
+  useEffect(() => {
+    void kvGet<boolean>('dica-sol').then((v) => {
+      dicaVista.current = !!v;
+      setDicaSol(!v);
+    });
+  }, []);
+  // Outro dia: fecha o que estava aberto no anterior.
+  useEffect(() => {
+    setExpandido(false);
+    setIdeiasAbertas(false);
+    setFechadosAbertos(false);
+    setAchou(null);
+  }, [data]);
 
   const dia = roteiro.dias[idx];
   const cartoes = useMemo(() => cartoesDoDia(roteiro, data), [roteiro, data]);
@@ -116,8 +141,6 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
   const levar = useMemo(() => levarDoDia(data, cartoes), [data, cartoes]);
   // V4: Musubi no cenário. Alerta > feliz > roupa do contexto.
   const alerta = ehHoje && cartoes.some((c) => c.critico && !feitos[c.chave] && c.inicio !== undefined && c.inicio > agoraMs && c.inicio - agoraMs <= ALERTA_MUSUBI_MIN * 60000);
-  const horaDoDia = ehHoje ? horaDecimal(agoraMs, fusoDoDia(roteiro, data)) : 12;
-  const roupa = roupaDoDia(dia, horaDoDia, parque !== null);
   const expressao = alerta ? 'alerta' : feliz ? 'feliz' : 'neutra';
 
   const momento = (c: Cartao): Momento => {
@@ -172,68 +195,107 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
   const anterior = roteiro.dias[idx - 1];
   const seguinte = roteiro.dias[idx + 1];
   const bonus = parque !== null;
+  const idCena = cenaDoDia(roteiro, dia);
+
+  // ---------- o sol: a hora que o palco mostra ----------
+  const tz = fusoDoDia(roteiro, data);
+  const comHoraDoDia = useMemo(() => cartoes.filter((c) => c.inicio !== undefined), [cartoes]);
+  const marcos = useMemo<Marco[]>(
+    () => comHoraDoDia
+      .map((c) => ({ hora: horaDecimal(c.inicio!, tz), titulo: c.principal.titulo }))
+      .filter((m) => m.hora >= HORA_MIN),
+    [comHoraDoDia, tz],
+  );
+  const horaBase = ehHoje ? Math.max(HORA_MIN, horaDecimal(agoraMs, tz)) : marcos[0]?.hora ?? 9;
+  const horaVista = vista?.data === data ? vista.hora : null;
+  const hora = horaVista ?? horaBase;
+  const t = horaVista === null && ehHoje ? agoraMs : zonedToEpoch(data, textoDaHora(hora), tz);
+  const m = noMomento(comHoraDoDia, t);
+  const previsao = clima?.dias[dia.mundo]?.[data];
+  const cond = previsao && condicao(previsao.codigo);
+  const climaCena = useMemo(
+    () => (cond ? { nublado: cond.nublado ? 1 : 0, neve: cond.neve, chuva: cond.nublado && !cond.neve && /chuva|garoa|tempestade/i.test(cond.texto) } : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [previsao?.codigo],
+  );
+  const ventoForte = !!previsao && dia.mundo === 'fuji' && previsao.rajada >= LIMITE_RAJADA_KMH;
+  const onHora = useCallback((h: number) => {
+    setVista({ data, hora: h });
+    if (!dicaVista.current) {
+      dicaVista.current = true;
+      setDicaSol(false);
+      void kvSet('dica-sol', true);
+    }
+  }, [data]);
+
+  // Musubi no palco: a roupa segue a hora do sol e o que está acontecendo nela.
+  const tipoAgora = m.durante ? m.cartao?.principal.tipo : undefined;
+  const roupaBase = roupaDoDia(dia, hora, parque !== null);
+  const roupa = roupaBase !== 'dormindo' && tipoAgora === 'transporte' ? 'trem' : roupaBase !== 'dormindo' && tipoAgora === 'refeicao' ? 'fome' : roupaBase;
+  const doLugar = segredosDaCena(idCena);
+  const faltam = doLugar.filter((x) => !achados[x.id]);
+  const falas: Fala[] = [
+    ...(dia.dica_do_dia ? [{ texto: dia.dica_do_dia }] : []),
+    ...(faltam.length ? [{ texto: `Tem ${faltam.length} ${faltam.length === 1 ? 'segredo escondido' : 'segredos escondidos'} neste cenário. ${faltam[0].dica}` }] : [{ texto: 'Vocês já acharam todos os segredos daqui!' }]),
+    ...(cond ? [{ texto: `${cond.texto}, de ${Math.round(previsao.min)}° a ${Math.round(previsao.max)}°. ${previsao.min < 5 ? 'Leve gorro e luvas!' : 'Leve um casaco.'}` }] : []),
+  ];
+  const abertura = achou ? { texto: `${achou.nome}! ${achou.fato}`, jp: achou.jp } : null;
 
   return (
     <div className={`dia mundo-${dia.mundo}`}>
-      <header className={`dia-cabecalho cartao-toy ${bonus ? 'bonus bonus-stage' : ''}`}>
-        <div ref={bannerRef} className={`banner-mundo ${bannerVisivel && !ajustes.animReduzidas ? 'animado' : ''}`}>
-          {parque ? <SilhuetaParque parque={parque} /> : <MundoBanner mundo={dia.mundo} tipoDia={dia.tipo_dia} />}
-          <span className={`banner-musubi ${expressao === 'feliz' ? 'pulando' : ''}`} aria-hidden="true">
-            <Musubi roupa={roupa} expressao={expressao} size={66} />
-          </span>
-        </div>
-        <span className="marca-dagua" lang="ja" aria-hidden="true">{KANJI_MUNDO[dia.mundo]}</span>
-        <div className="dia-nav">
-          <button
-            type="button"
-            className="btn-seta"
-            onClick={() => anterior && onMudarDia(anterior.data)}
-            disabled={!anterior}
-            aria-label="Dia anterior"
-          >
-            ‹
-          </button>
-          <div className="dia-titulos">
-            <p className="dia-fase">
-              <span className="kanji" lang="ja">{KANJI_MUNDO[dia.mundo]}</span> {rotuloFase(dia)}
-              {bonus && <span className="selo-bonus">★ BONUS STAGE ★</span>}
-            </p>
-            <h1 className="dia-titulo">{dia.titulo}</h1>
-            <p className="dia-data">
-              {ehHoje ? 'Hoje · ' : ''}
-              {formatDia(dia.data)} · {NOME_MUNDO[dia.mundo]}
+      <Palco id={idCena} hora={hora} rotuloHora={ehHoje && horaVista === null ? textoDaHora(horaDecimal(agoraMs, tz)) : undefined} clima={climaCena} marcos={marcos} onHora={onHora} onSegredo={(id) => setAchou({ ...segredoPorId(id) })} dica={dicaSol ? 'arraste' : undefined}>
+        <header className="palco-titulo">
+          <div>
+            <h1 className={dia.titulo.length > 24 ? 'titulo-longo' : undefined}><ComSeta t={dia.titulo} /></h1>
+            <p>
+              {ehHoje ? `Hoje, ${formatDia(dia.data).split(', ')[1]}` : formatDia(dia.data)} · {rotuloFase(dia).replace(' · Fase', ', fase')}
+              {bonus && <span className="selo-bonus"><Icone n="estrela" t={12} /> bônus</span>}
             </p>
           </div>
-          <button
-            type="button"
-            className="btn-seta"
-            onClick={() => seguinte && onMudarDia(seguinte.data)}
-            disabled={!seguinte}
-            aria-label="Próximo dia"
-          >
-            ›
-          </button>
-        </div>
-        <div className="dia-info">
-          <span>🏨 {dia.hotel}</span>
-          <Estrelas n={resumo.estrelas} />
-        </div>
-        <ClimaDia dia={dia} clima={clima} />
-        {bonus && <ProgressoParque cartoes={cartoes} feitos={feitos} />}
-        <div className="dia-encontro">
-          {pontoEncontro && <span className="dia-encontro-ponto">📍 Encontro: <b>{pontoEncontro}</b></span>}
-          <button type="button" className="btn-perder" onClick={() => setPerdidoAberto(true)}>🆘 Se a gente se perder</button>
-        </div>
-        {dia.dica_do_dia && <p className="dica">💡 {dia.dica_do_dia}</p>}
-      </header>
+          <span className="palco-setas">
+            <button type="button" onClick={() => anterior && onMudarDia(anterior.data)} disabled={!anterior} aria-label="Dia anterior"><Icone n="esquerda" t={20} /></button>
+            <button type="button" onClick={() => seguinte && onMudarDia(seguinte.data)} disabled={!seguinte} aria-label="Próximo dia"><Icone n="direita" t={20} /></button>
+          </span>
+        </header>
+        <MusubiVivo key={data} roupa={roupa} expressao={expressao} falas={falas} abertura={abertura} />
+      </Palco>
 
-      {/* Topo do dia: primeiro o que é da hora (entrada, Premier Access, hora de sair), depois a preparação. */}
+      <CartaoDoMomento
+        m={m}
+        aoVivo={ehHoje && horaVista === null}
+        t={t}
+        feito={!!(m.cartao && feitos[m.cartao.chave])}
+        onMarcar={(x, y) => m.cartao && onMarcar(m.cartao)(!feitos[m.cartao.chave], x, y)}
+        onVoltar={ehHoje && horaVista !== null ? () => setVista(null) : undefined}
+        vazio={cartoes.length ? 'Bom descanso!' : dia.resumo || 'Nada marcado neste dia.'}
+      />
+
+      <motion.div key={data} className="dia-corpo" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}>
+      {/* Primeiro o que é da hora (entrada, Premier Access, hora de sair), depois a preparação. */}
       {mostrarEntrada && <BannerEntrada acoes={acoesEntrada} feitos={feitos} onFeito={(c, x, y) => onMarcar(c)(true, x, y)} />}
+      {saida && (saida.sairMs !== undefined || saida.alvo !== noMomento(comHoraDoDia, agoraMs).cartao) && <HoraDeSair saida={saida} roteiro={roteiro} agoraMs={agoraMs} />}
+      {ventoForte && <ClimaDia dia={dia} clima={clima} />}
+      <Bolsos roteiro={roteiro} dia={dia} clima={clima} carteira={carteira} levar={levar} parque={bonus} onPerder={() => setPerdidoAberto(true)} />
+      {antes}
       {premier.length > 0 && <AssistentePremier key={data} atracoes={premier} abertoInicial={entrouNoDia} />}
-      {saida && <HoraDeSair saida={saida} roteiro={roteiro} agoraMs={agoraMs} />}
-      <CarteiraDia carteira={carteira} />
-      <LevarHoje key={data} coisas={levar} titulo={ehHoje ? 'Levar hoje' : 'Levar neste dia'} />
-      <ComerNoDia roteiro={roteiro} data={data} />
+      {(dia.dica_do_dia || pontoEncontro) && (
+        <ul className="notas-do-dia">
+          {dia.dica_do_dia && <li><Icone n="ideia" /> <span>{dia.dica_do_dia}</span></li>}
+          {pontoEncontro && <li><Icone n="encontro" /> <span>Ponto de encontro: <b>{pontoEncontro}</b></span></li>}
+        </ul>
+      )}
+      <header className="roteiro-topo">
+        <h2>Roteiro do dia</h2>
+        <Estrelas n={resumo.estrelas} size={22} />
+        {parque ? <ProgressoParque cartoes={cartoes} feitos={feitos} /> : (
+          <div className="parque-progresso">
+            <span className="parque-progresso-texto">{resumo.feitos} de {resumo.total} feitos</span>
+            <div className="parque-barra" role="progressbar" aria-valuemin={0} aria-valuemax={resumo.total} aria-valuenow={resumo.feitos} aria-label="Itens feitos">
+              <span style={{ width: `${resumo.total ? (resumo.feitos / resumo.total) * 100 : 0}%` }} />
+            </div>
+          </div>
+        )}
+      </header>
 
       <AnimatePresence>
         {lembrete && (
@@ -245,7 +307,7 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
             exit={{ opacity: 0 }}
             onClick={() => ui.abrirItem(lembrete.principal)}
           >
-            ⏰ Em {Math.max(1, Math.round((lembrete.inicio! - agoraMs) / 60000))} min: {lembrete.principal.titulo}
+            <Icone n="relogio" /> <span>Em {Math.max(1, Math.round((lembrete.inicio! - agoraMs) / 60000))} min: {lembrete.principal.titulo}</span>
           </motion.button>
         )}
       </AnimatePresence>
@@ -254,8 +316,8 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
         {passados.length > 0 && (
           <>
             <button type="button" className="recolhidos" onClick={() => setExpandido((v) => !v)} aria-expanded={expandido}>
-              ✓ {passados.length} {passados.length === 1 ? 'item já passou' : 'itens já passaram'}
-              <span aria-hidden="true">{expandido ? '▲' : '▼'}</span>
+              <span>{passados.length} {passados.length === 1 ? 'item já passou' : 'itens já passaram'}</span>
+              <Icone n="baixo" t={18} className="seta" />
             </button>
             <AnimatePresence initial={false}>
               {expandido && (
@@ -289,8 +351,8 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
         {ideias.length > 0 && (
           <div className="ideias">
             <button type="button" className="recolhidos" onClick={() => setIdeiasAbertas((v) => !v)} aria-expanded={ideiasAbertas}>
-              💡 Ideias e sugestões do dia ({ideias.length})
-              <span aria-hidden="true">{ideiasAbertas ? '▲' : '▼'}</span>
+              <Icone n="ideia" /> <span>Ideias e sugestões do dia ({ideias.length})</span>
+              <Icone n="baixo" t={18} className="seta" />
             </button>
             <AnimatePresence initial={false}>
               {ideiasAbertas && (
@@ -318,8 +380,8 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
         {fechados.length > 0 && (
           <div className="ideias">
             <button type="button" className="recolhidos" onClick={() => setFechadosAbertos((v) => !v)} aria-expanded={fechadosAbertos}>
-              🚫 Fechado neste dia ({fechados.length})
-              <span aria-hidden="true">{fechadosAbertos ? '▲' : '▼'}</span>
+              <Icone n="proibido" /> <span>Fechado neste dia ({fechados.length})</span>
+              <Icone n="baixo" t={18} className="seta" />
             </button>
             {fechadosAbertos && (
               <ul className="opcoes fechados">
@@ -337,13 +399,14 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, idx }: Props
         )}
         {resumo.criticos > 0 && (
           <p className="legenda">
-            Faça todos os itens ⚠️ do dia e ganhe +{PONTOS_DIA_CRITICOS} moedas.
+            Faça todos os itens importantes do dia e ganhe +{PONTOS_DIA_CRITICOS} moedas.
           </p>
         )}
       </section>
 
       <SePerder roteiro={roteiro} dia={dia} aberta={perdidoAberto} onFechar={() => setPerdidoAberto(false)} />
-      <StageClear estrelas={faseConcluida} rotulo={rotuloFase(dia)} onFechar={() => setFaseConcluida(null)} />
+      <StageClear estrelas={faseConcluida} dia={dia} cena={idCena} onFechar={() => setFaseConcluida(null)} />
+      </motion.div>
     </div>
   );
 }

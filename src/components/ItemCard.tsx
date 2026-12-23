@@ -3,15 +3,14 @@ import { ehPendencia } from '../lib/pendencias';
 import { motion, useMotionValue, useTransform, type PanInfo } from 'framer-motion';
 import type { Cartao } from '../lib/game';
 import { pontosDoCartao } from '../lib/game';
-import { ICONE_TIPO, TEXTO_PAGAR, TEXTO_STATUS, horaAConfirmar, ienes, nomeDoFuso, useUi } from '../lib/ui';
+import { TEXTO_PAGAR, TEXTO_STATUS, horaAConfirmar, ienes, nomeDoFuso, useUi } from '../lib/ui';
 import { formatDuracao } from '../lib/time';
 import { fmtCad, fmtIenes, resumoComparador, temComparador, textoCambio, type Cambio } from '../lib/comparador';
 import { useCambio } from '../lib/cambio';
 import type { Item } from '../types';
 import { BotaoCopiar } from './Overlays';
 import { EtiquetaLinha, FaixaAviso, Wayfinding } from './Wayfinding';
-import { Musubi } from './Art';
-import { roupaDoCartao } from '../lib/musubi';
+import { ComSeta, Icone } from './Icone';
 
 export type Momento = 'passado' | 'agora' | 'proximo' | 'futuro' | 'livre';
 
@@ -39,21 +38,23 @@ function Hora({ item }: { item: Item }) {
 
 function Botoes({ item }: { item: Item }) {
   const ui = useUi();
+  // com comprovante, Maps e táxi viram ícones para caber numa linha
+  const curto = !!item.comprovante;
   return (
     <div className="item-botoes">
       {item.comprovante && (
         <button type="button" className="btn-mini" onClick={(e) => { e.stopPropagation(); ui.abrirComprovante(item.comprovante!); }}>
-          🎫 Comprovante
+          <Icone n="ingresso" t={18} /> Comprovante
         </button>
       )}
       {item.link_maps && (
-        <a className="btn-mini" href={item.link_maps} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
-          📍 Maps
+        <a className={`btn-mini ${curto ? 'so-icone' : ''}`} href={item.link_maps} target="_blank" rel="noreferrer" aria-label="Abrir no Maps" onClick={(e) => e.stopPropagation()}>
+          <Icone n="mapa" t={curto ? 22 : 18} />{!curto && ' Maps'}
         </a>
       )}
       {item.endereco_jp && (
-        <button type="button" className="btn-mini" onClick={(e) => { e.stopPropagation(); ui.abrirTaxi(item); }}>
-          🚕 Mostrar ao taxista
+        <button type="button" className={`btn-mini ${curto ? 'so-icone' : ''}`} aria-label="Mostrar ao taxista" onClick={(e) => { e.stopPropagation(); ui.abrirTaxi(item); }}>
+          <Icone n="taxi" t={curto ? 22 : 18} />{!curto && ' Taxista'}
         </button>
       )}
     </div>
@@ -69,7 +70,7 @@ function Corpo({ item }: { item: Item }) {
           {(item.linha || item.codigo_linha) && <EtiquetaLinha item={item} />}
           {(item.de || item.para) && (
             <span className="trajeto">
-              {item.de} <b aria-label="para">→</b> {item.para}
+              {item.de} <b><Icone n="direita" t={13} rotulo="para" /></b> {item.para}
             </span>
           )}
           <span className="meta">
@@ -104,7 +105,7 @@ function PainelComparador({ item, id }: { item: Item; id: string }) {
     <section id={id} className="comparador" aria-label="Táxi ou transporte público">
       <div className="comp-colunas">
         <div className="comp-col">
-          <h3 className="comp-titulo"><span aria-hidden="true">🚕</span> Táxi</h3>
+          <h3 className="comp-titulo"><Icone n="taxi" t={18} /> Táxi</h3>
           <dl>
             <dt>Tempo</dt>
             <dd className="comp-tempo">{item.taxi_min !== undefined ? `${item.taxi_min} min` : '—'}</dd>
@@ -113,7 +114,7 @@ function PainelComparador({ item, id }: { item: Item; id: string }) {
           </dl>
         </div>
         <div className="comp-col">
-          <h3 className="comp-titulo"><span aria-hidden="true">🚇</span> Ônibus/metrô</h3>
+          <h3 className="comp-titulo"><Icone n="transporte" t={18} /> Ônibus/metrô</h3>
           <dl>
             <dt>Tempo</dt>
             <dd className="comp-tempo">{item.publico_min !== undefined ? `${item.publico_min} min` : '—'}</dd>
@@ -150,13 +151,12 @@ export function ItemCard({ cartao, feito, momento, minutosParaComecar, onMarcar 
   const [comparando, setComparando] = useState(false);
   const idPainel = useId();
   const pendente = cartao.itens.some(ehPendencia);
-  const mascote = grupo ? null : roupaDoCartao(item);
   const classes = ['item', `item-${momento}`, feito ? 'item-feito' : '', cartao.critico ? 'item-critico' : '']
     .filter(Boolean)
     .join(' ');
 
   return (
-    <motion.div className="item-wrap" style={{ background: fundo }} layout>
+    <motion.div className={`item-wrap wrap-${momento}`} style={{ background: fundo }} layout="position">
       <motion.article
         className={classes}
         drag="x"
@@ -165,80 +165,71 @@ export function ItemCard({ cartao, feito, momento, minutosParaComecar, onMarcar 
         dragSnapToOrigin
         style={{ x }}
         onDragEnd={fimArraste}
-        animate={feito ? { scale: [1, 1.04, 1] } : {}}
-        transition={{ duration: 0.3 }}
       >
-        {momento === 'agora' && <span className="selo-agora">AGORA</span>}
-        {momento === 'proximo' && minutosParaComecar !== undefined && (
-          <span className="selo-proximo">
-            Próximo em {minutosParaComecar < 60 ? `${minutosParaComecar} min` : formatDuracao(minutosParaComecar)}
-          </span>
-        )}
-        <div className="item-linha">
+        {/* canhoto do bilhete: hora e tipo */}
+        <div className="canhoto">
           <Hora item={item} />
-          {mascote && (
-            <span className="item-mascote" aria-hidden="true">
-              <Musubi roupa={mascote} size={24} />
-            </span>
-          )}
-          <button
-            type="button"
-            className="item-conteudo"
-            onClick={() => (grupo ? undefined : ui.abrirItem(item))}
-            tabIndex={grupo ? -1 : 0}
-          >
-            <span className="item-titulo">
-              <span className="item-icone" aria-hidden="true">{ICONE_TIPO[item.tipo] ?? '⭐'}</span>
-              {grupo ? 'Escolha uma opção' : item.titulo}
-            </span>
-            {!grupo && <Corpo item={item} />}
-            <span className="selos">
-              {cartao.critico && <span className="selo selo-critico">⚠️ Importante</span>}
-              {pendente && <span className="selo selo-pendente">{TEXTO_STATUS[item.status]}</span>}
-              {!grupo && item.custo_previsto_jpy !== undefined && <span className="selo">{ienes(item.custo_previsto_jpy)}</span>}
-            </span>
-          </button>
-          <button
-            type="button"
-            className={`check ${feito ? 'check-on' : ''}`}
-            aria-pressed={feito}
-            aria-label={feito ? `Desmarcar ${item.titulo}` : `Marcar como feito: ${item.titulo} (+${pontosDoCartao(cartao)} moedas)`}
-            onClick={(e) => onMarcar(!feito, e.clientX, e.clientY)}
-          >
-            <span aria-hidden="true">{feito ? '✓' : ''}</span>
-          </button>
+          <Icone n={grupo ? 'camadas' : item.tipo} t={26} />
         </div>
-        {!grupo && item.codigo_reserva && (
-          <div className="reserva">
-            <span className="reserva-rotulo">Reserva:</span>
-            <span className="reserva-codigo">{item.codigo_reserva}</span>
-            <BotaoCopiar texto={item.codigo_reserva} rotulo="📋 Copiar" copiado="✓ Copiado" className="btn-mini" />
+        <div className="bilhete">
+          <div className="item-linha">
+            <button
+              type="button"
+              className="item-conteudo"
+              onClick={() => (grupo ? undefined : ui.abrirItem(item))}
+              tabIndex={grupo ? -1 : 0}
+            >
+              {(momento === 'agora' || (momento === 'proximo' && minutosParaComecar !== undefined)) && (
+                <span className={momento === 'agora' ? 'selo-agora' : 'selo-proximo'}>
+                  {momento === 'agora' ? 'Agora' : `Em ${minutosParaComecar! < 60 ? `${minutosParaComecar} min` : formatDuracao(minutosParaComecar!)}`}
+                </span>
+              )}
+              <span className="item-titulo"><ComSeta t={grupo ? 'Escolha uma opção' : item.titulo} /></span>
+              {!grupo && <Corpo item={item} />}
+              {(cartao.critico || pendente || (!grupo && item.custo_previsto_jpy !== undefined)) && (
+                <span className="selos">
+                  {cartao.critico && <span className="selo selo-critico"><Icone n="importante" t={14} /> Importante</span>}
+                  {pendente && <span className="selo selo-pendente">{TEXTO_STATUS[item.status]}</span>}
+                  {!grupo && item.custo_previsto_jpy !== undefined && <span className="selo">{ienes(item.custo_previsto_jpy)}</span>}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              className={`check ${feito ? 'check-on' : ''}`}
+              aria-pressed={feito}
+              aria-label={feito ? `Desmarcar ${item.titulo}` : `Marcar como feito: ${item.titulo} (+${pontosDoCartao(cartao)} moedas)`}
+              onClick={(e) => onMarcar(!feito, e.clientX, e.clientY)}
+            >
+              {feito ? <span lang="ja" aria-hidden="true">済</span> : <Icone n="feito" t={20} />}
+            </button>
           </div>
-        )}
-        {grupo && (
-          <ul className="opcoes">
-            {cartao.itens.map((op) => (
-              <li key={op.id}>
-                <button type="button" className="opcao" onClick={() => ui.abrirItem(op)}>
-                  <span>{op.titulo}</span>
-                  {op.custo_previsto_jpy !== undefined && <small>{ienes(op.custo_previsto_jpy)}</small>}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        {!grupo && <Botoes item={item} />}
+          {!grupo && item.codigo_reserva && (
+            <div className="reserva">
+              <span className="reserva-rotulo">Reserva</span>
+              <span className="reserva-codigo">{item.codigo_reserva}</span>
+              <BotaoCopiar texto={item.codigo_reserva} rotulo="Copiar" copiado="Copiado" className="btn-mini" />
+            </div>
+          )}
+          {grupo && (
+            <ul className="opcoes">
+              {cartao.itens.map((op) => (
+                <li key={op.id}>
+                  <button type="button" className="opcao" onClick={() => ui.abrirItem(op)}>
+                    <span>{op.titulo}</span>
+                    {op.custo_previsto_jpy !== undefined && <small>{ienes(op.custo_previsto_jpy)}</small>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {!grupo && <Botoes item={item} />}
+        </div>
       </motion.article>
       {(deslocamento || itemComparador) && (
         <div className="deslocamento">
-          {deslocamento && (
-            <>
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="deslocamento-icone">
-                <path d="M12 4 V19 M6 13 L12 19 L18 13" />
-              </svg>
-              <span>{deslocamento}</span>
-            </>
-          )}
+          <Icone n="andar" t={20} />
+          {deslocamento && <span>{deslocamento}</span>}
           {itemComparador && (
             <button
               type="button"
@@ -247,7 +238,7 @@ export function ItemCard({ cartao, feito, momento, minutosParaComecar, onMarcar 
               aria-controls={idPainel}
               onClick={() => setComparando((v) => !v)}
             >
-              Táxi ou metrô? <span aria-hidden="true">{comparando ? '▲' : '▼'}</span>
+              Táxi ou metrô? <Icone n="baixo" t={14} className="seta" />
             </button>
           )}
         </div>

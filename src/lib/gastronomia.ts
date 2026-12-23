@@ -11,9 +11,9 @@ export const ROTULO_REFEICAO: Record<Refeicao, string> = {
 };
 
 export const ICONE_REFEICAO: Record<Refeicao, string> = {
-  padaria: '🥐',
-  almoco: '🍜',
-  janta: '🍱',
+  padaria: 'manha',
+  almoco: 'sol',
+  janta: 'lua',
 };
 
 /** Id usado quando a família comeu em outro lugar (sem moedas). */

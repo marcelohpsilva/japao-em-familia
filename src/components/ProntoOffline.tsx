@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useStore } from '../lib/store';
 import { kvGet, kvSet } from '../lib/db';
 import { useDocsNoAparelho } from '../lib/docs';
+import { Icone } from './Icone';
 
 interface Passo {
   id: string;
@@ -98,7 +99,7 @@ export function ProntoOffline() {
         Pronto para offline <span className="pronto-contagem">{n} de {PASSOS.length}</span>
       </h2>
       {pronto ? (
-        <p className="selo selo-pronto">✓ Pronto para viajar</p>
+        <p className="selo selo-pronto"><Icone n="feito" t={16} /> Pronto para viajar</p>
       ) : (
         <p className="legenda" style={{ textAlign: 'left', margin: '0 0 8px' }}>
           Cada pessoa faz no próprio celular, com Wi-Fi, antes do embarque. Fica guardado só neste aparelho.
@@ -142,7 +143,7 @@ export function ProntoOffline() {
                       setBaixando(null);
                     }}
                   >
-                    {baixando ? `Baixando ${baixando}…` : '⬇️ Baixar tudo para offline'}
+                    {baixando ? `Baixando ${baixando}…` : <><Icone n="baixar" /> Baixar tudo para offline</>}
                   </button>
                 </div>
               )}

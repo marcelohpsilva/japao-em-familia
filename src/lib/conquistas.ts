@@ -11,15 +11,15 @@ export interface Conquista {
 }
 
 export const CONQUISTAS: Conquista[] = [
-  { id: 'decolagem', nome: 'Decolagem', como: 'Abrir o app no dia do embarque', icone: '✈️' },
-  { id: 'primeiros-passos', nome: 'Primeiros passos em Osaka', como: 'Concluir a primeira fase de Osaka', icone: '👣' },
-  { id: 'cacador-parques', nome: 'Caçador de parques', como: 'Concluir todos os dias de parque', icone: '🎡' },
-  { id: 'mestre-trilhos', nome: 'Mestre dos trilhos', como: 'Marcar 15 deslocamentos de trem ou ônibus', icone: '🚄' },
-  { id: 'madrugador', nome: 'Madrugador', como: 'Marcar um item feito antes das 8h', icone: '🌅' },
-  { id: 'nada-esquecido', nome: 'Nada esquecido', como: 'Todos os itens importantes de um mundo feitos', icone: '✅' },
-  { id: 'ano-novo', nome: 'Ano-Novo no Japão', como: 'Abrir o app em 01/01', icone: '🎆' },
-  { id: 'rei-fuji', nome: 'Rei do Fuji', como: 'Concluir o Mundo 2 (Fuji)', icone: '🗻' },
-  { id: 'zerou', nome: 'Zerou o Japão', como: 'Concluir todas as fases', icone: '🏆' },
+  { id: 'decolagem', nome: 'Decolagem', como: 'Abrir o app no dia do embarque', icone: 'voo' },
+  { id: 'primeiros-passos', nome: 'Primeiros passos em Osaka', como: 'Concluir a primeira fase de Osaka', icone: 'passos' },
+  { id: 'cacador-parques', nome: 'Caçador de parques', como: 'Concluir todos os dias de parque', icone: 'atracao' },
+  { id: 'mestre-trilhos', nome: 'Mestre dos trilhos', como: 'Marcar 15 deslocamentos de trem ou ônibus', icone: 'transporte' },
+  { id: 'madrugador', nome: 'Madrugador', como: 'Marcar um item feito antes das 8h', icone: 'manha' },
+  { id: 'nada-esquecido', nome: 'Nada esquecido', como: 'Todos os itens importantes de um mundo feitos', icone: 'feito' },
+  { id: 'ano-novo', nome: 'Ano-Novo no Japão', como: 'Abrir o app em 01/01', icone: 'fogos' },
+  { id: 'rei-fuji', nome: 'Rei do Fuji', como: 'Concluir o Mundo 2 (Fuji)', icone: 'fuji' },
+  { id: 'zerou', nome: 'Zerou o Japão', como: 'Concluir todas as fases', icone: 'trofeu' },
 ];
 
 /** Uma fase está concluída quando todos os itens importantes foram feitos

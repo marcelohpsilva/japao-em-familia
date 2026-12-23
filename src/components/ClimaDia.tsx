@@ -2,6 +2,7 @@
 import type { Dia } from '../types';
 import { condicao, LIMITE_RAJADA_KMH, nomeCidadeClima, previsaoDisponivelEm, type CacheClima } from '../lib/clima';
 import { dateInTz, TZ_JAPAO } from '../lib/time';
+import { Icone } from './Icone';
 
 function dataCurta(iso: string) {
   const [, m, d] = iso.split('-');
@@ -22,7 +23,7 @@ export function ClimaDia({ dia, clima }: { dia: Dia; clima: CacheClima | null })
     if (dia.data < hojeReal) return null;
     return (
       <p className="clima clima-vazio">
-        🌡️ {hojeReal < aPartir ? `Previsão de ${cidade} disponível a partir de ${dataCurta(aPartir)}` : `Previsão de ${cidade}: abrir com internet para baixar`}
+        {hojeReal < aPartir ? `Previsão de ${cidade} disponível a partir de ${dataCurta(aPartir)}` : `Previsão de ${cidade}: abrir com internet para baixar`}
       </p>
     );
   }
@@ -32,12 +33,12 @@ export function ClimaDia({ dia, clima }: { dia: Dia; clima: CacheClima | null })
   return (
     <div className={`clima ${ventoForte ? 'clima-alerta' : ''}`}>
       <p className="clima-linha">
-        <span aria-hidden="true">{c.icone}</span>{' '}
+        <Icone n={c.icone} t={28} />{' '}
         <b>{Math.round(p.min)}° a {Math.round(p.max)}°</b> · {c.texto} · vento até {Math.round(p.vento)} km/h
         {p.rajada > p.vento + 5 ? ` (rajadas ${Math.round(p.rajada)})` : ''}
       </p>
       {ventoForte && (
-        <p className="clima-aviso">💨 Vento forte em {cidade}: as montanhas-russas grandes podem parar (rajadas ≥ {LIMITE_RAJADA_KMH} km/h).</p>
+        <p className="clima-aviso"><Icone n="vento" /> Vento forte em {cidade}: as montanhas-russas grandes podem parar (rajadas ≥ {LIMITE_RAJADA_KMH} km/h).</p>
       )}
       {(velho || clima!.exemplo) && (
         <p className="clima-fonte">{clima!.exemplo ? 'Previsão de exemplo' : `Previsão de ${quando(clima!.lidoEm)} (Open-Meteo)`}</p>

@@ -23,16 +23,17 @@ export function useUi() {
   return c;
 }
 
-export const ICONE_TIPO: Record<string, string> = {
-  voo: '✈️',
-  transporte: '🚆',
-  atracao: '🎡',
-  parque: '🎢',
-  refeicao: '🍙',
-  hotel: '🏨',
-  servico: '🧳',
-  compras: '🛍️',
-  livre: '⭐',
+/** Nome do ícone (components/Icone) de cada tipo de item. */
+export const NOME_TIPO: Record<string, string> = {
+  voo: 'Voo',
+  transporte: 'Transporte',
+  atracao: 'Atração',
+  parque: 'Parque',
+  refeicao: 'Refeição',
+  hotel: 'Hotel',
+  servico: 'Serviço',
+  compras: 'Compras',
+  livre: 'Livre',
 };
 
 export const TEXTO_PAGAR: Record<string, string> = {

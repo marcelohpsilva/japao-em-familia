@@ -46,6 +46,8 @@ export interface Ajustes {
   animReduzidas: boolean;
   /** V3: 'auto' = néon das 17:30 às 05:00, hora do Japão */
   tema: PreferenciaTema;
+  /** cenário acompanha a inclinação do celular */
+  inclinar: boolean;
 }
 
 interface Estado {
@@ -101,7 +103,7 @@ interface Api extends Estado {
 
 const Ctx = createContext<Api | null>(null);
 
-const AJUSTES_PADRAO: Ajustes = { som: false, animReduzidas: false, tema: 'auto' };
+const AJUSTES_PADRAO: Ajustes = { som: false, animReduzidas: false, tema: 'auto', inclinar: false };
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [e, setE] = useState<Estado>({

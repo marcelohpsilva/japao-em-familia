@@ -1,6 +1,6 @@
 // Item 11: assistente de Premier Access.
 // As atrações vêm da planilha: itens do dia com gatilho = premier_access, na ordem das linhas.
-// custo_previsto_jpy = preço por pessoa; notas = o porquê; status ideia = opcional; fechado = não comprar.
+// custo_previsto_jpy = preço para a família (3 pessoas), como no resto da planilha; notas = o porquê; status ideia = opcional; fechado = não comprar.
 import type { Item, Roteiro } from '../types';
 
 export const GATILHO_PREMIER = 'premier_access';

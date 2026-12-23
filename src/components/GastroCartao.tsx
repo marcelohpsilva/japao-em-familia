@@ -11,6 +11,7 @@ import { FotosReais } from './FotosReais';
 import { useGastroAcoes } from '../lib/gastroAcoes';
 import { useStore } from '../lib/store';
 import { blocosDoDia } from '../lib/gastronomia';
+import { Icone } from './Icone';
 
 /** "~¥ 1.500 (C$ 12,98) por pessoa". Sem preço, sem linha. */
 function Preco({ jpy }: { jpy?: number }) {
@@ -37,15 +38,15 @@ export function BotoesDaOpcao({ op, escolhida }: { op: OpcaoGastro; escolhida: b
   return (
     <div className="gastro-acoes">
       <button type="button" className="btn-mini btn-comi" onClick={(e) => a.comiAqui(op, e.currentTarget)}>
-        🍽️ Comi aqui! <b>+{op.moedas}</b>
+        <Icone n="refeicao" t={18} /> Comi aqui! <b>+{op.moedas}</b>
       </button>
       {escolhida ? (
         <button type="button" className="btn-mini btn-vamos on" aria-pressed="true" onClick={() => a.desfazerVamos(op.data, op.refeicao)}>
-          ✓ Escolhido (desfazer)
+          <Icone n="feito" t={16} /> Escolhido (desfazer)
         </button>
       ) : (
         <button type="button" className="btn-mini btn-vamos" aria-pressed="false" onClick={() => a.vamosAqui(op)}>
-          📌 Vamos aqui
+          <Icone n="encontro" t={18} /> Vamos aqui
         </button>
       )}
     </div>
@@ -57,17 +58,17 @@ export function OpcaoCompacta({ op, onAbrir, escolhida = false }: { op: OpcaoGas
   const alerta = alertaDaOpcao(op);
   return (
     <li className={`gastro-op cartao-toy ${op.ordem === 1 ? 'gastro-top' : ''}`}>
-      {op.ordem === 1 && <span className="gastro-faixa">⭐ Mais recomendado</span>}
+      {op.ordem === 1 && <span className="gastro-faixa"><Icone n="estrela" t={14} /> Mais recomendado</span>}
       <button type="button" className="gastro-op-corpo" onClick={onAbrir}>
         <span className="gastro-nome">{op.nome}</span>
         <span className="gastro-sub">{[op.area, op.cozinha].filter(Boolean).join(' · ')}</span>
         <span className="gastro-linha">
           <Preco jpy={op.preco_pessoa_jpy} />
-          {op.nota && <span className="gastro-nota">★ {op.nota}</span>}
+          {op.nota && <span className="gastro-nota"><Icone n="estrela" t={14} /> {op.nota}</span>}
           <EtiquetaMoedas moedas={op.moedas} />
         </span>
-        {alerta && <span className="gastro-alerta">⚠️ {alerta}</span>}
-        <span className="gastro-ver">Ver detalhes e pratos →</span>
+        {alerta && <span className="gastro-alerta"><Icone n="importante" t={16} /> {alerta}</span>}
+        <span className="gastro-ver">Ver detalhes e pratos</span>
       </button>
       <BotoesDaOpcao op={op} escolhida={escolhida} />
     </li>
@@ -160,7 +161,7 @@ export function CartaoRestaurante({ op, onFechar }: { op: OpcaoGastro | null; on
             {o.nota && (
               <li>
                 <span>Nota</span>
-                <b>★ {o.nota}</b>
+                <b><Icone n="estrela" t={14} /> {o.nota}</b>
               </li>
             )}
             {o.reserva && (
@@ -174,23 +175,23 @@ export function CartaoRestaurante({ op, onFechar }: { op: OpcaoGastro | null; on
               <EtiquetaMoedas moedas={o.moedas} />
             </li>
           </ul>
-          {alerta && <p className="gastro-alerta">⚠️ {alerta}</p>}
-          {pedirSemPicante(o) && <p className="gastro-picante">🌶️ Pedir sem picante (a Julia e a Fernanda evitam pimenta).</p>}
+          {alerta && <p className="gastro-alerta"><Icone n="importante" t={16} /> {alerta}</p>}
+          {pedirSemPicante(o) && <p className="gastro-picante"><Icone n="pimenta" t={18} /> Pedir sem picante (a Julia e a Fernanda evitam pimenta).</p>}
 
           <ListaPratos op={o} />
 
           {bloco?.estado !== 'comido' && <BotoesDaOpcao op={o} escolhida={bloco?.escolhidoId === o.id} />}
-          {bloco?.estado === 'comido' && <p className="gastro-reservado">🍽️ {bloco.comidoId === o.id ? 'Vocês comeram aqui.' : 'Esta refeição já foi anotada.'}</p>}
+          {bloco?.estado === 'comido' && <p className="gastro-reservado"><Icone n="refeicao" t={18} /> {bloco.comidoId === o.id ? 'Vocês comeram aqui.' : 'Esta refeição já foi anotada.'}</p>}
 
           {op && <FotosReais op={o} />}
 
           {o.link_maps && (
             <div className="gastro-botoes">
               <a className="btn btn-primario" href={o.link_maps} target="_blank" rel="noreferrer">
-                📍 Abrir no Google Maps
+                <Icone n="mapa" /> Abrir no Google Maps
               </a>
               <a className="btn" href={o.link_maps} target="_blank" rel="noreferrer">
-                📷 Ver fotos reais deste lugar
+                <Icone n="camera" /> Ver fotos reais deste lugar
               </a>
             </div>
           )}
