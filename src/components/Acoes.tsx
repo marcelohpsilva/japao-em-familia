@@ -7,6 +7,7 @@ import type { Acao } from '../lib/financas';
 import { Folha } from './Overlays';
 import { vibrar } from '../lib/fx';
 import { useCambio } from '../lib/cambio';
+import { Icone } from './Icone';
 
 export function situacao(a: Acao, hoje: string): { texto: string; classe: string } | null {
   if (!a.prazoData) return null;
@@ -29,7 +30,7 @@ export function BlocoAcoes({ hoje, onAbrir }: { hoje: string; onAbrir(a: Acao): 
       </h2>
       <p className="legenda" style={{ textAlign: 'left', margin: '0 0 8px' }}>Da planilha Financas 2.0 · só você vê</p>
       {acoes.length === 0 ? (
-        <p>Nenhuma ação pendente. 🎉</p>
+        <p>Nenhuma ação pendente.</p>
       ) : (
         <ul className="lista-pend">
           {acoes.map((a) => {
@@ -94,7 +95,7 @@ export function AcaoSheet({ acao, hoje, onFechar }: { acao: Acao | null; hoje: s
               <>
                 <p className="pendencia-pergunta" style={{ marginTop: 0 }}>Já fez?</p>
                 <button type="button" className="btn btn-primario" disabled={!online} onClick={() => setConfirmando(true)}>
-                  ✓ Marcar como Feito
+                  <Icone n="feito" /> Marcar como Feito
                 </button>
                 {!online && <p className="legenda">Sem internet: conclua quando tiver sinal.</p>}
               </>
@@ -112,13 +113,13 @@ export function AcaoSheet({ acao, hoje, onFechar }: { acao: Acao | null; hoje: s
                       setGravando(false);
                       if (r.ok) {
                         vibrar(60);
-                        ui.aviso('✓ Ação concluída. Financas 2.0 atualizada!');
+                        ui.aviso('Ação concluída. Financas 2.0 atualizada!');
                         fechar();
                       } else setErro(r.motivo);
                     });
                   }}
                 >
-                  {gravando ? 'Gravando…' : '✓ Sim, concluir'}
+                  {gravando ? 'Gravando…' : 'Sim, concluir'}
                 </button>
                 <button type="button" className="btn" disabled={gravando} onClick={() => setConfirmando(false)}>Cancelar</button>
               </>

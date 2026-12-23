@@ -30,7 +30,7 @@ export function useGastroAcoes() {
       const antes = explorador(roteiro, dia, blocosDoDia(roteiro, data, feitos));
       const depois = explorador(roteiro, dia, blocosDoDia(roteiro, data, { ...feitos, [chaveNova]: Date.now() }));
       if (!antes && depois) {
-        ui.aviso(`🧭 Dia de explorador! +${BONUS_EXPLORADOR} moedas`);
+        ui.aviso(`Dia de explorador! +${BONUS_EXPLORADOR} moedas`);
         soltarConfete(ajustes.animReduzidas);
       }
       void r;
@@ -45,7 +45,7 @@ export function useGastroAcoes() {
         lancarMoeda(x, y, op.moedas);
         vibrar();
         pling(ajustes.som);
-        ui.aviso(`🍽️ Bom apetite! +${op.moedas} moedas`);
+        ui.aviso(`Bom apetite! +${op.moedas} moedas`);
         conferirExplorador(op.data, op.refeicao, nova);
       },
       comemosFora(data: string, r: Refeicao) {
@@ -61,7 +61,7 @@ export function useGastroAcoes() {
       vamosAqui(op: OpcaoGastro) {
         for (const k of chavesDa('vamos', op.data, op.refeicao)) marcar(k, false);
         marcar(chaveVamos(op.data, op.refeicao, op.id), true);
-        ui.aviso(`📌 ${ROTULO_REFEICAO[op.refeicao]}: ${op.nome}${op.hora ? ` às ${op.hora}` : ''} entrou no dia`);
+        ui.aviso(`${ROTULO_REFEICAO[op.refeicao]}: ${op.nome}${op.hora ? ` às ${op.hora}` : ''} entrou no dia`);
       },
       desfazerVamos(data: string, r: Refeicao) {
         for (const k of chavesDa('vamos', data, r)) marcar(k, false);

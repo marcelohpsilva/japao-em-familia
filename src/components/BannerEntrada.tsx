@@ -5,6 +5,7 @@
 import { motion } from 'framer-motion';
 import type { Cartao } from '../lib/game';
 import { useUi } from '../lib/ui';
+import { Icone } from './Icone';
 
 export function BannerEntrada({ acoes, feitos, onFeito, extra }: {
   acoes: Cartao[];
@@ -24,7 +25,7 @@ export function BannerEntrada({ acoes, feitos, onFeito, extra }: {
       animate={{ y: 0, opacity: 1 }}
     >
       <h2 className="banner-entrada-titulo">
-        <span aria-hidden="true">🎟️</span> Ao entrar no parque
+        <Icone n="ingresso" t={24} /> Ao entrar no parque
         <span className="banner-entrada-conta">{acoes.length - pendentes.length} de {acoes.length}</span>
       </h2>
       <ul className="banner-entrada-lista">
@@ -32,7 +33,7 @@ export function BannerEntrada({ acoes, feitos, onFeito, extra }: {
           <li key={c.chave}>
             <div className="banner-entrada-acao">
               <button type="button" className="banner-entrada-texto" onClick={() => ui.abrirItem(c.principal)}>
-                {c.critico && <span aria-label="Importante">⚠️ </span>}
+                {c.critico && <Icone n="importante" t={18} rotulo="Importante" />}{' '}
                 {c.principal.titulo}
               </button>
               <button
@@ -41,7 +42,7 @@ export function BannerEntrada({ acoes, feitos, onFeito, extra }: {
                 onClick={(ev) => onFeito(c, ev.clientX, ev.clientY)}
                 aria-label={`Feito: ${c.principal.titulo}`}
               >
-                ✓ Feito
+                <Icone n="feito" t={18} /> Feito
               </button>
             </div>
             {extra?.(c)}

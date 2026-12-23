@@ -7,12 +7,13 @@ import { formatDia } from '../lib/time';
 import { Folha } from './Overlays';
 import { OpcaoCompacta } from './GastroCartao';
 import { useGastroAcoes } from '../lib/gastroAcoes';
+import { Icone } from './Icone';
 
 function Bloco({ bloco, data, onAbrir }: { bloco: BlocoRefeicao; data: string; onAbrir(op: OpcaoGastro): void }) {
   const a = useGastroAcoes();
   const titulo = (
     <h3 className="gastro-bloco-titulo">
-      <span aria-hidden="true">{ICONE_REFEICAO[bloco.refeicao]}</span> {ROTULO_REFEICAO[bloco.refeicao]}
+      <Icone n={ICONE_REFEICAO[bloco.refeicao]} t={24} /> {ROTULO_REFEICAO[bloco.refeicao]}
       {bloco.hora && <small> · {bloco.hora}</small>}
     </h3>
   );
@@ -21,7 +22,7 @@ function Bloco({ bloco, data, onAbrir }: { bloco: BlocoRefeicao; data: string; o
       <section className="gastro-bloco gastro-bloco-resolvido">
         {titulo}
         <p className="gastro-reservado">
-          ✅ Reservado: <b>{bloco.reservado.titulo}</b>
+          <Icone n="feito" t={18} /> Reservado: <b>{bloco.reservado.titulo}</b>
           {bloco.reservado.hora_inicio ? ` às ${bloco.reservado.hora_inicio}` : ''}
         </p>
       </section>
@@ -32,12 +33,12 @@ function Bloco({ bloco, data, onAbrir }: { bloco: BlocoRefeicao; data: string; o
       <section className="gastro-bloco gastro-bloco-resolvido">
         {titulo}
         <p className="gastro-reservado">
-          🍽️ {(() => {
+          <Icone n="refeicao" t={18} /> {(() => {
             const op = bloco.opcoes.find((o) => o.id === bloco.comidoId);
             return op ? <>Comeram em <b>{op.nome}</b> (+{op.moedas} moedas)</> : 'Comeram em outro lugar (sem moedas)';
           })()}
         </p>
-        <button type="button" className="btn-mini" onClick={() => a.desfazerComida(data, bloco.refeicao)}>↩︎ Desfazer</button>
+        <button type="button" className="btn-mini" onClick={() => a.desfazerComida(data, bloco.refeicao)}><Icone n="voltar" t={16} /> Desfazer</button>
       </section>
     );
   }
@@ -70,7 +71,7 @@ export function ConteudoDoDia({ roteiro, data, onAbrir }: { roteiro: Roteiro; da
       ) : (
         blocos.map((b) => <Bloco key={b.refeicao} bloco={b} data={data} onAbrir={onAbrir} />)
       )}
-      <p className="legenda">Refeições dentro dos parques ficam na Agenda do dia.</p>
+      <p className="legenda">Refeições dentro dos parques ficam no roteiro do dia.</p>
     </div>
   );
 }

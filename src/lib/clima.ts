@@ -41,16 +41,16 @@ export interface CacheClima {
 
 /** Códigos WMO → texto curto e ícone. */
 export function condicao(codigo: number): { texto: string; icone: string; nublado: boolean; neve: boolean } {
-  if (codigo === 0) return { texto: 'Céu limpo', icone: '☀️', nublado: false, neve: false };
-  if (codigo <= 2) return { texto: 'Poucas nuvens', icone: '🌤️', nublado: false, neve: false };
-  if (codigo === 3) return { texto: 'Nublado', icone: '☁️', nublado: true, neve: false };
-  if (codigo <= 48) return { texto: 'Neblina', icone: '🌫️', nublado: true, neve: false };
-  if (codigo <= 57) return { texto: 'Garoa', icone: '🌦️', nublado: true, neve: false };
-  if (codigo <= 67) return { texto: 'Chuva', icone: '🌧️', nublado: true, neve: false };
-  if (codigo <= 77) return { texto: 'Neve', icone: '🌨️', nublado: true, neve: true };
-  if (codigo <= 82) return { texto: 'Pancadas de chuva', icone: '🌧️', nublado: true, neve: false };
-  if (codigo <= 86) return { texto: 'Pancadas de neve', icone: '🌨️', nublado: true, neve: true };
-  return { texto: 'Tempestade', icone: '⛈️', nublado: true, neve: false };
+  if (codigo === 0) return { texto: 'Céu limpo', icone: 'sol', nublado: false, neve: false };
+  if (codigo <= 2) return { texto: 'Poucas nuvens', icone: 'parcial', nublado: false, neve: false };
+  if (codigo === 3) return { texto: 'Nublado', icone: 'nuvem', nublado: true, neve: false };
+  if (codigo <= 48) return { texto: 'Neblina', icone: 'neblina', nublado: true, neve: false };
+  if (codigo <= 57) return { texto: 'Garoa', icone: 'chuva', nublado: true, neve: false };
+  if (codigo <= 67) return { texto: 'Chuva', icone: 'chuva', nublado: true, neve: false };
+  if (codigo <= 77) return { texto: 'Neve', icone: 'neve', nublado: true, neve: true };
+  if (codigo <= 82) return { texto: 'Pancadas de chuva', icone: 'chuva', nublado: true, neve: false };
+  if (codigo <= 86) return { texto: 'Pancadas de neve', icone: 'neve', nublado: true, neve: true };
+  return { texto: 'Tempestade', icone: 'tempestade', nublado: true, neve: false };
 }
 
 interface RespostaOpenMeteo {

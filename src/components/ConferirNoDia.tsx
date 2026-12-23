@@ -3,6 +3,7 @@
 import type { Roteiro } from '../types';
 import { useUi } from '../lib/ui';
 import { addDays, formatDia } from '../lib/time';
+import { Icone } from './Icone';
 
 const QUANDO = ['Hoje', 'Amanhã', 'Depois de amanhã'];
 
@@ -17,7 +18,7 @@ export function ConferirNoDia({ roteiro, hoje }: { roteiro: Roteiro; hoje: strin
   return (
     <section className="cartao-toy bloco conferir" aria-labelledby="conferir-titulo">
       <h2 className="secao-titulo" id="conferir-titulo">
-        <span aria-hidden="true">🔎</span> Conferir no dia ({itens.length})
+        <Icone n="lupa" /> Conferir no dia ({itens.length})
       </h2>
       <ul className="lista-conferir">
         {itens.map((i) => {
@@ -31,7 +32,7 @@ export function ConferirNoDia({ roteiro, hoje }: { roteiro: Roteiro; hoje: strin
               </button>
               {i.link_oficial && (
                 <a className="btn-mini" href={i.link_oficial} target="_blank" rel="noreferrer">
-                  🌐 Site oficial ↗
+                  <Icone n="site" t={18} /> Site oficial
                 </a>
               )}
             </li>

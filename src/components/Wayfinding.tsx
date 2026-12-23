@@ -2,6 +2,7 @@
 // baldeação e aviso. Só spans: pode ficar dentro do botão do cartão.
 import type { Item } from '../types';
 import { corDaLinha } from '../lib/linhas';
+import { Icone } from './Icone';
 
 /** Etiqueta da linha: borda, negrito e a cor oficial; sem cor conhecida, a cor do mundo. */
 export function EtiquetaLinha({ item }: { item: Item }) {
@@ -54,7 +55,7 @@ export function FaixaAviso({ texto }: { texto?: string }) {
   if (!texto) return null;
   return (
     <span className="faixa-aviso">
-      <span aria-hidden="true">⚠️</span> <span className="sr-only">Atenção: </span>
+      <Icone n="importante" t={16} /> <span className="sr-only">Atenção: </span>
       {texto}
     </span>
   );

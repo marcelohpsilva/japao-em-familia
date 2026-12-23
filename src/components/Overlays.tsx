@@ -1,14 +1,20 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { Dia, Item, StatusItem } from '../types';
 import { useStore, type ResultadoComprovante } from '../lib/store';
-import { ICONE_TIPO, STATUS_PENDENTE, TEXTO_PAGAR, TEXTO_STATUS, copiar, horaAConfirmar, ienes, nomeDoFuso, useUi } from '../lib/ui';
-import { KANJI_MUNDO, NOME_MUNDO, rotuloFase, PONTOS_DIA_CRITICOS } from '../lib/game';
+import { NOME_TIPO, STATUS_PENDENTE, TEXTO_PAGAR, TEXTO_STATUS, copiar, horaAConfirmar, ienes, nomeDoFuso, useUi } from '../lib/ui';
+import { rotuloFase, PONTOS_DIA_CRITICOS } from '../lib/game';
 import { formatDuracao } from '../lib/time';
-import { vibrar } from '../lib/fx';
+import { koto, vibrar } from '../lib/fx';
 import { rotuloArquivo } from '../lib/comprovantes';
 import { separarLevar } from '../lib/levar';
-import { Estrelas, MundoBanner, Musubi } from './Art';
+import { cenaDoDia } from '../cena/segredos';
+import type { CenaId } from '../cena/cenas';
+import { Estrelas, Musubi } from './Art';
+import { Carimbo } from './Carimbo';
+import { ComSeta, Icone } from './Icone';
+import { Palco } from './Palco';
 import { EtiquetaLinha, FaixaAviso, Wayfinding } from './Wayfinding';
 
 /** Folha que sobe de baixo. */
@@ -19,7 +25,8 @@ export function Folha({ aberta, onFechar, titulo, children }: { aberta: boolean;
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
   }, [aberta, onFechar]);
-  return (
+  // Vai direto para o <body>: dentro da barra ou de uma tela animada, "fixo" deixaria de ser fixo.
+  return createPortal(
     <AnimatePresence>
       {aberta && (
         <motion.div className="folha-fundo" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onFechar}>
@@ -35,17 +42,18 @@ export function Folha({ aberta, onFechar, titulo, children }: { aberta: boolean;
             onClick={(e) => e.stopPropagation()}
           >
             <div className="folha-alca" aria-hidden="true" />
-            <button type="button" className="btn-fechar" onClick={onFechar} aria-label="Fechar">✕</button>
+            <button type="button" className="btn-fechar" onClick={onFechar} aria-label="Fechar"><Icone n="fechar" t={18} /></button>
             {children}
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
 
 /** Copia um texto (por padrão o endereço em japonês, para colar no app de táxi ou mandar por mensagem). */
-export function BotaoCopiar({ texto, rotulo = '📋 Copiar endereço', copiado = '✓ Endereço copiado', className = 'btn' }: {
+export function BotaoCopiar({ texto, rotulo = 'Copiar endereço', copiado = 'Endereço copiado', className = 'btn' }: {
   texto: string;
   rotulo?: string;
   copiado?: string;
@@ -63,7 +71,7 @@ export function BotaoCopiar({ texto, rotulo = '📋 Copiar endereço', copiado =
         setTimeout(() => setEstado(''), 2000);
       }}
     >
-      {estado === 'ok' ? copiado : estado === 'erro' ? 'Não deu para copiar' : rotulo}
+      <Icone n={estado === 'ok' ? 'feito' : 'copiar'} t={17} /> {estado === 'ok' ? copiado : estado === 'erro' ? 'Não deu para copiar' : rotulo}
     </button>
   );
 }
@@ -98,7 +106,7 @@ function BlocoPendencia({ item, onConcluida, promover = false }: { item: Item; o
       setGravando(false);
       if (r.ok) {
         vibrar(60);
-        const feito = promover ? '✓ Ideia promovida a item' : '✓ Pendência concluída';
+        const feito = promover ? 'Ideia promovida a item' : 'Pendência concluída';
         ui.aviso(fonte === 'demo' ? `${feito} (modo exemplo: só neste aparelho)` : `${feito}. Planilha atualizada!`);
         onConcluida();
       } else {
@@ -123,7 +131,7 @@ function BlocoPendencia({ item, onConcluida, promover = false }: { item: Item; o
             Gravar <b>{TEXTO_STATUS[escolha]}</b> no status deste item{fonte === 'demo' ? '' : ' na planilha Roteiro'}?
           </p>
           <button type="button" className="btn btn-primario" onClick={confirmar} disabled={gravando}>
-            {gravando ? 'Gravando…' : promover ? '✓ Sim, promover' : '✓ Sim, concluir'}
+            {gravando ? 'Gravando…' : promover ? 'Sim, promover' : 'Sim, concluir'}
           </button>
           <button type="button" className="btn" onClick={() => setEscolha(null)} disabled={gravando}>Cancelar</button>
         </div>
@@ -133,7 +141,7 @@ function BlocoPendencia({ item, onConcluida, promover = false }: { item: Item; o
           <div className="pendencia-opcoes">
             {opcoes.map((o) => (
               <button key={o} type="button" className="btn" disabled={fonte !== 'demo' && !online} onClick={() => setEscolha(o)}>
-                ✓ {TEXTO_STATUS[o]}
+                {TEXTO_STATUS[o]}
               </button>
             ))}
           </div>
@@ -151,9 +159,9 @@ export function ItemSheet({ item, onFechar }: { item: Item | null; onFechar(): v
     <Folha aberta={!!item} onFechar={onFechar} titulo={item?.titulo ?? ''}>
       {item && (
         <div className="detalhe">
-          <p className="detalhe-tipo">{ICONE_TIPO[item.tipo]} {item.tipo}</p>
-          <h2>{item.titulo}</h2>
+          <h2><ComSeta t={item.titulo} /></h2>
           <p className="detalhe-hora">
+            <Icone n={item.tipo} t={24} rotulo={NOME_TIPO[item.tipo]} />{' '}
             {item.hora_inicio
               ? `${item.hora_inicio}${item.hora_fim ? ` – ${item.hora_fim}` : ''}`
               : horaAConfirmar(item) ? 'Horário a confirmar' : 'A qualquer hora'}
@@ -166,10 +174,10 @@ export function ItemSheet({ item, onFechar }: { item: Item | null; onFechar(): v
             <div className="reserva reserva-detalhe">
               <span className="reserva-rotulo">Reserva</span>
               <span className="reserva-codigo">{item.codigo_reserva}</span>
-              <BotaoCopiar texto={item.codigo_reserva} rotulo="📋 Copiar" copiado="✓ Copiado" className="btn-mini" />
+              <BotaoCopiar texto={item.codigo_reserva} rotulo="Copiar" copiado="Copiado" className="btn-mini" />
             </div>
           )}
-          {item.critico && <p className="selo selo-critico">⚠️ Importante{item.lembrete_min ? ` · lembrete ${item.lembrete_min} min antes` : ''}</p>}
+          {item.critico && <p className="selo selo-critico"><Icone n="importante" t={14} /> Importante{item.lembrete_min ? ` · lembrete ${item.lembrete_min} min antes` : ''}</p>}
           <dl className="detalhe-lista">
             {item.local && (<><dt>Local</dt><dd>{item.local}</dd></>)}
             {item.descricao && (<><dt>Descrição</dt><dd>{item.descricao}</dd></>)}
@@ -204,17 +212,17 @@ export function ItemSheet({ item, onFechar }: { item: Item | null; onFechar(): v
           </dl>
           <div className="detalhe-botoes">
             {item.comprovante && (
-              <button type="button" className="btn" onClick={() => ui.abrirComprovante(item.comprovante!)}>🎫 Comprovante</button>
+              <button type="button" className="btn" onClick={() => ui.abrirComprovante(item.comprovante!)}><Icone n="ingresso" /> Comprovante</button>
             )}
             {item.link_oficial && (
-              <a className="btn" href={item.link_oficial} target="_blank" rel="noreferrer">🌐 Site oficial ↗</a>
+              <a className="btn" href={item.link_oficial} target="_blank" rel="noreferrer"><Icone n="site" /> Site oficial</a>
             )}
             {item.link_maps && (
-              <a className="btn" href={item.link_maps} target="_blank" rel="noreferrer">📍 Abrir no Maps</a>
+              <a className="btn" href={item.link_maps} target="_blank" rel="noreferrer"><Icone n="mapa" /> Abrir no Maps</a>
             )}
             {item.endereco_jp && (
               <>
-                <button type="button" className="btn" onClick={() => ui.abrirTaxi(item)}>🚕 Mostrar ao taxista</button>
+                <button type="button" className="btn" onClick={() => ui.abrirTaxi(item)}><Icone n="taxi" /> Mostrar ao taxista</button>
                 <BotaoCopiar texto={item.endereco_jp} />
               </>
             )}
@@ -299,7 +307,7 @@ export function Comprovante({ nomes, onFechar }: { nomes: string | null; onFecha
   return (
     <Folha aberta={!!nomes} onFechar={onFechar} titulo="Comprovante">
       <div className="comprovante">
-        <h2>🎫 {arquivos.length > 1 ? `Comprovantes (${arquivos.length})` : 'Comprovante'}</h2>
+        <h2>{arquivos.length > 1 ? `Comprovantes (${arquivos.length})` : 'Comprovante'}</h2>
         {arquivos.length > 1 && (
           <div className="abas-docs" role="tablist" aria-label="Documentos">
             {arquivos.map((a, k) => (
@@ -311,7 +319,7 @@ export function Comprovante({ nomes, onFechar }: { nomes: string | null; onFecha
         )}
         {atual && (
           <p className="comprovante-nome">
-            📁 {local ? `${local} › ` : ''}
+            {local ? `${local} › ` : ''}
             {atual.nome}
           </p>
         )}
@@ -326,7 +334,7 @@ export function Comprovante({ nomes, onFechar }: { nomes: string | null; onFecha
             <Musubi pose="idle" size={64} />
             <p>
               Documento não achado na pasta Viagem-Japao
-              {arvore.length === 0 ? ' (toque em ⚙️ › Atualizar agora para ler as pastas)' : ''}.
+              {arvore.length === 0 ? ' (em Ajustes, toque em Atualizar agora para ler as pastas)' : ''}.
             </p>
             <p className="comprovante-nome">Procurado: {naoAchados.join('; ')}</p>
           </div>
@@ -360,75 +368,114 @@ export function Comprovante({ nomes, onFechar }: { nomes: string | null; onFecha
   );
 }
 
-/** Abertura de fase (V2): "Mundo 1 · Fase 3 — Osaka" por 1,2 s. Um toque pula. Com animações reduzidas, só texto. */
+/** Abertura do dia: o livro pop-up abre em tela cheia, uma vez por dia. Um toque pula. */
 export function StageIntro({ dia, onFim, reduzido = false }: { dia: Dia | null; onFim(): void; reduzido?: boolean }) {
+  const { roteiro } = useStore();
   useEffect(() => {
     if (!dia) return;
-    const t = setTimeout(onFim, reduzido ? 1800 : 1200);
+    const t = setTimeout(onFim, reduzido ? 1800 : 2600);
     return () => clearTimeout(t);
   }, [dia, onFim, reduzido]);
-  const legenda = dia ? `${rotuloFase(dia)} — ${NOME_MUNDO[dia.mundo] ?? dia.mundo}` : '';
-  if (reduzido) {
-    return dia ? (
-      <button type="button" className={`intro intro-estatica mundo-${dia.mundo}`} onClick={onFim} aria-label={`${legenda}. Tocar para pular`}>
-        <p className="intro-kanji" lang="ja">{KANJI_MUNDO[dia.mundo]}</p>
-        <p className="intro-fase">{legenda}</p>
-        <p className="intro-titulo">{dia.titulo}</p>
-      </button>
-    ) : null;
-  }
   return (
     <AnimatePresence>
-      {dia && (
-        <motion.button
-          type="button"
+      {dia && roteiro && (
+        <motion.div
           className={`intro mundo-${dia.mundo}`}
+          role="button"
+          tabIndex={0}
+          aria-label={`${rotuloFase(dia)}: ${dia.titulo}. Tocar para começar`}
           onClick={onFim}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
-          aria-label={`${legenda}. Tocar para pular`}
+          onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onFim()}
+          exit={{ y: '-100%' }}
+          transition={{ duration: 0.5, ease: [0.7, 0, 0.2, 1] }}
         >
-          <div className="intro-banner" aria-hidden="true">
-            <MundoBanner mundo={dia.mundo} />
-          </div>
-          <motion.div initial={{ scale: 0.6, y: 30 }} animate={{ scale: 1, y: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 15 }}>
-            <Musubi pose="jump" size={110} />
-          </motion.div>
-          <motion.p className="intro-kanji" lang="ja" initial={{ x: -60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.25 }}>
-            {KANJI_MUNDO[dia.mundo]}
-          </motion.p>
-          <motion.p className="intro-fase" initial={{ x: 60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.25 }}>
-            {legenda}
-          </motion.p>
-          <p className="intro-titulo">{dia.titulo}</p>
-        </motion.button>
+          <Palco id={cenaDoDia(roteiro, dia)} hora={9.5} className="palco-cheio">
+            <motion.div className="intro-texto" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
+              <h1><ComSeta t={dia.titulo} /></h1>
+              <p>{rotuloFase(dia)}</p>
+            </motion.div>
+            <motion.div className="intro-musubi" initial={{ y: 260 }} animate={{ y: 0 }} transition={{ type: 'spring', stiffness: 190, damping: 13, delay: 0.65 }}>
+              <Musubi pose="jump" size={150} />
+            </motion.div>
+          </Palco>
+        </motion.div>
       )}
     </AnimatePresence>
   );
 }
 
-export function StageClear({ estrelas, rotulo, onFechar }: { estrelas: number | null; rotulo: string; onFechar(): void }) {
+/** Fase concluída: a família aperta o carimbo do dia, como nas estações do Japão. */
+export function StageClear({ estrelas, dia, cena, onFechar }: { estrelas: number | null; dia: Dia; cena: CenaId; onFechar(): void }) {
+  const { ajustes } = useStore();
+  const [desceu, setDesceu] = useState(false);
+  const [carimbado, setCarimbado] = useState(false);
+  const espera = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => {
+    if (estrelas === null) {
+      setDesceu(false);
+      setCarimbado(false);
+    }
+    return () => clearTimeout(espera.current);
+  }, [estrelas]);
+  const apertar = () => {
+    if (carimbado || desceu) return;
+    setDesceu(true);
+    espera.current = setTimeout(() => {
+      setCarimbado(true);
+      vibrar(80);
+      koto(ajustes.som, 0);
+      setTimeout(() => setDesceu(false), 160);
+    }, 230);
+  };
   return (
     <AnimatePresence>
       {estrelas !== null && (
-        <motion.div className="fase-ok-fundo" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onFechar}>
+        <motion.div className="fase-ok-fundo" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <motion.div
-            className="fase-ok cartao-toy"
+            className={`fase-ok mundo-${dia.mundo}`}
             role="dialog"
             aria-modal="true"
             aria-label="Fase concluída"
-            initial={{ scale: 0.5, rotate: -6 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ type: 'spring', damping: 10 }}
+            initial={{ y: 80, rotate: -3, opacity: 0 }}
+            animate={{ y: 0, rotate: 0, opacity: 1 }}
+            transition={{ type: 'spring', damping: 17, stiffness: 220 }}
           >
-            <Musubi pose="jump" size={100} />
-            <p className="fase-ok-titulo">Fase concluída!</p>
-            <p>{rotulo}</p>
-            <Estrelas n={estrelas} size={36} />
-            <p className="fase-ok-bonus">Todos os itens importantes feitos: +{PONTOS_DIA_CRITICOS} moedas</p>
-            <button type="button" className="btn btn-primario" onClick={onFechar}>Continuar</button>
+            <h2>{carimbado ? 'Dia carimbado!' : 'Dia vencido!'}</h2>
+            <p><ComSeta t={dia.titulo} /></p>
+            <div className="mesa-carimbo">
+              <span className="lugar-carimbo" aria-hidden="true" />
+              {carimbado && (
+                <motion.span className="tinta-carimbo" initial={{ scale: 1.25, opacity: 0.4, rotate: -9 }} animate={{ scale: 1, opacity: 1, rotate: -9 }} transition={{ duration: 0.2 }}>
+                  <Carimbo cena={cena} mundo={dia.mundo} data={dia.data} nome={dia.titulo} size={168} />
+                </motion.span>
+              )}
+              <motion.button
+                type="button"
+                className="carimbo-cabo"
+                onClick={apertar}
+                aria-label="Apertar o carimbo"
+                disabled={carimbado}
+                animate={carimbado && !desceu ? { y: -190, opacity: 0, rotate: 14 } : desceu ? { y: 26, rotate: 0 } : { y: [-22, -30, -22], rotate: [-3, 3, -3] }}
+                transition={carimbado || desceu ? { duration: 0.2, ease: [0.5, 0, 0.9, 0.5] } : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+              >
+                <svg viewBox="0 0 120 150" width="132" height="165" aria-hidden="true">
+                  <path d="M42 26a18 18 0 1 1 36 0c0 12-7 16-7 32v22H49V58c0-16-7-20-7-32z" fill="#A9683C" />
+                  <path d="M60 8a18 18 0 0 1 18 18c0 12-7 16-7 32v22H60z" fill="#8A4F2A" />
+                  <path d="M18 80h84a8 8 0 0 1 8 8v26H10V88a8 8 0 0 1 8-8z" fill="#C98149" />
+                  <path d="M60 80h42a8 8 0 0 1 8 8v26H60z" fill="#A9683C" />
+                  <path d="M12 114h96v12H12z" fill="var(--mundo)" />
+                </svg>
+              </motion.button>
+            </div>
+            {carimbado ? (
+              <motion.div className="fase-ok-fim" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
+                <Estrelas n={estrelas} size={38} />
+                <p>Todos os itens importantes feitos: <b>+{PONTOS_DIA_CRITICOS} moedas</b></p>
+                <button type="button" className="btn btn-primario" onClick={onFechar} autoFocus>Continuar</button>
+              </motion.div>
+            ) : (
+              <p className="fase-ok-dica">Toque no carimbo para marcar a página de hoje.</p>
+            )}
           </motion.div>
         </motion.div>
       )}

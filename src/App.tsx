@@ -12,22 +12,25 @@ import { AcaoSheet } from './components/Acoes';
 import { FinancasTela } from './components/FinancasTela';
 import { GastoRapido } from './components/GastoRapido';
 import { totalMoedas } from './lib/game';
-import { ceuPorHora, fusoDoDia, horaDecimal, mundoDoDia, temaAtivo } from './lib/temas';
+import { faixaPorHora, fusoDoDia, horaDecimal, mundoDoDia, temaAtivo } from './lib/temas';
 import { UiCtx, type Ui } from './lib/ui';
 import { Moeda, Musubi } from './components/Art';
 import { Comprovante, ItemSheet, StageIntro, Taxi } from './components/Overlays';
-import { GastroMapa } from './components/GastroMapa';
+import { Album } from './components/Album';
+import { Esteira } from './components/Esteira';
+import { Icone } from './components/Icone';
+import { MapaViagem } from './components/MapaViagem';
 import { FolhaDoDia } from './components/GastroFolha';
 import { CartaoRestaurante } from './components/GastroCartao';
 import { Termos } from './components/Termos';
 import { Mais, type DestinoMais } from './components/Mais';
 import { temPendenciaAtrasada } from './lib/pendencias';
 import { comEscolhas } from './lib/gastronomia';
-import { Ajustes, Contatos, Entrada, etapaAtual, Hoje, Agenda, Pendencias, SemAcesso } from './components/Screens';
+import { Ajustes, Contatos, Entrada, etapaAtual, Hoje, Pendencias, SemAcesso } from './components/Screens';
 
-type Aba = 'hoje' | 'agenda' | 'gastronomia' | 'mais' | DestinoMais;
+type Aba = 'hoje' | 'viagem' | 'comer' | 'mais' | DestinoMais;
 
-const SUBTELAS_MAIS: Aba[] = ['pendencias', 'financas', 'contatos', 'termos', 'ajustes'];
+const SUBTELAS_MAIS: Aba[] = ['album', 'pendencias', 'financas', 'contatos', 'termos', 'ajustes'];
 
 interface MoedaVoando {
   id: number;
@@ -54,6 +57,18 @@ export default function App() {
   const introMostrada = useRef<string | null>(null);
 
   const reduzido = s.ajustes.animReduzidas;
+  // A barra de cima é transparente sobre o palco e vira papel quando a página rola.
+  const [rolou, setRolou] = useState(false);
+  useEffect(() => {
+    const h = () => setRolou(window.scrollY > 90);
+    h();
+    window.addEventListener('scroll', h, { passive: true });
+    return () => window.removeEventListener('scroll', h);
+  }, []);
+  // Trocar de tela ou de dia começa do alto.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [aba, dataEscolhida]);
   useEffect(() => {
     if (aba === 'financas' && !s.financas) setAba('hoje');
   }, [aba, s.financas]);
@@ -129,7 +144,7 @@ export default function App() {
     if (!novas.length || !s.pronto) return;
     ganharConquistas(novas);
     const c = CONQUISTAS.find((x) => x.id === novas[0])!;
-    setAviso(`🏅 Conquista: ${c.nome}${novas.length > 1 ? ` (+${novas.length - 1})` : ''}`);
+    setAviso(`Conquista: ${c.nome}${novas.length > 1 ? ` (+${novas.length - 1})` : ''}`);
     soltarConfete(s.ajustes.animReduzidas);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ganhasAgora]);
@@ -137,7 +152,7 @@ export default function App() {
   // "Vamos aqui": a escolha da família entra no dia e as opções antigas somem (só no aparelho).
   const roteiroComEscolhas = useMemo(() => (s.roteiro ? comEscolhas(s.roteiro, s.feitos) : null), [s.roteiro, s.feitos]);
 
-  if (!s.pronto) return <div className="carregando-tela"><Musubi pose="idle" /></div>;
+  if (!s.pronto) return <div className="carregando-tela"><Musubi pose="idle" className="pula" /></div>;
 
   if (!s.roteiro) {
     return (
@@ -151,67 +166,70 @@ export default function App() {
   const pendAtrasada = temPendenciaAtrasada(roteiro, agoraMs);
   const alvo = placarRef.current?.getBoundingClientRect();
 
-  // V1: tema do mundo e céu pela hora. Tela Hoje = dia aberto (ou hoje); outras telas = hoje.
+  // Cor do mundo e tema dia/noite pela hora. Tela Hoje = dia aberto (ou hoje); outras telas = hoje.
   const etapa = etapaAtual(roteiro, agoraMs);
   const dataHoje = etapa.tipo === 'durante' ? etapa.data : null;
   const dataTema = (aba === 'hoje' ? dataEscolhida : null) ?? dataHoje;
   const mundo = mundoDoDia(roteiro.dias.find((d) => d.data === dataTema));
   const fusoCeu = dataTema ? fusoDoDia(roteiro, dataTema) : etapa.tipo === 'antes' ? roteiro.viagem.embarque_fuso : TZ_JAPAO;
-  const ceu = ceuPorHora(horaDecimal(agoraMs, fusoCeu), mundo);
-  const estiloCeu = { '--ceu-topo': ceu.topo, '--ceu-base': ceu.base } as React.CSSProperties;
-  const tema = temaAtivo(s.ajustes.tema ?? 'auto', ceu.faixa);
+  const tema = temaAtivo(s.ajustes.tema ?? 'auto', faixaPorHora(horaDecimal(agoraMs, fusoCeu)));
+  const comPalco = aba === 'hoje';
+  const diaTopo = roteiro.dias.find((d) => d.data === dataTema);
+  const tituloTopo = diaTopo?.titulo ?? roteiro.viagem.nome_viagem;
+  const avisos = (
+    <>
+      {s.sync === 'erro' && s.erro && <p className="faixa-login"><Icone n="importante" t={18} /> {s.erro}</p>}
+      {!!roteiro.avisos?.length && (
+        <details className="faixa-login">
+          <summary>{roteiro.avisos.length} erro(s) na planilha, contornado(s)</summary>
+          {roteiro.avisos.map((a) => <p key={a}>{a}</p>)}
+        </details>
+      )}
+    </>
+  );
 
   return (
     <MotionConfig reducedMotion={reduzido ? 'always' : 'user'}>
       <UiCtx.Provider value={ui}>
-        <AplicarTema tema={tema} />
-        <div className={`app ${reduzido ? 'reduzido' : ''}`} data-mundo={mundo} data-ceu={ceu.faixa} style={estiloCeu}>
-          <header className="topo">
-            <span className="topo-nome">
-              <span lang="ja" className="kanji">今日</span> {roteiro.viagem.nome_viagem}
-            </span>
-            <span className="topo-dir">
-              <span className={`sync ${s.online ? '' : 'sync-off'}`} title={s.online ? 'Online' : 'Sem internet'}>
-                {s.fonte === 'demo' ? 'exemplo' : s.online ? `☁️ ${haQuanto(s.atualizadoEm)}` : `🚫☁️ ${haQuanto(s.atualizadoEm)}`}
+        <AplicarTema tema={tema} mundo={mundo} reduzido={reduzido} />
+        <div className={`app mundo-${mundo} ${reduzido ? 'reduzido' : ''}`}>
+          <header className={`topo ${comPalco && !rolou ? 'topo-palco' : ''}`}>
+            {s.sync === 'precisa_login' ? (
+              <button type="button" className="sync sync-entrar" aria-label="Entrar de novo para atualizar" onClick={() => s.atualizar(true)}><Icone n="atualizar" t={18} />{!(comPalco && rolou) && ' Atualizar'}</button>
+            ) : (
+              <span className={`sync ${s.online ? '' : 'sync-off'}`} role="status" aria-label={`${s.online ? 'Online' : 'Sem internet'}, atualizado ${haQuanto(s.atualizadoEm)}`}>
+                <Icone n={s.online ? 'nuvem' : 'offline'} t={18} /> {!(comPalco && rolou) && (s.fonte === 'demo' ? 'exemplo' : haQuanto(s.atualizadoEm))}
               </span>
-              <span className="placar-moedas" ref={placarRef} aria-label={`${moedas} moedas`}>
-                <Moeda /> <b>{moedas}</b>
-              </span>
-              <button type="button" className={`btn-icone ${aba === 'ajustes' ? 'on' : ''}`} onClick={() => setAba('ajustes')} aria-label="Ajustes">
-                ⚙️
-              </button>
-            </span>
+            )}
+            <span className="topo-nome" aria-hidden="true">{comPalco && rolou ? tituloTopo : ''}</span>
+            <button type="button" className="placar-moedas" onClick={() => setAba('album')} aria-label={`${moedas} moedas. Abrir o álbum`}>
+              <span ref={placarRef}><Moeda size={24} /></span> <b>{moedas}</b>
+            </button>
+            <button type="button" className="btn-icone" onClick={() => setAba('ajustes')} aria-label="Ajustes"><Icone n="ajustes" /></button>
           </header>
 
           {simulando() && (
             <p className="faixa-sim">
-              Modo simulação: {new Date(agoraMs).toLocaleString('pt-BR', { timeZone: 'Asia/Tokyo', dateStyle: 'short', timeStyle: 'short' })} (Japão)
+              Simulação: {new Date(agoraMs).toLocaleString('pt-BR', { timeZone: 'Asia/Tokyo', dateStyle: 'short', timeStyle: 'short' })} no Japão
             </p>
-          )}
-          {s.sync === 'precisa_login' && (
-            <button type="button" className="faixa-login" onClick={() => s.atualizar(true)}>
-              Entrar de novo para atualizar →
-            </button>
-          )}
-          {s.sync === 'erro' && s.erro && <p className="faixa-login">⚠️ {s.erro}</p>}
-          {!!roteiro.avisos?.length && (
-            <details className="faixa-login">
-              <summary>⚠️ {roteiro.avisos.length} erro(s) na planilha, contornado(s)</summary>
-              {roteiro.avisos.map((a) => <p key={a}>{a}</p>)}
-            </details>
           )}
 
           <main className="conteudo">
             {SUBTELAS_MAIS.includes(aba) && (
               <button type="button" className="voltar-mais" onClick={() => setAba('mais')}>
-                ← Mais
+                <Icone n="esquerda" t={18} /> Mais
               </button>
             )}
+            {!comPalco && avisos}
             <AnimatePresence mode="wait">
-              <motion.div key={aba + (dataEscolhida ?? '')} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+              <motion.div key={aba} initial={{ opacity: 0, y: comPalco ? 0 : 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
                 {aba === 'hoje' && <Hoje roteiro={roteiro} agoraMs={agoraMs} dataEscolhida={dataEscolhida} setDataEscolhida={setDataEscolhida} irPara={setAba} />}
-                {aba === 'agenda' && <Agenda roteiro={roteiro} agoraMs={agoraMs} abrirDia={ui.irParaDia} />}
-                {aba === 'gastronomia' && <GastroMapa roteiro={roteiro} hoje={dataHoje} />}
+                {aba === 'hoje' && avisos}
+                {aba === 'viagem' && (
+                  <MapaViagem roteiro={roteiro} hoje={dataHoje} antes={etapa.tipo === 'antes'} horaAgora={horaDecimal(agoraMs, TZ_JAPAO)} abrirDia={ui.irParaDia} abrirAlbum={() => setAba('album')} />
+                )}
+                {aba === 'comer' && <Esteira roteiro={roteiro} hoje={dataHoje} />}
+                {aba === 'album' && <Album roteiro={roteiro} abrirDia={ui.irParaDia} />}
                 {aba === 'mais' && <Mais roteiro={roteiro} agoraMs={agoraMs} ir={setAba} />}
                 {aba === 'pendencias' && <Pendencias roteiro={roteiro} agoraMs={agoraMs} />}
                 {aba === 'contatos' && <Contatos roteiro={roteiro} />}
@@ -224,19 +242,16 @@ export default function App() {
             </AnimatePresence>
           </main>
 
-          {s.financas && <GastoRapido />}
-
-          <nav className="abas" aria-label="Telas">
+          <nav className={`abas ${s.financas ? 'com-gasto' : ''}`} aria-label="Telas">
             {(
               [
-                ['hoje', '今日', 'Hoje'],
-                ['agenda', '🗓️', 'Agenda'],
-                ['gastronomia', '🍜', 'Gastronomia'],
-                ['mais', '☰', 'Mais'],
+                ['hoje', 'hoje', 'Hoje'],
+                ['viagem', 'viagem', 'Viagem'],
+                ['comer', 'refeicao', 'Comer'],
+                ['mais', 'mais', 'Mais'],
               ] as const
             ).map(([k, icone, nome]) => {
-              const naSecaoMais = k === 'mais' && SUBTELAS_MAIS.includes(aba);
-              const ativa = aba === k || naSecaoMais;
+              const ativa = aba === k || (k === 'mais' && SUBTELAS_MAIS.includes(aba));
               return (
                 <button
                   key={k}
@@ -245,15 +260,20 @@ export default function App() {
                   aria-current={ativa ? 'page' : undefined}
                   onClick={() => {
                     setAba(k);
-                    if (k === 'hoje') setDataEscolhida(null);
+                    if (k === 'hoje') {
+                      setDataEscolhida(null);
+                      window.scrollTo({ top: 0, behavior: reduzido ? 'auto' : 'smooth' });
+                    }
                   }}
                 >
-                  <span className="aba-icone" lang={k === 'hoje' ? 'ja' : undefined} aria-hidden="true">{icone}</span>
-                  {nome}
+                  {ativa && <motion.span layoutId="aba" className="aba-papel" transition={{ type: 'spring', stiffness: 480, damping: 34 }} />}
+                  <Icone n={icone} t={26} />
+                  <span>{nome}</span>
                   {k === 'mais' && pendAtrasada && <span className="ponto-alerta ponto-aba" role="img" aria-label="Pendência atrasada" />}
                 </button>
               );
             })}
+            {s.financas && <GastoRapido />}
           </nav>
 
           {voando.map((m) => (
@@ -289,15 +309,19 @@ export default function App() {
   );
 }
 
-/** V3: o tema vai no <html> para pintar também o fundo da página e os controles nativos. */
-function AplicarTema({ tema }: { tema: 'claro' | 'neon' }) {
+/** O tema e a cor do mundo vão no <html> para pintar também o fundo da página e os controles nativos. */
+function AplicarTema({ tema, mundo, reduzido }: { tema: 'claro' | 'neon'; mundo: string; reduzido: boolean }) {
+  useEffect(() => {
+    document.body.classList.toggle('reduzido', reduzido);
+  }, [reduzido]);
   useEffect(() => {
     const raiz = document.documentElement;
     raiz.dataset.tema = tema;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tema === 'neon' ? '#0B1120' : '#14183F');
+    raiz.dataset.mundo = mundo;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tema === 'neon' ? '#0F1330' : '#F4F6FB');
     return () => {
       delete raiz.dataset.tema;
     };
-  }, [tema]);
+  }, [tema, mundo]);
   return null;
 }

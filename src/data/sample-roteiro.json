@@ -737,7 +737,7 @@
       "status": "comprado",
       "critico": false,
       "gatilho": "premier_access",
-      "custo_previsto_jpy": 2500,
+      "custo_previsto_jpy": 7500,
       "notas": "Esgota por volta das 9h30 (exemplo)."
     },
     {
@@ -748,7 +748,7 @@
       "status": "comprado",
       "critico": false,
       "gatilho": "premier_access",
-      "custo_previsto_jpy": 2500,
+      "custo_previsto_jpy": 7500,
       "notas": "Fila média longa à tarde (exemplo)."
     },
     {
@@ -759,7 +759,7 @@
       "status": "ideia",
       "critico": false,
       "gatilho": "premier_access",
-      "custo_previsto_jpy": 2000,
+      "custo_previsto_jpy": 6000,
       "notas": "Ver a fila no app antes de pagar (exemplo)."
     },
     {
@@ -816,7 +816,7 @@
       "status": "comprado",
       "critico": false,
       "gatilho": "premier_access",
-      "custo_previsto_jpy": 2500,
+      "custo_previsto_jpy": 7500,
       "notas": "Fila média longa (exemplo)."
     },
     {
@@ -827,7 +827,7 @@
       "status": "fechado",
       "critico": false,
       "gatilho": "premier_access",
-      "custo_previsto_jpy": 2000,
+      "custo_previsto_jpy": 6000,
       "notas": "Em reforma neste dia (exemplo)."
     },
     {

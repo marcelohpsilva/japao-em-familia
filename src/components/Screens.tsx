@@ -1,22 +1,30 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Roteiro } from '../types';
 import { useStore } from '../lib/store';
-import { useUi, TEXTO_PAGAR, TEXTO_STATUS, ienes, ICONE_TIPO, linkTelefone } from '../lib/ui';
+import { useUi, TEXTO_PAGAR, TEXTO_STATUS, ienes, linkTelefone } from '../lib/ui';
 import { baixarIcs, itensComLembrete } from '../lib/ics';
 import { BlocoAcoes } from './Acoes';
 import { ehPendencia } from '../lib/pendencias';
 import { PainelConquistas } from './Conquistas';
 import { useDocsNoAparelho } from '../lib/docs';
 import { ProntoOffline } from './ProntoOffline';
-import { NOME_MUNDO, KANJI_MUNDO, NUMERO_MUNDO, resumoDoDia, totalMoedas, fusoDoItem, cartoesDoDia } from '../lib/game';
+import { resumoDoDia, totalMoedas, fusoDoItem, cartoesDoDia } from '../lib/game';
 import { dateInTz, formatDia, TZ_JAPAO, zonedToEpoch } from '../lib/time';
 import { haQuanto } from '../lib/hooks';
 import { CLIENT_ID, prepararLogin } from '../lib/google';
-import { Countdown } from './Countdown';
+import { CartaoEmbarque, Countdown } from './Countdown';
 import { AjustesLugares } from './AjustesLugares';
 import { ConferirNoDia } from './ConferirNoDia';
 import { DayView } from './DayView';
-import { Estrelas, Moeda, Musubi } from './Art';
+import { cenaDoDia } from '../cena/segredos';
+import { pedirInclinacao, temInclinacao } from '../lib/inclinar';
+import { useSegredos } from '../lib/segredosAchados';
+import { PaginaDeCarimbos, PaginaDeSegredos } from './Album';
+import { Moeda, Musubi } from './Art';
+import { Icone } from './Icone';
+import { Miniatura } from './Miniatura';
+import { MusubiVivo } from './MusubiVivo';
+import { Palco } from './Palco';
 
 // ---------- Em que momento da viagem estamos ----------
 
@@ -50,7 +58,7 @@ export function Hoje({ roteiro, agoraMs, dataEscolhida, setDataEscolhida, irPara
   agoraMs: number;
   dataEscolhida: string | null;
   setDataEscolhida(d: string | null): void;
-  irPara(aba: 'pendencias'): void;
+  irPara(aba: 'pendencias' | 'album'): void;
 }) {
   const ui = useUi();
   const etapa = etapaAtual(roteiro, agoraMs);
@@ -59,51 +67,60 @@ export function Hoje({ roteiro, agoraMs, dataEscolhida, setDataEscolhida, irPara
 
   if (data) {
     return (
-      <>
-        {dataEscolhida && dataEscolhida !== dataHoje && (
-          <button type="button" className="voltar-hoje" onClick={() => setDataEscolhida(null)}>
-            ← Voltar para {dataHoje ? 'hoje' : 'a contagem'}
-          </button>
-        )}
-        {data === roteiro.viagem.embarque_data && !dataEscolhida && <Countdown roteiro={roteiro} agoraMs={agoraMs} />}
-        {dataHoje && !dataEscolhida && <ConferirNoDia roteiro={roteiro} hoje={dataHoje} />}
-        <DayView roteiro={roteiro} data={data} agoraMs={agoraMs} ehHoje={data === dataHoje} onMudarDia={(d) => setDataEscolhida(d === dataHoje ? null : d)} />
-      </>
+      <DayView
+        roteiro={roteiro}
+        data={data}
+        agoraMs={agoraMs}
+        ehHoje={data === dataHoje}
+        onMudarDia={(d) => setDataEscolhida(d === dataHoje ? null : d)}
+        antes={
+          <>
+            {dataEscolhida && dataEscolhida !== dataHoje && (
+              <button type="button" className="voltar-hoje" onClick={() => setDataEscolhida(null)}>
+                <Icone n="voltar" t={18} /> Voltar para {dataHoje ? 'hoje' : 'a contagem'}
+              </button>
+            )}
+            {data === roteiro.viagem.embarque_data && !dataEscolhida && <CartaoEmbarque roteiro={roteiro} agoraMs={agoraMs} />}
+            {dataHoje && !dataEscolhida && <ConferirNoDia roteiro={roteiro} hoje={dataHoje} />}
+          </>
+        }
+      />
     );
   }
 
-  if (etapa.tipo === 'depois') return <FimDeJogo roteiro={roteiro} />;
+  if (etapa.tipo === 'depois') return <FimDeJogo roteiro={roteiro} abrirDia={setDataEscolhida} />;
 
-  // Antes da viagem: contagem + prévia da Fase 1 + pendências.
+  // Antes da viagem: contagem + prévia da primeira fase + pendências.
   const primeiroJapao = roteiro.dias.find((d) => d.mundo !== 'voo') ?? roteiro.dias[0];
   const pend = pendenciasEmOrdem(roteiro);
   return (
     <div className="antes">
       <Countdown roteiro={roteiro} agoraMs={agoraMs} />
-      <ProntoOffline />
-      <ConferirNoDia roteiro={roteiro} hoje={dateInTz(agoraMs, roteiro.viagem.embarque_fuso)} />
+      <div className="dia-corpo">
       {primeiroJapao && (
-        <button type="button" className={`previa cartao-toy mundo-${primeiroJapao.mundo}`} onClick={() => setDataEscolhida(primeiroJapao.data)}>
-          <span className="previa-rotulo">Prévia da primeira fase</span>
-          <span className="previa-titulo">
-            <span lang="ja" className="kanji">{KANJI_MUNDO[primeiroJapao.mundo]}</span> {primeiroJapao.titulo}
+        <button type="button" className={`previa mundo-${primeiroJapao.mundo}`} onClick={() => setDataEscolhida(primeiroJapao.data)}>
+          <Miniatura id={cenaDoDia(roteiro, primeiroJapao)} hora={19} w={132} h={132} zoom={1.1} />
+          <span className="previa-texto">
+            <span className="previa-titulo">Espie a primeira fase</span>
+            <span className="previa-sub">{formatDia(primeiroJapao.data)}: {primeiroJapao.titulo}</span>
           </span>
-          <span className="previa-sub">{formatDia(primeiroJapao.data)} · {primeiroJapao.resumo}</span>
-          <span className="previa-cta">Espiar o dia →</span>
+          <Icone n="direita" />
         </button>
       )}
+      <ProntoOffline />
+      <ConferirNoDia roteiro={roteiro} hoje={dateInTz(agoraMs, roteiro.viagem.embarque_fuso)} />
       <ResumoAcoes hoje={dateInTz(agoraMs, roteiro.viagem.embarque_fuso)} irPara={() => irPara('pendencias')} />
       <section className="cartao-toy bloco">
         <h2 className="secao-titulo">Ainda falta resolver ({pend.length})</h2>
         {pend.length === 0 ? (
-          <p>Tudo resolvido! 🎉</p>
+          <p>Tudo resolvido!</p>
         ) : (
           <>
           <ul className="lista-pend">
             {pend.slice(0, 5).map((i) => (
               <li key={i.id}>
                 <button type="button" onClick={() => ui.abrirItem(i)}>
-                  <span className="pend-titulo">{ICONE_TIPO[i.tipo]} {i.titulo}</span>
+                  <span className="pend-titulo"><Icone n={i.tipo} t={18} /> {i.titulo}</span>
                   <span className="pend-meta">{formatDia(i.data)}</span>
                   <span className="selo selo-pendente">{TEXTO_STATUS[i.status]}</span>
                 </button>
@@ -118,6 +135,7 @@ export function Hoje({ roteiro, agoraMs, dataEscolhida, setDataEscolhida, irPara
           </>
         )}
       </section>
+      </div>
     </div>
   );
 }
@@ -148,72 +166,34 @@ function ResumoAcoes({ hoje, irPara }: { hoje: string; irPara(): void }) {
   );
 }
 
-function FimDeJogo({ roteiro }: { roteiro: Roteiro }) {
+function FimDeJogo({ roteiro, abrirDia }: { roteiro: Roteiro; abrirDia(d: string): void }) {
   const { feitos } = useStore();
+  const achados = useSegredos();
   const moedas = totalMoedas(roteiro, feitos);
   const fases = roteiro.dias.map((d) => resumoDoDia(roteiro, d, feitos));
   const estrelasTot = fases.reduce((s, f) => s + f.estrelas, 0);
-  const vencidos = fases.filter((f) => f.estrelas > 0).length;
+  const ultimo = roteiro.dias.filter((d) => d.mundo !== 'voo').pop() ?? roteiro.dias[0];
   return (
-    <>
-    <div className="fim cartao-toy">
-      <Musubi pose="jump" size={120} />
-      <h1>Fim de jogo!</h1>
-      <p className="fim-sub">Zerou o Japão em família</p>
+    <div className="fim">
+      <Palco id={cenaDoDia(roteiro, ultimo)} hora={19.5}>
+        <header className="palco-titulo">
+          <div>
+            <h1>Fim de jogo!</h1>
+            <p>Vocês zeraram o Japão em família</p>
+          </div>
+        </header>
+        <MusubiVivo roupa="padrao" expressao="feliz" falas={[{ texto: 'Que viagem! Abra o álbum para lembrar de cada dia.' }]} abertura={{ jp: 'ただいま', romaji: 'Tadaima', texto: 'Cheguei em casa' }} />
+      </Palco>
       <ul className="fim-numeros">
-        <li><Moeda size={28} /> <b>{moedas}</b> moedas</li>
-        <li>⭐ <b>{estrelasTot}</b> {estrelasTot === 1 ? 'estrela' : 'estrelas'}</li>
-        <li>🗾 <b>{vencidos}</b> de {roteiro.dias.length} dias vencidos</li>
+        <li><Moeda size={34} /> <b>{moedas}</b> moedas</li>
+        <li><Icone n="estrela" t={30} /> <b>{estrelasTot}</b> {estrelasTot === 1 ? 'estrela' : 'estrelas'}</li>
+        <li><Icone n="lupa" t={30} /> <b>{Object.keys(achados).length}</b> segredos</li>
       </ul>
-    </div>
-    <PainelConquistas />
-    </>
-  );
-}
-
-// ---------- Agenda: os dias da viagem, do primeiro ao último ----------
-
-const MES_CURTO = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-
-export function Agenda({ roteiro, agoraMs, abrirDia }: { roteiro: Roteiro; agoraMs: number; abrirDia(d: string): void }) {
-  const { feitos } = useStore();
-  const etapa = etapaAtual(roteiro, agoraMs);
-  const hoje = etapa.tipo === 'durante' ? etapa.data : null;
-  const ref = useRef<HTMLDivElement>(null);
-  // Durante a viagem, abre rolada no dia de hoje. Antes dela, começa do topo (primeiro dia).
-  useEffect(() => {
-    ref.current?.querySelector('.fase-hoje')?.scrollIntoView({ block: 'center' });
-  }, []);
-  return (
-    <div className="mapa" ref={ref}>
-      <h1 className="tela-titulo">Agenda</h1>
-      <PainelConquistas />
-      <ol className="trilha">
-        {roteiro.dias.map((d) => {
-          const r = resumoDoDia(roteiro, d, feitos);
-          const futuro = hoje ? d.data > hoje : etapa.tipo === 'antes';
-          const bonus = d.tipo_dia === 'parque';
-          return (
-            <li key={d.data} className={`fase mundo-${d.mundo} ${d.data === hoje ? 'fase-hoje' : ''} ${futuro ? 'fase-futura' : ''}`}>
-              <button type="button" onClick={() => abrirDia(d.data)}>
-                <span className={`fase-bolinha ${bonus ? 'fase-bonus' : ''}`} aria-hidden="true">
-                  <span className="fase-dia">{Number(d.data.slice(8, 10))}</span>
-                  <span className="fase-mes">{MES_CURTO[Number(d.data.slice(5, 7)) - 1]}</span>
-                  {bonus && <span className="fase-estrela">★</span>}
-                </span>
-                <span className="fase-texto">
-                  <span className="fase-mundo">
-                    {NUMERO_MUNDO[d.mundo] ? `Mundo ${NUMERO_MUNDO[d.mundo]} · ` : ''}
-                    {NOME_MUNDO[d.mundo]} · {formatDia(d.data)}
-                  </span>
-                  <span className="fase-titulo">{futuro ? '🔒 ' : ''}{d.titulo}</span>
-                </span>
-                {!futuro && <Estrelas n={r.estrelas} size={14} />}
-              </button>
-            </li>
-          );
-        })}
-      </ol>
+      <div className="dia-corpo">
+        <PaginaDeCarimbos roteiro={roteiro} abrirDia={abrirDia} />
+        <PaginaDeSegredos />
+        <PainelConquistas />
+      </div>
     </div>
   );
 }
@@ -252,7 +232,7 @@ export function Pendencias({ roteiro, agoraMs }: { roteiro: Roteiro; agoraMs: nu
               {itens.map((i) => (
                 <li key={i.id}>
                   <button type="button" onClick={() => ui.abrirItem(i)}>
-                    <span className="pend-titulo">{ICONE_TIPO[i.tipo]} {i.titulo}</span>
+                    <span className="pend-titulo"><Icone n={i.tipo} t={18} /> {i.titulo}</span>
                     <span className="selo selo-pendente">{TEXTO_STATUS[i.status]}</span>
                     <span className="pend-meta">
                       {[i.local, i.custo_previsto_jpy !== undefined ? ienes(i.custo_previsto_jpy) : '', i.como_pagar ? TEXTO_PAGAR[i.como_pagar] : '']
@@ -312,7 +292,7 @@ export function Ajustes() {
           <h2 className="secao-titulo">Dados</h2>
           <p>Última atualização: {haQuanto(s.atualizadoEm)}</p>
           <button type="button" className="btn" disabled={!s.online || s.sync === 'carregando'} onClick={() => s.atualizar(true)}>
-            {s.sync === 'carregando' ? 'Atualizando…' : '🔄 Atualizar agora'}
+            {s.sync === 'carregando' ? 'Atualizando…' : <><Icone n="atualizar" /> Atualizar agora</>}
           </button>
           <p>
             Documentos no aparelho: {jaBaixados} de {arquivos.length}
@@ -332,7 +312,7 @@ export function Ajustes() {
               }
             }}
           >
-            {baixando ? `Baixando ${baixando}…` : '⬇️ Baixar tudo para offline'}
+            {baixando ? `Baixando ${baixando}…` : <><Icone n="baixar" /> Baixar tudo para offline</>}
           </button>
         </section>
       )}
@@ -342,14 +322,14 @@ export function Ajustes() {
           <h2 className="secao-titulo">Comprovantes da planilha</h2>
           <p>
             {relacao.length - faltando} de {relacao.length} achados nas pastas de Viagem-Japao
-            {faltando > 0 ? ` · ${faltando} não achado${faltando > 1 ? 's' : ''}` : ' 🎉'}
+            {faltando > 0 ? ` · ${faltando} não achado${faltando > 1 ? 's' : ''}` : ''}
           </p>
           <details>
             <summary>Ver onde cada um foi achado</summary>
             <ul className="lista-docs">
               {relacao.map((r) => (
                 <li key={r.ref}>
-                  <span aria-hidden="true">{r.arquivos.length ? '✅' : '❌'}</span>
+                  <span className={r.arquivos.length ? 'doc-ok' : 'doc-falta'}><Icone n={r.arquivos.length ? 'feito' : 'fechar'} t={16} /></span>
                   <span>
                     <span className="doc-ref">{r.ref}</span>
                     <br />
@@ -375,11 +355,11 @@ export function Ajustes() {
           <div className="segmentos" role="radiogroup" aria-label="Tema">
             {(
               [
-                ['claro', '☀️ Claro'],
-                ['neon', '🌃 Néon'],
-                ['auto', '🕔 Automático'],
+                ['claro', 'Dia', 'sol'],
+                ['neon', 'Noite', 'lua'],
+                ['auto', 'Automático', 'relogio'],
               ] as const
-            ).map(([valor, rotulo]) => (
+            ).map(([valor, rotulo, icone]) => (
               <button
                 key={valor}
                 type="button"
@@ -388,11 +368,11 @@ export function Ajustes() {
                 className={(s.ajustes.tema ?? 'auto') === valor ? 'on' : ''}
                 onClick={() => s.setAjuste('tema', valor)}
               >
-                {rotulo}
+                <Icone n={icone} t={18} /> {rotulo}
               </button>
             ))}
           </div>
-          <small>Automático: néon das 17:30 às 05:00, na hora do Japão.</small>
+          <small>Automático: noite das 17:30 às 05:00, na hora do Japão.</small>
         </fieldset>
         <label className="chave">
           <input type="checkbox" checked={s.ajustes.som} onChange={(e) => s.setAjuste('som', e.target.checked)} />
@@ -402,6 +382,20 @@ export function Ajustes() {
           <input type="checkbox" checked={s.ajustes.animReduzidas} onChange={(e) => s.setAjuste('animReduzidas', e.target.checked)} />
           <span>Animações reduzidas</span>
         </label>
+        {temInclinacao() && (
+          <label className="chave">
+            <input
+              type="checkbox"
+              checked={s.ajustes.inclinar}
+              onChange={async (e) => {
+                const quer = e.target.checked;
+                // o iPhone pede permissão, e só dentro de um toque
+                s.setAjuste('inclinar', quer && (await pedirInclinacao()));
+              }}
+            />
+            <span>Mexer o cenário inclinando o celular</span>
+          </label>
+        )}
       </section>
 
       <AjustesLugares />
@@ -466,7 +460,7 @@ function BlocoLembretes({ roteiro }: { roteiro: Roteiro }) {
   if (!n) return null;
   return (
     <section className="cartao-toy bloco">
-      <h2 className="secao-titulo">⏰ Lembretes no celular</h2>
+      <h2 className="secao-titulo">Lembretes no celular</h2>
       <p>
         Baixa um arquivo com os {n} itens importantes, cada um com alarme antes da hora. Abra o arquivo e toque em
         "Adicionar todos". O alarme toca mesmo sem internet e com o app fechado.
@@ -481,7 +475,7 @@ function BlocoLembretes({ roteiro }: { roteiro: Roteiro }) {
 
 // ---------- Contatos ----------
 
-const ICONE_CONTATO: Record<string, string> = { hotel: '🏨', emergencia: '🚨', familia: '👪', transporte: '✈️', servico: '🧳' };
+const ICONE_CONTATO: Record<string, string> = { hotel: 'hotel', emergencia: 'emergencia', familia: 'familia', transporte: 'transporte', servico: 'servico' };
 const ORDEM_CONTATO = ['emergencia', 'familia', 'hotel', 'transporte', 'servico'];
 
 export function Contatos({ roteiro }: { roteiro: Roteiro }) {
@@ -504,21 +498,21 @@ export function Contatos({ roteiro }: { roteiro: Roteiro }) {
           return (
             <li key={`${c.nome}-${i}`} className={`cartao-toy contato contato-${c.tipo}`}>
               <p className="contato-nome">
-                <span aria-hidden="true">{ICONE_CONTATO[c.tipo] ?? '📌'}</span> {c.nome}
+                <Icone n={ICONE_CONTATO[c.tipo] ?? 'mapa'} t={24} /> {c.nome}
               </p>
               {c.notas && <p className="contato-notas">{c.notas}</p>}
               <div className="item-botoes contato-botoes">
                 {tel && (
                   <a className="btn-mini btn-ligar" href={tel}>
-                    📞 {c.telefone}
+                    <Icone n="telefone" t={18} /> {c.telefone}
                   </a>
                 )}
                 {c.link_maps && (
-                  <a className="btn-mini" href={c.link_maps} target="_blank" rel="noreferrer">📍 Maps</a>
+                  <a className="btn-mini" href={c.link_maps} target="_blank" rel="noreferrer"><Icone n="mapa" t={18} /> Maps</a>
                 )}
                 {c.endereco_jp && (
                   <button type="button" className="btn-mini" onClick={() => ui.abrirTaxi({ titulo: c.nome, endereco_jp: c.endereco_jp })}>
-                    🚕 Mostrar ao taxista
+                    <Icone n="taxi" t={18} /> Taxista
                   </button>
                 )}
               </div>

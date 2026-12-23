@@ -165,7 +165,7 @@ function Conversor({ cambio, info }: { cambio: number; info: Cambio }) {
   };
   return (
     <section className="cartao-toy bloco conversor" aria-label="Conversor de moeda">
-      <h2 className="secao-titulo">💱 Conversor</h2>
+      <h2 className="secao-titulo">Conversor</h2>
       <div className="conversor-campos">
         <label className="conversor-campo">
           <span className="conversor-moeda">¥ iene</span>

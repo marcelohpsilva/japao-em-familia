@@ -5,6 +5,8 @@ import { agora, dateInTz, formatDia, TZ_JAPAO } from '../lib/time';
 import { CATEGORIAS, valorCad, type Forma, type Gasto } from '../lib/gastos';
 import { useUi } from '../lib/ui';
 import { Folha } from './Overlays';
+import { Icone } from './Icone';
+import { Moeda } from './Art';
 
 const cad = (n: number) => `CAD ${n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const iene = (n: number) => `¥ ${n.toLocaleString('pt-BR')}`;
@@ -25,13 +27,13 @@ export function GastoRapido() {
     setEnviando(true);
     return s.enviarGastos(true).then((r) => {
       setEnviando(false);
-      ui.aviso(r.ok ? '✓ Gravado na Financas 2.0' : r.motivo);
+      ui.aviso(r.ok ? 'Gravado na Financas 2.0' : r.motivo);
     });
   };
 
   const salvar = () => {
     if (!ienes || enviando) return;
-    const rotulo = CATEGORIAS.find(([n]) => n === natureza)![1].replace(/^\S+\s/, '');
+    const rotulo = CATEGORIAS.find(([n]) => n === natureza)![1];
     const g: Gasto = {
       uid: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
       data: dateInTz(agora(), TZ_JAPAO),
@@ -47,13 +49,13 @@ export function GastoRapido() {
     setAberta(false);
     // lancarGasto e enviarGastos começam neste toque: a janela do Google precisa dele.
     const guardado = s.lancarGasto(g);
-    void s.enviarGastos(true, guardado).then((r) => ui.aviso(r.ok ? `✓ ${iene(g.ienes)} gravado na Financas 2.0` : r.motivo));
+    void s.enviarGastos(true, guardado).then((r) => ui.aviso(r.ok ? `${iene(g.ienes)} gravado na Financas 2.0` : r.motivo));
   };
 
   return (
     <>
       <button type="button" className="btn-gasto" onClick={() => setAberta(true)} aria-label="Lançar gasto em ienes">
-        ＋¥{s.gastos.length > 0 && <span className="btn-gasto-fila">{s.gastos.length}</span>}
+        <Moeda size={46} /><span className="btn-gasto-sinal" aria-hidden="true">+¥</span>{s.gastos.length > 0 && <span className="btn-gasto-fila">{s.gastos.length}</span>}
       </button>
       <Folha aberta={aberta} onFechar={() => setAberta(false)} titulo="Gasto rápido">
         <div className="detalhe gasto">
@@ -64,13 +66,13 @@ export function GastoRapido() {
           </label>
           <p className="legenda">{ienes ? cad(ienes / cambio.jpyPorCad) : ' '}</p>
           <div className="gasto-opcoes" role="radiogroup" aria-label="Categoria">
-            {CATEGORIAS.map(([n, r]) => (
-              <button key={n} type="button" role="radio" aria-checked={natureza === n} className={natureza === n ? 'on' : ''} onClick={() => setNatureza(n)}>{r}</button>
+            {CATEGORIAS.map(([n, r, ic]) => (
+              <button key={n} type="button" role="radio" aria-checked={natureza === n} className={natureza === n ? 'on' : ''} onClick={() => setNatureza(n)}><Icone n={ic} t={18} /> {r}</button>
             ))}
           </div>
           <div className="gasto-opcoes" role="radiogroup" aria-label="Forma de pagamento">
-            {([['dinheiro', '💴 Dinheiro'], ['wise', '💳 Wise']] as const).map(([f, r]) => (
-              <button key={f} type="button" role="radio" aria-checked={forma === f} className={forma === f ? 'on' : ''} onClick={() => setForma(f)}>{r}</button>
+            {([['dinheiro', 'Dinheiro', 'dinheiro'], ['wise', 'Wise', 'documento']] as const).map(([f, r, ic]) => (
+              <button key={f} type="button" role="radio" aria-checked={forma === f} className={forma === f ? 'on' : ''} onClick={() => setForma(f)}><Icone n={ic} t={18} /> {r}</button>
             ))}
           </div>
           <p className="legenda">Cartão de crédito não se lança aqui: já entra pelo banco.</p>
@@ -84,7 +86,7 @@ export function GastoRapido() {
                   <li key={g.uid}>
                     <span className="pagar-item">{g.descricao}<small> · {formatDia(g.data)}</small></span>
                     <span className="pagar-valor">{iene(g.ienes)}<small>{cad(valorCad(g))}</small></span>
-                    <button type="button" className="btn-mini" onClick={() => confirm('Apagar este gasto?') && void s.descartarGasto(g.uid)} aria-label="Apagar">✕</button>
+                    <button type="button" className="btn-mini" onClick={() => confirm('Apagar este gasto?') && void s.descartarGasto(g.uid)} aria-label="Apagar"><Icone n="fechar" t={16} /></button>
                   </li>
                 ))}
               </ul>
