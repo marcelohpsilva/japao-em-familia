@@ -11,7 +11,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['musubi-bandeira.svg', 'musubi-bandeira-180.png'],
       manifest: {
         name: 'Japão em Família',
         short_name: 'Japão',
@@ -23,10 +23,11 @@ export default defineConfig({
         orientation: 'portrait',
         start_url: base,
         scope: base,
+        // Trocar o desenho exige trocar o nome do arquivo: o Chrome só oferece o ícone novo quando o endereço muda.
         icons: [
-          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'musubi-bandeira-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'musubi-bandeira-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'musubi-bandeira-recorte-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
