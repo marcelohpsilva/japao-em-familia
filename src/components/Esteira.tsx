@@ -10,6 +10,7 @@ import { useUi } from '../lib/ui';
 import { Prato } from './Art';
 import { ConteudoDoDia } from './GastroFolha';
 import { Icone } from './Icone';
+import { Musubi } from './Musubi';
 
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const PASSO = 128;
@@ -62,7 +63,13 @@ export function Esteira({ roteiro, hoje }: { roteiro: Roteiro; hoje: string | nu
   const escolhido = pontos[i];
   return (
     <div className="comer">
-      <header className="tela-topo"><h1>Comer</h1></header>
+      <header className="tela-topo comer-topo">
+        <h1>Comer</h1>
+        <button type="button" className="comer-musubi" onClick={() => ui.abrirJogo('torre')} aria-label="Esperando o pedido? Jogar Torre de comida">
+          <span className="balao comer-balao"><b>Esperando o pedido?</b><span><Icone n="jogo" t={18} /> Torre de comida</span></span>
+          <Musubi roupa="fome" size={100} />
+        </button>
+      </header>
       <div className="esteira">
         <ul ref={ref} onScroll={ajustar} style={{ '--passo': `${PASSO}px` } as React.CSSProperties} aria-label="Dias da viagem">
           {pontos.map((p, k) => (

@@ -9,9 +9,11 @@ import { formatDuracao } from '../lib/time';
 import { koto, vibrar } from '../lib/fx';
 import { rotuloArquivo } from '../lib/comprovantes';
 import { separarLevar } from '../lib/levar';
+import { roupaDoDia } from '../lib/musubi';
 import { cenaDoDia } from '../cena/segredos';
 import type { CenaId } from '../cena/cenas';
-import { Estrelas, Musubi } from './Art';
+import { Estrelas } from './Art';
+import { Musubi } from './Musubi';
 import { Carimbo } from './Carimbo';
 import { ComSeta, Icone } from './Icone';
 import { Palco } from './Palco';
@@ -395,7 +397,7 @@ export function StageIntro({ dia, onFim, reduzido = false }: { dia: Dia | null; 
               <p>{rotuloFase(dia)}</p>
             </motion.div>
             <motion.div className="intro-musubi" initial={{ y: 260 }} animate={{ y: 0 }} transition={{ type: 'spring', stiffness: 190, damping: 13, delay: 0.65 }}>
-              <Musubi pose="jump" size={150} />
+              <Musubi pose="jump" roupa={roupaDoDia(dia, 12, dia.tipo_dia === 'parque')} size={150} />
             </motion.div>
           </Palco>
         </motion.div>

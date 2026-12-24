@@ -1,14 +1,15 @@
-// O Musubi no palco: pisca, segue o dedo com os olhos, pula quando tocado e fala.
+// O Musubi no palco: o filhote pisca, abana o rabo, segue o dedo com os olhos, pula quando tocado e fala.
 // O balão alterna o que importa no dia com frases úteis em japonês, que o celular pode ler em voz alta.
 import { AnimatePresence, motion, useAnimationControls } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { Icone } from './Icone';
-import { Musubi, type Expressao, type Roupa } from './Art';
+import { Musubi, type Expressao, type Roupa } from './Musubi';
 
-export interface Fala { texto: string; jp?: string; romaji?: string }
+export interface Fala { texto: string; jp?: string; romaji?: string; /** botão dentro do balão */ acao?: { nome: string; fazer(): void } }
 
 const FRASES: Record<Roupa, Fala[]> = {
   padrao: [
+    { jp: 'ワンワン！', romaji: 'Wan wan!', texto: 'Au au! É assim que cachorro late em japonês' },
     { jp: 'ありがとうございます', romaji: 'Arigatō gozaimasu', texto: 'Muito obrigado' },
     { jp: 'これをください', romaji: 'Kore o kudasai', texto: 'Quero este, por favor' },
     { jp: 'トイレはどこですか', romaji: 'Toire wa doko desu ka?', texto: 'Onde é o banheiro?' },
@@ -42,34 +43,6 @@ function vozJaponesa(): SpeechSynthesisVoice | undefined {
   return window.speechSynthesis?.getVoices().find((v) => v.lang.startsWith('ja'));
 }
 
-/** Olhos do Musubi acompanham o último toque em qualquer lugar da tela. */
-function useOlhar(ref: React.RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    let raf = 0;
-    const h = (e: PointerEvent) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const el = ref.current;
-        if (!el) return;
-        const r = el.getBoundingClientRect();
-        const dx = e.clientX - (r.left + r.width / 2);
-        const dy = e.clientY - (r.top + r.height / 2);
-        const d = Math.hypot(dx, dy) || 1;
-        const k = Math.min(1, d / 120);
-        el.style.setProperty('--olho-x', `${((dx / d) * 3.4 * k).toFixed(2)}px`);
-        el.style.setProperty('--olho-y', `${((dy / d) * 3 * k).toFixed(2)}px`);
-      });
-    };
-    window.addEventListener('pointermove', h, { passive: true });
-    window.addEventListener('pointerdown', h, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('pointermove', h);
-      window.removeEventListener('pointerdown', h);
-    };
-  }, [ref]);
-}
-
 export function MusubiVivo({ roupa, expressao = 'neutra', falas, abertura, tamanho = 92 }: {
   roupa: Roupa;
   expressao?: Expressao;
@@ -79,8 +52,6 @@ export function MusubiVivo({ roupa, expressao = 'neutra', falas, abertura, taman
   abertura?: Fala | null;
   tamanho?: number;
 }) {
-  const ref = useRef<HTMLButtonElement>(null);
-  useOlhar(ref);
   const pulo = useAnimationControls();
   const [fala, setFala] = useState<Fala | null>(null);
   const [rindo, setRindo] = useState(false);
@@ -114,8 +85,8 @@ export function MusubiVivo({ roupa, expressao = 'neutra', falas, abertura, taman
 
   return (
     <div className="musubi-palco">
-      <motion.button ref={ref} type="button" className="musubi-botao" animate={pulo} onClick={tocar} aria-label="Musubi: toque para uma dica ou uma frase em japonês">
-        <Musubi roupa={roupa} expressao={rindo && expressao === 'neutra' ? 'feliz' : expressao} size={tamanho} vivo />
+      <motion.button type="button" className="musubi-botao" animate={pulo} onClick={tocar} aria-label="Musubi, o poodle: toque para uma dica ou uma frase em japonês">
+        <Musubi roupa={roupa} expressao={rindo && expressao === 'neutra' ? 'feliz' : expressao} size={tamanho} />
       </motion.button>
       <AnimatePresence mode="wait">
         {fala && (
@@ -133,6 +104,9 @@ export function MusubiVivo({ roupa, expressao = 'neutra', falas, abertura, taman
               {fala.romaji && <span lang="ja-Latn" className="balao-romaji">{fala.romaji}</span>}
               <span>{fala.texto}</span>
             </button>
+            {fala.acao && (
+              <button type="button" className="balao-acao" onClick={() => { mostrar(null); fala.acao!.fazer(); }}><Icone n="jogo" t={20} /> {fala.acao.nome}</button>
+            )}
             {voz && (
               <button
                 type="button"
