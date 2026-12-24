@@ -2,6 +2,7 @@
 import { createContext, useContext } from 'react';
 import type { Item, OpcaoGastro } from '../types';
 import type { Acao } from './financas';
+import type { JogoId } from './jogos';
 
 export interface Ui {
   abrirItem(item: Item): void;
@@ -13,6 +14,8 @@ export interface Ui {
   /** Gastronomia: folha "Onde comer" de um dia e cartão completo de um restaurante */
   abrirComer(data: string): void;
   abrirRestaurante(op: OpcaoGastro): void;
+  /** mini games do Musubi; 'menu' mostra os três */
+  abrirJogo(id: JogoId | 'menu'): void;
 }
 
 export const UiCtx = createContext<Ui | null>(null);

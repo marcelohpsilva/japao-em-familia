@@ -14,11 +14,14 @@ import { GastoRapido } from './components/GastoRapido';
 import { totalMoedas } from './lib/game';
 import { faixaPorHora, fusoDoDia, horaDecimal, mundoDoDia, temaAtivo } from './lib/temas';
 import { UiCtx, type Ui } from './lib/ui';
-import { Moeda, Musubi } from './components/Art';
+import type { JogoId } from './lib/jogos';
+import { Moeda } from './components/Art';
+import { Musubi } from './components/Musubi';
 import { Comprovante, ItemSheet, StageIntro, Taxi } from './components/Overlays';
 import { Album } from './components/Album';
 import { Esteira } from './components/Esteira';
 import { Icone } from './components/Icone';
+import { Jogos } from './components/Jogos';
 import { MapaViagem } from './components/MapaViagem';
 import { FolhaDoDia } from './components/GastroFolha';
 import { CartaoRestaurante } from './components/GastroCartao';
@@ -52,6 +55,7 @@ export default function App() {
   const [acao, setAcao] = useState<Acao | null>(null);
   const [comerData, setComerData] = useState<string | null>(null);
   const [restaurante, setRestaurante] = useState<OpcaoGastro | null>(null);
+  const [jogo, setJogo] = useState<JogoId | 'menu' | null>(null);
   const [voando, setVoando] = useState<MoedaVoando[]>([]);
   const placarRef = useRef<HTMLSpanElement>(null);
   const introMostrada = useRef<string | null>(null);
@@ -120,6 +124,7 @@ export default function App() {
       abrirAcao: setAcao,
       abrirComer: setComerData,
       abrirRestaurante: setRestaurante,
+      abrirJogo: setJogo,
       irParaDia: (d) => {
         setDataEscolhida(d);
         setAba('hoje');
@@ -129,6 +134,7 @@ export default function App() {
   );
 
   const fecharIntro = useCallback(() => setIntro(null), []);
+  const fecharJogo = useCallback(() => setJogo(null), []);
 
   // Conquistas: registra em que dias o app foi aberto e confere o que foi ganho.
   const { roteiro: rot, registrarAbertura, ganharConquistas, feitos, aberturas, conquistas: jaGanhas } = s;
@@ -295,10 +301,11 @@ export default function App() {
           <AcaoSheet acao={acao} hoje={diaCasa} onFechar={() => setAcao(null)} />
           <FolhaDoDia roteiro={roteiro} data={comerData} onFechar={() => setComerData(null)} onAbrir={setRestaurante} />
           <CartaoRestaurante op={restaurante} onFechar={() => setRestaurante(null)} />
+          <Jogos aberto={jogo} onFechar={fecharJogo} />
           <StageIntro dia={intro} onFim={fecharIntro} reduzido={reduzido} />
           <AnimatePresence>
             {aviso && (
-              <motion.p className="toast" role="status" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }}>
+              <motion.p key={intro ? 'abertura' : 'normal'} className={`toast ${intro ? 'toast-abertura' : ''}`} role="status" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }}>
                 {aviso}
               </motion.p>
             )}

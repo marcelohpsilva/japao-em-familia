@@ -20,7 +20,9 @@ import { cenaDoDia } from '../cena/segredos';
 import { pedirInclinacao, temInclinacao } from '../lib/inclinar';
 import { useSegredos } from '../lib/segredosAchados';
 import { PaginaDeCarimbos, PaginaDeSegredos } from './Album';
-import { Moeda, Musubi } from './Art';
+import { Moeda } from './Art';
+import { Musubi } from './Musubi';
+import { ConviteJogo } from './Jogos';
 import { Icone } from './Icone';
 import { Miniatura } from './Miniatura';
 import { MusubiVivo } from './MusubiVivo';
@@ -107,6 +109,7 @@ export function Hoje({ roteiro, agoraMs, dataEscolhida, setDataEscolhida, irPara
           <Icone n="direita" />
         </button>
       )}
+      <ConviteJogo id="placas" />
       <ProntoOffline />
       <ConferirNoDia roteiro={roteiro} hoje={dateInTz(agoraMs, roteiro.viagem.embarque_fuso)} />
       <ResumoAcoes hoje={dateInTz(agoraMs, roteiro.viagem.embarque_fuso)} irPara={() => irPara('pendencias')} />

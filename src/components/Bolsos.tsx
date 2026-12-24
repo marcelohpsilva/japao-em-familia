@@ -47,10 +47,19 @@ export function Bolsos({ roteiro, dia, clima, carteira, levar, parque, onPerder 
     </button>
   );
 
+  const jogar = (
+    <button type="button" onClick={() => ui.abrirJogo(parque ? 'montanha' : dia.mundo === 'voo' ? 'placas' : 'menu')} className="bolso-jogo">
+      <Icone n="jogo" />
+      <b>{parque ? 'Na fila?' : dia.mundo === 'voo' ? 'No avião?' : 'Jogar'}</b>
+      <small>{parque ? 'montanha-russa' : dia.mundo === 'voo' ? 'treine as placas' : 'com o Musubi'}</small>
+    </button>
+  );
+
   return (
     <>
       <div className="bolsos" role="group" aria-label="Do dia">
         {parque && perdidos}
+        {parque && jogar}
         {dia.mundo !== 'voo' && (
           <button type="button" onClick={() => setAberto('tempo')}>
             <Icone n={c?.icone ?? 'parcial'} />
@@ -78,6 +87,7 @@ export function Bolsos({ roteiro, dia, clima, carteira, levar, parque, onPerder 
           </button>
         )}
         {!parque && perdidos}
+        {!parque && jogar}
         {hotel && (
           <button type="button" onClick={() => setAberto('hotel')}>
             <Icone n="hotel" />

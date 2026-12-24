@@ -213,20 +213,68 @@ h2 .selo { font-family: var(--f-texto); margin-left: 6px; vertical-align: 0.15em
 .musubi-palco { position: absolute; z-index: 4; left: 8px; bottom: 30px; display: flex; align-items: flex-end; gap: 4px; max-width: calc(100% - 20px); pointer-events: none; }
 .musubi-palco > * { pointer-events: auto; }
 .musubi-botao { flex: none; border: 0; background: none; padding: 0; line-height: 0; transform-origin: 50% 100%; filter: drop-shadow(0 5px 5px rgba(16, 20, 60, 0.35)); }
-.musubi-vivo .musubi-pupilas { transform: translate(var(--olho-x, 0), var(--olho-y, 0)); transition: transform 0.14s ease-out; }
-.musubi-vivo .musubi-olhos { transform-origin: 60px 60px; animation: pisca 4.6s infinite; }
-@keyframes pisca { 0%, 95.5%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(0.08); } }
-.musubi-aceno { transform-origin: 95px 70px; }
-.musubi-vivo .musubi-aceno { animation: acena 5.5s ease-in-out infinite; }
-@keyframes acena { 0%, 72%, 100% { transform: rotate(0); } 78%, 88% { transform: rotate(-22deg); } 83%, 93% { transform: rotate(9deg); } }
-.musubi-zzz { animation: sobe 2.6s ease-in-out infinite; }
-@keyframes sobe { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-4px); } }
+
+/* ---------- O Musubi: sempre se mexendo ---------- */
+.musubi { transform-origin: 50% 100%; animation: mu-chega 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) backwards, mu-respira 3.2s ease-in-out 0.5s infinite; }
+@keyframes mu-chega { from { transform: scale(0.5, 0.3); } }
+@keyframes mu-respira { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(0.988, 1.026); } }
+.musubi-pupilas { transform: translate(var(--olho-x, 0), var(--olho-y, 0)); transition: transform 0.14s ease-out; }
+.musubi-olhos { transform-origin: 60px 50px; animation: mu-pisca 4.6s infinite; }
+@keyframes mu-pisca { 0%, 95.5%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(0.08); } }
+/* de vez em quando inclina a cabeça, como todo filhote curioso */
+.musubi-cabeca { transform-origin: 60px 72px; }
+.musubi-calmo .musubi-cabeca { animation: mu-curioso 8.5s ease-in-out infinite; }
+@keyframes mu-curioso { 0%, 30%, 62%, 100% { transform: rotate(0); } 34%, 50% { transform: rotate(-9deg) translateY(-1px); } 56%, 60% { transform: rotate(3deg); } }
+.musubi-aceno { transform-origin: 76px 83px; animation: mu-acena 5.5s ease-in-out infinite; }
+@keyframes mu-acena { 0%, 68%, 100% { transform: rotate(0); } 74%, 84% { transform: rotate(-20deg); } 79%, 89% { transform: rotate(8deg); } }
+.musubi-rabo { transform-origin: 41px 100px; animation: mu-abana 4.4s ease-in-out infinite; }
+@keyframes mu-abana { 0%, 40%, 84%, 100% { transform: rotate(0); } 45%, 55%, 65%, 75% { transform: rotate(15deg); } 50%, 60%, 70%, 80% { transform: rotate(-11deg); } }
+.musubi-orelha-e { transform-origin: 36px 42px; animation: mu-orelha-e 3.2s ease-in-out infinite; }
+.musubi-orelha-d { transform-origin: 84px 42px; animation: mu-orelha-d 3.2s ease-in-out 0.25s infinite; }
+@keyframes mu-orelha-e { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(5deg); } }
+@keyframes mu-orelha-d { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-5deg); } }
+/* contente: as orelhas voam e o rabo não para */
+.musubi-feliz .musubi-orelha-e { transform: rotate(38deg); animation: mu-bate-e 0.26s ease-in-out infinite alternate; }
+.musubi-feliz .musubi-orelha-d { transform: rotate(-38deg); animation: mu-bate-d 0.26s ease-in-out infinite alternate; }
+@keyframes mu-bate-e { from { transform: rotate(22deg); } to { transform: rotate(50deg); } }
+@keyframes mu-bate-d { from { transform: rotate(-22deg); } to { transform: rotate(-50deg); } }
+.musubi-feliz .musubi-rabo { animation: mu-abana-ja 0.2s ease-in-out infinite alternate; }
+@keyframes mu-abana-ja { from { transform: rotate(-14deg); } to { transform: rotate(18deg); } }
+.musubi-feliz .musubi-cabeca { animation: mu-balanca 0.8s ease-in-out infinite; }
+@keyframes mu-balanca { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+/* dormindo: a coberta sobe e desce, e os zês escapam */
+.musubi-sono { animation: mu-chega 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) backwards; }
+.musubi-coberta { transform-origin: 72px 102px; animation: mu-ronca 3s ease-in-out infinite; }
+@keyframes mu-ronca { 0%, 100% { transform: scale(1, 1); } 45% { transform: scale(1.02, 1.07); } }
+.musubi-sono .musubi-cabeca { animation: mu-cochila 3s ease-in-out infinite; }
+@keyframes mu-cochila { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-2px); } }
+.musubi-sono .musubi-orelha-e { animation: mu-tremelica 6s ease-in-out infinite; }
+@keyframes mu-tremelica { 0%, 80%, 100% { transform: rotate(0); } 84%, 92% { transform: rotate(9deg); } 88% { transform: rotate(-2deg); } }
+.musubi-sono .musubi-orelha-d { animation: none; }
+.musubi-z { animation: mu-zz 3s ease-in-out infinite; }
+.musubi-z2 { animation-delay: 1.2s; }
+@keyframes mu-zz { 0% { transform: translate(-7px, 11px); opacity: 0; } 30%, 70% { opacity: 1; } 100% { transform: translate(5px, -9px); opacity: 0; } }
+/* um movimento para cada roupa */
+.musubi-hashi { transform-origin: 76px 80px; animation: mu-hashi 1.5s ease-in-out infinite; }
+@keyframes mu-hashi { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-9deg) translateY(2px); } }
+.musubi-bandeira { transform-origin: 104px 46px; animation: mu-tremula 0.9s ease-in-out infinite alternate; }
+@keyframes mu-tremula { from { transform: scaleX(0.82) skewY(-9deg); } to { transform: scaleX(1.05) skewY(8deg); } }
+.musubi-neve { animation: mu-neva 4.5s linear infinite; }
+.musubi-neve2 { animation-delay: -1.7s; }
+.musubi-neve3 { animation-delay: -3.1s; }
+@keyframes mu-neva { 0% { transform: translate(0, -6px); opacity: 0; } 12%, 80% { opacity: 1; } 50% { transform: translate(5px, 48px); } 100% { transform: translate(-2px, 102px); opacity: 0; } }
+.musubi-brilho { transform-origin: 80px 7px; animation: mu-brilha 3.6s ease-in-out infinite; }
+@keyframes mu-brilha { 0%, 60%, 100% { transform: scale(0) rotate(0); } 75% { transform: scale(1.25) rotate(45deg); } }
+.musubi-aviso { transform-origin: 16px 18px; animation: mu-pulsa 0.7s ease-in-out infinite alternate; }
+@keyframes mu-pulsa { from { transform: scale(0.92); } to { transform: scale(1.14); } }
+.musubi[data-fora], .musubi[data-fora] * { animation-play-state: paused; }
 .pula { animation: pular 1.5s var(--sai) infinite; transform-origin: 50% 100%; }
 @keyframes pular { 0%, 60%, 100% { transform: translateY(0) scaleY(1); } 20% { transform: translateY(-20px) scaleY(1.05); } 44% { transform: translateY(0) scaleY(0.92); } }
 .balao { position: relative; display: flex; align-items: stretch; margin-bottom: 26px; border-radius: 16px 16px 16px 4px; background: #fff; color: #1d2247; box-shadow: var(--sombra-alta); transform-origin: 0 100%; }
 .balao-texto { flex: 1; border: 0; background: none; padding: 9px 13px; text-align: left; font-size: 0.93rem; line-height: 1.32; display: flex; flex-direction: column; }
 .balao-jp { font-size: 1.1rem; font-weight: 800; }
 .balao-romaji { color: #535a80; font-size: 0.84rem; }
+.balao-acao { display: inline-flex; align-items: center; gap: 6px; align-self: center; min-height: 44px; margin: 0 8px 0 0; padding: 0 13px; border: 0; border-radius: 12px; background: var(--ouro); color: var(--sobre-ouro); font-weight: 800; white-space: nowrap; }
 .balao-voz { border: 0; background: none; padding: 0 13px 0 4px; min-width: 44px; color: var(--mundo); }
 
 /* contagem para a viagem */
@@ -483,8 +531,26 @@ input[type='checkbox']:disabled { opacity: 0.75; cursor: default; }
 .mapa-musubi { position: absolute; z-index: 14; margin: -33px 0 0 -84px; pointer-events: none; filter: drop-shadow(0 5px 4px rgba(16, 20, 60, 0.4)); line-height: 0; }
 .mapa-musubi > span { display: block; transform-origin: 50% 100%; }
 
+/* ---------- Convites para os mini games ---------- */
+.convite-jogo { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 14px 0 8px; border: 0; border-radius: 22px; background: var(--ouro); color: var(--sobre-ouro); box-shadow: var(--sombra); text-align: left; transition: transform 0.16s var(--sai); overflow: hidden; }
+.convite-jogo:active { transform: scale(0.98); }
+.convite-jogo .musubi { flex: none; display: block; }
+.convite-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding-bottom: 8px; line-height: 1.25; }
+.convite-texto b { font-family: var(--f-titulo); font-weight: 400; font-size: 1.15rem; line-height: 1.15; }
+.convite-texto small { font-size: 0.94rem; }
+.convite-recorde { font-weight: 800; }
+.bolsos .bolso-jogo { background: var(--ouro); }
+.bolsos .bolso-jogo .icone, .bolsos .bolso-jogo b, .bolsos .bolso-jogo small { color: var(--sobre-ouro); }
+.jogo-abrindo { position: fixed; inset: 0; z-index: 75; display: grid; place-items: center; background: #1b1f4d; }
+
 /* ---------- Comer: a esteira ---------- */
 .esteira { position: relative; padding: 4px 0 0; overflow: hidden; }
+.comer { position: relative; }
+.comer-topo { position: relative; z-index: 3; align-items: flex-start; min-height: 122px; margin-bottom: -22px; pointer-events: none; }
+.comer-musubi { position: absolute; right: 10px; bottom: 8px; pointer-events: auto; display: flex; align-items: flex-end; gap: 2px; padding: 0; border: 0; background: none; color: inherit; text-align: right; }
+.comer-musubi .musubi { flex: none; display: block; }
+.comer-balao { flex-direction: column; margin-bottom: 14px; padding: 8px 12px; border-radius: 14px 14px 4px 14px; font-size: 0.88rem; line-height: 1.3; }
+.comer-balao span { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; }
 .esteira ul {
   list-style: none; margin: 0; padding: 6px calc(50% - var(--passo) / 2) 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
   /* as placas da esteira andam junto com os pratos */
@@ -739,8 +805,10 @@ summary { min-height: 44px; display: flex; align-items: center; font-weight: 800
 
 .moeda-voando { position: fixed; left: 0; top: 0; z-index: 80; pointer-events: none; display: inline-flex; align-items: center; gap: 4px; font-family: var(--f-titulo); color: var(--tinta); }
 .moeda-voando b { font-weight: 400; }
-.toast { position: fixed; left: 50%; bottom: calc(var(--barra-h) + 26px); translate: -50% 0; z-index: 90; margin: 0; width: max-content; max-width: 90%; padding: 11px 18px; border-radius: 14px; background: #1d2247; color: #fff; font-weight: 800; box-shadow: var(--sombra-alta); }
+.toast { position: fixed; left: 50%; bottom: calc(var(--barra-h) + 26px); translate: -50% 0; z-index: 90; pointer-events: none; margin: 0; width: max-content; max-width: 90%; padding: 11px 18px; border-radius: 14px; background: #1d2247; color: #fff; font-weight: 800; box-shadow: var(--sombra-alta); }
 [data-tema='neon'] .toast { background: #f3f4ff; color: #1d2247; }
+/* na abertura do dia o aviso fica no céu, sem cobrir o mascote */
+.toast-abertura { bottom: auto; top: 46svh; }
 
 /* ---------- Entrada, fim ---------- */
 .entrada { max-width: 440px; margin: 0 auto; padding: max(48px, 12svh) 24px 32px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }

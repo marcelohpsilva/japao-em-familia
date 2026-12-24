@@ -8,8 +8,10 @@ import { faseConcluida } from '../lib/conquistas';
 import { KANJI_MUNDO, NOME_MUNDO, NUMERO_MUNDO, resumoDoDia } from '../lib/game';
 import { useSegredos } from '../lib/segredosAchados';
 import { useStore } from '../lib/store';
+import { roupaDoDia } from '../lib/musubi';
 import { formatDia } from '../lib/time';
-import { Estrelas, Musubi } from './Art';
+import { Estrelas } from './Art';
+import { Musubi } from './Musubi';
 import { Carimbo } from './Carimbo';
 import { ComSeta, Icone } from './Icone';
 import { Miniatura } from './Miniatura';
@@ -145,7 +147,7 @@ export function MapaViagem({ roteiro, hoje, antes, horaAgora, abrirDia, abrirAlb
             aria-hidden="true"
           >
             <motion.span animate={pulando ? { y: [0, -58, 0], scaleY: [1, 1.1, 0.85] } : { y: 0 }} transition={{ duration: 0.5, ease: 'easeOut' }}>
-              <Musubi roupa={antes ? 'viagem' : m.dia.mundo === 'fuji' ? 'inverno' : m.dia.tipo_dia === 'parque' ? 'parque' : 'padrao'} size={58} />
+              <Musubi roupa={antes ? 'viagem' : roupaDoDia(m.dia, 12, m.dia.tipo_dia === 'parque')} size={58} />
             </motion.span>
           </motion.div>
         )}

@@ -9,7 +9,8 @@ import { lancarMoeda } from '../lib/hooks';
 import { pling, soltarConfete, vibrar } from '../lib/fx';
 import { useUi } from '../lib/ui';
 import { ItemCard, type Momento } from './ItemCard';
-import { Estrelas, Musubi } from './Art';
+import { Estrelas } from './Art';
+import { Musubi } from './Musubi';
 import { ComSeta, Icone } from './Icone';
 import { Palco, segredoPorId, type Marco } from './Palco';
 import { MusubiVivo, type Fala } from './MusubiVivo';
@@ -32,6 +33,7 @@ import { carteiraDoDia } from '../lib/carteira';
 import { levarDoDia } from '../lib/levar';
 import { condicao, LIMITE_RAJADA_KMH, useClima } from '../lib/clima';
 import { ClimaDia } from './ClimaDia';
+import { jogoDaRoupa, JOGOS } from '../lib/jogos';
 import { ALERTA_MUSUBI_MIN, FELIZ_MS, roupaDoDia } from '../lib/musubi';
 import { fusoDoDia, horaDecimal } from '../lib/temas';
 
@@ -231,11 +233,13 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, antes, idx }
   // Musubi no palco: a roupa segue a hora do sol e o que está acontecendo nela.
   const tipoAgora = m.durante ? m.cartao?.principal.tipo : undefined;
   const roupaBase = roupaDoDia(dia, hora, parque !== null);
-  const roupa = roupaBase !== 'dormindo' && tipoAgora === 'transporte' ? 'trem' : roupaBase !== 'dormindo' && tipoAgora === 'refeicao' ? 'fome' : roupaBase;
+  const roupa = roupaBase === 'dormindo' ? roupaBase : tipoAgora === 'refeicao' ? 'fome' : tipoAgora === 'transporte' && roupaBase !== 'viagem' ? 'trem' : roupaBase;
   const doLugar = segredosDaCena(idCena);
   const faltam = doLugar.filter((x) => !achados[x.id]);
+  const jogoAgora = jogoDaRoupa(roupa);
   const falas: Fala[] = [
     ...(dia.dica_do_dia ? [{ texto: dia.dica_do_dia }] : []),
+    ...(roupa !== 'dormindo' ? [{ texto: JOGOS[jogoAgora].convite, acao: { nome: 'Jogar', fazer: () => ui.abrirJogo(jogoAgora) } }] : []),
     ...(faltam.length ? [{ texto: `Tem ${faltam.length} ${faltam.length === 1 ? 'segredo escondido' : 'segredos escondidos'} neste cenário. ${faltam[0].dica}` }] : [{ texto: 'Vocês já acharam todos os segredos daqui!' }]),
     ...(cond ? [{ texto: `${cond.texto}, de ${Math.round(previsao.min)}° a ${Math.round(previsao.max)}°. ${previsao.min < 5 ? 'Leve gorro e luvas!' : 'Leve um casaco.'}` }] : []),
   ];
