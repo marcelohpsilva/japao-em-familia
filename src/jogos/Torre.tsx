@@ -4,9 +4,9 @@ import { Prato } from '../components/Art';
 import { Icone } from '../components/Icone';
 import { Miniatura } from '../components/Miniatura';
 import { Musubi } from '../components/Musubi';
-import { koto, pling, vibrar } from '../lib/fx';
+import { vibrar } from '../lib/fx';
 import { JOGOS, numero } from '../lib/jogos';
-import { useStore } from '../lib/store';
+import { som } from '../lib/som';
 import { prender, useLaco, type JogoProps } from './comum';
 import { CAMADA, JogoTorre, LARGURA, type Coisa } from './torre';
 
@@ -49,7 +49,6 @@ const Coracao = ({ cheio }: { cheio: boolean }) => (
 );
 
 export default function Torre({ pausado, recorde, onFim }: JogoProps) {
-  const { ajustes } = useStore();
   const caixa = useRef<HTMLDivElement>(null);
   const cao = useRef<HTMLDivElement>(null);
   const [, redesenhar] = useReducer((n: number) => n + 1, 0);
@@ -130,24 +129,25 @@ export default function Torre({ pausado, recorde, onFim }: JogoProps) {
         mudou = true;
         if (e.tipo === 'pegou') {
           falar(e.mosca ? 'Na mosca! +15' : '+10', X(e.x), Y(e.alt) - 34 * k);
-          if (e.mosca) pling(ajustes.som);
-          else koto(ajustes.som, Math.min(8, g.pilha.length + 1));
+          som((b) => b.pegou(g.pilha.length, e.mosca));
           vibrar(e.mosca ? 14 : 8);
         } else if (e.tipo === 'pedido') {
           falar(`Itadakimasu! +${e.pontos}`, (tam!.w) / 2, Math.max(150, cabeca - 190 * k), true);
           espalhar(e.pilha.map((p, i) => ({ id: p.id + 0.5, tipo: p.tipo, x: X(g.x), y: Y(i * CAMADA), jeito: 'engole', dx: 0, dy: (i * CAMADA + 62) * k, giro: 0, atraso: i * 70 })), 1100);
-          pling(ajustes.som);
+          som((b) => b.pedido());
           vibrar(40);
         } else if (e.tipo === 'ardeu' || e.tipo === 'caiu') {
           setSusto(e.tipo);
+          som((b) => (e.tipo === 'ardeu' ? b.ardeu() : b.caiu()));
           depois(1300, () => setSusto(''));
           falar(e.tipo === 'ardeu' ? 'Ardeu!' : 'Caiu tudo!', X(g.x), cabeca - 60 * k, true);
           espalhar(pilhaAntes.map((p, i) => ({ id: p.id + 0.5, tipo: p.tipo, x: p.x, y: p.y, jeito: 'voa', dx: (i % 2 ? 1 : -1) * (50 + 26 * i) * k, dy: -(60 + 12 * i) * k, giro: (i % 2 ? 1 : -1) * (160 + 40 * i), atraso: 0 })));
           vibrar(120);
         } else if (e.tipo === 'cha') {
           falar('Chá verde! +1 coração', X(g.x), cabeca - 60 * k, true);
-          pling(ajustes.som);
+          som((b) => b.moeda());
         } else if (e.tipo === 'chao' && e.coisa.que === 'prato') {
+          som((b) => b.chao());
           espalhar([{ id: e.coisa.id + 0.5, tipo: e.coisa.tipo, x: X(e.coisa.x), y: tam!.h - BALCAO + 6, jeito: 'quica', dx: (Math.random() - 0.5) * 60, dy: 0, giro: 40, atraso: 0 }], 520);
         } else if (e.tipo === 'fim') {
           fim.current = true;

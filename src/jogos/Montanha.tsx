@@ -4,8 +4,10 @@ import { Lapis, acaso, arvore, fuji, nuvem, pinheiro } from '../cena/papel';
 import { css, hex, luzDaHora, mistura, pintar } from '../cena/tinta';
 import { Musubi } from '../components/Musubi';
 import { Icone } from '../components/Icone';
-import { koto, pling, vibrar } from '../lib/fx';
+import type { Trilho } from '../lib/banda';
+import { vibrar } from '../lib/fx';
 import { JOGOS, numero } from '../lib/jogos';
+import { abrirTrilho, som } from '../lib/som';
 import { useStore } from '../lib/store';
 import { prender, useLaco, type JogoProps } from './comum';
 import { andar, carroNoInicio, DURACAO, Pista, type Carro } from './pista';
@@ -33,10 +35,10 @@ export default function Montanha({ pausado, recorde, onFim, semente }: JogoProps
   const [dica, setDica] = useState<'' | 'segure' | 'solte'>('segure');
   const aprendiz = recorde < JOGOS.montanha.metas[0];
 
-  const j = useRef<{ pista: Pista; carro: Carro; t: number; sobra: number; segura: boolean; ang: number; quica: number; z: number; w: number; h: number; faiscas: Faisca[]; gritos: Grito[]; lugar: number; bateu: boolean; fim: boolean; rastro: number } | null>(null);
+  const j = useRef<{ pista: Pista; carro: Carro; t: number; sobra: number; segura: boolean; ang: number; quica: number; z: number; w: number; h: number; faiscas: Faisca[]; gritos: Grito[]; lugar: number; bateu: boolean; fim: boolean; rastro: number; emenda: number } | null>(null);
   if (!j.current) {
     const pista = new Pista(semente);
-    j.current = { pista, carro: carroNoInicio(pista), t: 0, sobra: 0, segura: false, ang: 0, quica: 0, z: 0, w: 0, h: 0, faiscas: [], gritos: [], lugar: 0, bateu: false, fim: false, rastro: 0 };
+    j.current = { pista, carro: carroNoInicio(pista), t: 0, sobra: 0, segura: false, ang: 0, quica: 0, z: 0, w: 0, h: 0, faiscas: [], gritos: [], lugar: 0, bateu: false, fim: false, rastro: 0, emenda: 0 };
   }
 
   useEffect(() => {
@@ -71,6 +73,16 @@ export default function Montanha({ pausado, recorde, onFim, semente }: JogoProps
   useEffect(() => {
     if (pausado) j.current!.segura = false;
   }, [pausado]);
+  // o ronco do carrinho nos trilhos, que vira vento quando ele voa
+  const trilho = useRef<Trilho | null>(null);
+  useEffect(() => {
+    if (pausado || !ajustes.som) return;
+    const t = (trilho.current = abrirTrilho());
+    return () => {
+      trilho.current = null;
+      t?.parar();
+    };
+  }, [pausado, ajustes.som]);
 
   const gritar = (texto: string, cor = '#fff') => {
     const g = j.current!;
@@ -94,11 +106,10 @@ export default function Montanha({ pausado, recorde, onFim, semente }: JogoProps
       if (ev?.tipo === 'pousou') {
         setVoando(false);
         g.quica = Math.min(1, ev.forca / 420);
+        if (ev.perfeito || ev.tAr > 0.15) som((b) => b.pouso(ev.perfeito, carro.combo, g.quica));
         if (ev.perfeito) {
           gritar(carro.combo > 1 ? `Perfeito ×${carro.combo}` : 'Perfeito!', '#FFE37A');
           soltarFaiscas(16, ['#FFC42E', '#FFFFFF', '#FF8A5A'], 330);
-          if (carro.combo > 1) koto(ajustes.som, Math.min(8, carro.combo + 2));
-          else pling(ajustes.som);
           vibrar(14);
         } else {
           if (ev.tAr > 1.3) gritar(`Voou ${ev.tAr.toFixed(1).replace('.', ',')} s!`);
@@ -110,19 +121,26 @@ export default function Montanha({ pausado, recorde, onFim, semente }: JogoProps
     const metros = carro.x / 10;
     if (g.lugar < LUGARES.length && metros >= LUGARES[g.lugar][0]) {
       gritar(`${LUGARES[g.lugar][1]}!`);
-      koto(ajustes.som);
+      som((b) => b.lugar());
       g.lugar++;
     }
     if (recorde > 0 && !g.bateu && metros > recorde) {
       g.bateu = true;
       gritar('Recorde!', '#FFE37A');
+      som((b) => b.recorde());
       soltarFaiscas(30, ['#FFC42E', '#E2452B', '#FFFFFF', '#6FD0F0'], 460);
       vibrar(50);
     }
     // faíscas das rodas quando freia no amarelo (bom) e fumaça quando segura no vermelho (ruim)
+    if (!carro.noAr) g.emenda += carro.vx * dt;
+    if (g.emenda > 150) {
+      g.emenda = 0;
+      som((b) => b.emenda(carro.vx));
+    }
     g.rastro -= dt;
     if (g.rastro <= 0) {
       g.rastro = 0.045;
+      trilho.current?.andar(carro.vx, carro.noAr);
       if (carro.noAr) g.faiscas.push({ x: carro.x - 46, y: carro.y - 34, vx: 30, vy: 12, t: 0.5, cor: '#FFFFFF', r: 6 });
       else if (g.segura) soltarFaiscas(1, pista.em(carro.x).m > 0.05 ? ['#FFC42E', '#FFE79A'] : ['#8C93B4', '#B6BCD6'], 170);
     }
@@ -146,6 +164,7 @@ export default function Montanha({ pausado, recorde, onFim, semente }: JogoProps
       if (tempoEl.current.textContent !== String(falta)) {
         tempoEl.current.textContent = String(falta);
         tempoEl.current.parentElement!.toggleAttribute('data-acabando', falta <= 10);
+        if (falta <= 10 && falta > 0) som((b) => b.tique(falta <= 3));
       }
     }
     if (g.fim) {

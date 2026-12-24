@@ -2,6 +2,7 @@
 // O balão alterna o que importa no dia com frases úteis em japonês, que o celular pode ler em voz alta.
 import { AnimatePresence, motion, useAnimationControls } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
+import { koto, som } from '../lib/som';
 import { Icone } from './Icone';
 import { Musubi, type Expressao, type Roupa } from './Musubi';
 
@@ -69,10 +70,13 @@ export function MusubiVivo({ roupa, expressao = 'neutra', falas, abertura, taman
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chave]);
   useEffect(() => {
+    if (expressao === 'feliz') setTimeout(() => som((b) => b.latido()), 320);
     if (expressao !== 'neutra') void pulo.start({ y: [0, -26, 0, -12, 0], transition: { duration: 0.7 } });
   }, [expressao, pulo]);
 
   const tocar = () => {
+    if (roupa === 'dormindo') koto(0, 0.25); // não acorda ninguém
+    else som((b) => b.latido());
     const frases = FRASES[roupa];
     const i = n.current++;
     // uma sobre o dia, uma em japonês, e assim por diante

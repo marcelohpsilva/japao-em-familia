@@ -5,7 +5,8 @@ import type { OpcaoGastro, Refeicao } from '../types';
 import { useStore } from './store';
 import { useUi } from './ui';
 import { lancarMoeda } from './hooks';
-import { pling, soltarConfete, vibrar } from './fx';
+import { soltarConfete, vibrar } from './fx';
+import { som } from './som';
 import {
   BONUS_EXPLORADOR, blocosDoDia, chaveComida, chaveVamos, COMEU_FORA, explorador, ROTULO_REFEICAO,
 } from './gastronomia';
@@ -44,7 +45,7 @@ export function useGastroAcoes() {
         const { x, y } = centro(alvo);
         lancarMoeda(x, y, op.moedas);
         vibrar();
-        pling(ajustes.som);
+        som((b) => b.moeda());
         ui.aviso(`Bom apetite! +${op.moedas} moedas`);
         conferirExplorador(op.data, op.refeicao, nova);
       },
@@ -67,5 +68,5 @@ export function useGastroAcoes() {
         for (const k of chavesDa('vamos', data, r)) marcar(k, false);
       },
     };
-  }, [feitos, marcar, roteiro, ui, ajustes.som, ajustes.animReduzidas]);
+  }, [feitos, marcar, roteiro, ui, ajustes.animReduzidas]);
 }

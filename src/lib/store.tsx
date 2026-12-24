@@ -34,6 +34,7 @@ import { agora } from './time';
 import { copiaEmDia } from './docs-versao';
 import { enviarFila, type Gasto } from './gastos';
 import { limparRoteiro } from './parse';
+import { usarSom } from './som';
 
 const exemplo = limparRoteiro(exemploBruto as Roteiro);
 
@@ -43,6 +44,8 @@ export type PreferenciaTema = 'claro' | 'neon' | 'auto';
 
 export interface Ajustes {
   som: boolean;
+  /** a pessoa já mexeu no botão de som? (antes de 24/12 ele vinha desligado) */
+  somEscolhido?: boolean;
   animReduzidas: boolean;
   /** V3: 'auto' = néon das 17:30 às 05:00, hora do Japão */
   tema: PreferenciaTema;
@@ -103,7 +106,7 @@ interface Api extends Estado {
 
 const Ctx = createContext<Api | null>(null);
 
-const AJUSTES_PADRAO: Ajustes = { som: false, animReduzidas: false, tema: 'auto', inclinar: false };
+const AJUSTES_PADRAO: Ajustes = { som: true, animReduzidas: false, tema: 'auto', inclinar: false };
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [e, setE] = useState<Estado>({
@@ -151,6 +154,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         kvGet<Record<string, number>>('conquistas'),
       ]);
       const demoNaUrl = new URLSearchParams(location.search).has('demo');
+      // o som vinha desligado de fábrica: só vale o "não" de quem escolheu
+      const som = ajustes?.somEscolhido ? ajustes.som : AJUSTES_PADRAO.som;
+      usarSom(som);
       setE((s) => ({
         ...s,
         pronto: true,
@@ -160,7 +166,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         usuario: usuario ?? null,
         arvore: Array.isArray(arvore) ? arvore : [],
         feitos: feitos ?? {},
-        ajustes: { ...AJUSTES_PADRAO, ...ajustes },
+        ajustes: { ...AJUSTES_PADRAO, ...ajustes, som },
         baixados,
         gastos: gastos ?? [],
         podeEditar,
@@ -565,8 +571,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         location.replace(location.pathname);
       },
       setAjuste(k, v) {
+        if (k === 'som') usarSom(v as boolean); // já, dentro do toque: o iPhone só libera o áudio assim
         setE((s) => {
-          const ajustes = { ...s.ajustes, [k]: v };
+          const ajustes = { ...s.ajustes, [k]: v, ...(k === 'som' && { somEscolhido: true }) };
           void kvSet('ajustes', ajustes);
           return { ...s, ajustes };
         });

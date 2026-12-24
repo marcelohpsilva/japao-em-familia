@@ -5,7 +5,8 @@ import { AVIAO_X0, FUJI_X } from '../cena/cenas';
 import type { Motor } from '../cena/motor';
 import { dateInTz, daysBetween, formatDuracao, TZ_JAPAO, zonedToEpoch } from '../lib/time';
 import { horaDecimal } from '../lib/temas';
-import { koto, soltarConfete } from '../lib/fx';
+import { soltarConfete } from '../lib/fx';
+import { som } from '../lib/som';
 import { MusubiVivo } from './MusubiVivo';
 import { Palco } from './Palco';
 import { useStore } from '../lib/store';
@@ -45,7 +46,7 @@ function fatoDoDia(data: string): string {
 type EstadoVoo = 'parado' | 'puxando' | 'voando' | 'mar' | 'chegou';
 
 /** Aviãozinho de papel: puxe para trás e solte. Quanto mais força, mais longe de Vancouver ele vai. */
-function useAviaozinho(motor: React.RefObject<Motor | null>, som: boolean, reduzido: boolean) {
+function useAviaozinho(motor: React.RefObject<Motor | null>, reduzido: boolean) {
   const [estado, setEstado] = useState<EstadoVoo>('parado');
   const raf = useRef(0);
   const ini = useRef<{ x: number; y: number } | null>(null);
@@ -66,7 +67,7 @@ function useAviaozinho(motor: React.RefObject<Motor | null>, som: boolean, reduz
     v.voa = 1;
     setEstado('voando');
     m.acompanhar(() => v.x);
-    koto(som, 6);
+    som((b) => b.voo());
     const t0 = performance.now();
     let antes = { x: x0, y: y0 };
     const passo = (t: number) => {
@@ -90,10 +91,10 @@ function useAviaozinho(motor: React.RefObject<Motor | null>, som: boolean, reduz
       if (chega) {
         m.solta(tx, v.y, 'papel', 40, ['#FFC42E', '#E2452B', '#FFFFFF', '#F47FA0']);
         soltarConfete(reduzido);
-        koto(som, 8);
+        som((b) => b.resultado(2, false));
       } else {
         m.solta(tx, 372, 'papel', 18, ['#FFFFFF', '#9BD3EA', '#4FA3D9']);
-        koto(som, 1);
+        som((b) => b.pouso(false, 0, 0.5));
       }
       setEstado(chega ? 'chegou' : 'mar');
       setTimeout(() => {
@@ -169,7 +170,7 @@ export function Countdown({ roteiro, agoraMs }: { roteiro: Roteiro; agoraMs: num
   const hoje = dateInTz(agoraMs, v.embarque_fuso);
   const faltam = daysBetween(hoje, v.embarque_data);
   const motor = useRef<Motor | null>(null);
-  const { estado, mao } = useAviaozinho(motor, ajustes.som, ajustes.animReduzidas);
+  const { estado, mao } = useAviaozinho(motor, ajustes.animReduzidas);
   const aviso = {
     parado: 'Puxe o aviãozinho para trás e solte',
     puxando: 'Solte!',

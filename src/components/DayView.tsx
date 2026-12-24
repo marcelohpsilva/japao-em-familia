@@ -6,7 +6,8 @@ import { formatDia, zonedToEpoch } from '../lib/time';
 import { kvGet, kvSet } from '../lib/db';
 import { useStore } from '../lib/store';
 import { lancarMoeda } from '../lib/hooks';
-import { pling, soltarConfete, vibrar } from '../lib/fx';
+import { soltarConfete, vibrar } from '../lib/fx';
+import { som } from '../lib/som';
 import { useUi } from '../lib/ui';
 import { ItemCard, type Momento } from './ItemCard';
 import { Estrelas } from './Art';
@@ -158,7 +159,7 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, antes, idx }
     marcar(c.chave, feito);
     if (!feito) return;
     vibrar();
-    pling(ajustes.som);
+    som((b) => b.moeda());
     lancarMoeda(x, y, pontosDoCartao(c));
     if (c.critico) {
       setFeliz(true);
@@ -179,7 +180,7 @@ function DiaDoRoteiro({ roteiro, data, agoraMs, ehHoje, onMudarDia, antes, idx }
     marcar(c.chave, feito);
     if (!feito) return;
     vibrar();
-    pling(ajustes.som);
+    som((b) => b.moeda());
     lancarMoeda(x, y, pontosDoCartao(c));
   };
 
