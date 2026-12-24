@@ -379,7 +379,7 @@ export function Ajustes() {
         </fieldset>
         <label className="chave">
           <input type="checkbox" checked={s.ajustes.som} onChange={(e) => s.setAjuste('som', e.target.checked)} />
-          <span>Som</span>
+          <span>Som <small className="legenda">do Musubi, dos cenários e dos jogos</small></span>
         </label>
         <label className="chave">
           <input type="checkbox" checked={s.ajustes.animReduzidas} onChange={(e) => s.setAjuste('animReduzidas', e.target.checked)} />

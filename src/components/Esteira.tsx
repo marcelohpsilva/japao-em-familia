@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Roteiro } from '../types';
 import { pontosDoMapa } from '../lib/gastronomia';
-import { koto } from '../lib/fx';
+import { koto } from '../lib/som';
 import { preCarregarFotos } from '../lib/fotos';
 import { useStore } from '../lib/store';
 import { useUi } from '../lib/ui';
@@ -36,10 +36,10 @@ export function Esteira({ roteiro, hoje }: { roteiro: Roteiro; hoje: string | nu
     const novo = Math.max(0, Math.min(pontos.length - 1, Math.round(meio)));
     if (novo !== atual.current) {
       atual.current = novo;
-      koto(ajustes.som);
+      koto(undefined, 0.3);
       setI(novo);
     }
-  }, [pontos.length, ajustes.som]);
+  }, [pontos.length]);
   useEffect(() => {
     if (ref.current) ref.current.scrollLeft = comeco * PASSO;
     ajustar();

@@ -4,7 +4,8 @@ import { cena, type CenaId } from '../cena/cenas';
 import { Motor, type Ator, type ClimaCena } from '../cena/motor';
 import { SEGREDOS } from '../cena/segredos';
 import { HORA_MAX, HORA_MIN, horaDoX, luzDaHora, posicaoDoAstro, textoDaHora } from '../cena/tinta';
-import { koto, vibrar } from '../lib/fx';
+import { vibrar } from '../lib/fx';
+import { koto, som } from '../lib/som';
 import { useVisivelNaTela } from '../lib/hooks';
 import { ouvirInclinacao, pedirInclinacao } from '../lib/inclinar';
 import { acharSegredo } from '../lib/segredosAchados';
@@ -49,20 +50,23 @@ export function Palco({ id, hora, rotuloHora, clima, marcos = [], onHora, onSegr
   const [astro, setAstro] = useState<{ x: number; y: number; larg: number } | null>(null);
   const [pegou, setPegou] = useState(false);
   const visivel = useVisivelNaTela(caixa);
-  const cb = useRef({ onSegredo, onToque, som: ajustes.som });
-  cb.current = { onSegredo, onToque, som: ajustes.som };
+  const cb = useRef({ onSegredo, onToque });
+  cb.current = { onSegredo, onToque };
 
   useLayoutEffect(() => {
     const m = new Motor(tela.current!, {
       arco: !!onHora,
       reduzido,
       aoTocar: (a) => {
-        koto(cb.current.som);
+        koto();
         cb.current.onToque?.(a);
       },
       aoSegredo: (s) => {
         const novo = acharSegredo(s);
-        if (novo) vibrar(60);
+        if (novo) {
+          vibrar(60);
+          som((b) => b.segredo());
+        }
         cb.current.onSegredo?.(s, novo);
       },
     });
@@ -158,7 +162,7 @@ export function Palco({ id, hora, rotuloHora, clima, marcos = [], onHora, onSegr
     const perto = marcos.reduce<Marco | null>((m, x) => (Math.abs(x.hora - novo) < GRUDA && (!m || Math.abs(x.hora - novo) < Math.abs(m.hora - novo)) ? x : m), null);
     if (perto) novo = perto.hora;
     if (perto && grudado.current !== perto.hora) {
-      koto(cb.current.som);
+      koto();
       vibrar(12);
     }
     grudado.current = perto?.hora ?? null;

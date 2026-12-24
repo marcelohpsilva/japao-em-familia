@@ -6,7 +6,8 @@ import { useStore, type ResultadoComprovante } from '../lib/store';
 import { NOME_TIPO, STATUS_PENDENTE, TEXTO_PAGAR, TEXTO_STATUS, copiar, horaAConfirmar, ienes, nomeDoFuso, useUi } from '../lib/ui';
 import { rotuloFase, PONTOS_DIA_CRITICOS } from '../lib/game';
 import { formatDuracao } from '../lib/time';
-import { koto, vibrar } from '../lib/fx';
+import { vibrar } from '../lib/fx';
+import { som } from '../lib/som';
 import { rotuloArquivo } from '../lib/comprovantes';
 import { separarLevar } from '../lib/levar';
 import { roupaDoDia } from '../lib/musubi';
@@ -408,7 +409,6 @@ export function StageIntro({ dia, onFim, reduzido = false }: { dia: Dia | null; 
 
 /** Fase concluída: a família aperta o carimbo do dia, como nas estações do Japão. */
 export function StageClear({ estrelas, dia, cena, onFechar }: { estrelas: number | null; dia: Dia; cena: CenaId; onFechar(): void }) {
-  const { ajustes } = useStore();
   const [desceu, setDesceu] = useState(false);
   const [carimbado, setCarimbado] = useState(false);
   const espera = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -425,7 +425,7 @@ export function StageClear({ estrelas, dia, cena, onFechar }: { estrelas: number
     espera.current = setTimeout(() => {
       setCarimbado(true);
       vibrar(80);
-      koto(ajustes.som, 0);
+      som((b) => b.carimbo());
       setTimeout(() => setDesceu(false), 160);
     }, 230);
   };

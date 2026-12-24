@@ -2,9 +2,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icone } from '../components/Icone';
 import { Musubi } from '../components/Musubi';
-import { koto, pling, vibrar } from '../lib/fx';
+import { vibrar } from '../lib/fx';
 import { aprender, numero, oQueSabe } from '../lib/jogos';
-import { useStore } from '../lib/store';
+import { som } from '../lib/som';
 import { useLaco, type JogoProps } from './comum';
 import { montar, NOME_TEMA, PLACAS, type Placa, type Tema } from './placas';
 import { sorteio } from './sorteio';
@@ -44,7 +44,6 @@ export function ListaPlacas() {
 }
 
 export default function Placas({ pausado, onFim }: JogoProps) {
-  const { ajustes } = useStore();
   const perguntas = useMemo(() => montar(sorteio((Math.random() * 2 ** 31) | 0), oQueSabe()), []);
   const [n, setN] = useState(0);
   const [toque, setToque] = useState<{ jp: string; certo: boolean; pontos: number } | null>(null);
@@ -66,12 +65,12 @@ export default function Placas({ pausado, onFim }: JogoProps) {
       acertos.current++;
       ganho = 100 + Math.round((50 * Math.max(0, resta.current)) / TEMPO(n));
       setSeguidas((s) => s + 1);
-      koto(ajustes.som, Math.min(8, 3 + seguidas));
-      pling(ajustes.som);
+      som((b) => b.certo(seguidas + 1));
       vibrar(14);
     } else {
       setSeguidas(0);
       erros.current.push(certa);
+      som((b) => b.errado());
       vibrar(90);
     }
     setPontos((p) => p + ganho);
@@ -106,7 +105,9 @@ export default function Placas({ pausado, onFim }: JogoProps) {
       if (espera.current <= 0) seguir();
       return;
     }
+    const antes = Math.ceil(resta.current);
     resta.current -= dt;
+    if (antes !== Math.ceil(resta.current) && antes <= 4 && antes > 1) som((b) => b.tique(antes === 2));
     if (barra.current) barra.current.style.transform = `scaleX(${Math.max(0, resta.current / TEMPO(n)).toFixed(3)})`;
     if (resta.current <= 0) responder(null);
   }, pausado);

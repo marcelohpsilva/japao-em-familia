@@ -4,8 +4,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Icone } from '../components/Icone';
 import { Miniatura } from '../components/Miniatura';
 import { Musubi } from '../components/Musubi';
-import { pling, soltarConfete } from '../lib/fx';
+import { soltarConfete } from '../lib/fx';
 import { guardarPartida, JOGOS, medalha, numero, ORDEM_JOGOS, useRecordes, type JogoId } from '../lib/jogos';
+import { comecouPartida, som } from '../lib/som';
 import { useStore } from '../lib/store';
 import { dateInTz, agora, TZ_JAPAO } from '../lib/time';
 import { Medalha } from './comum';
@@ -41,7 +42,7 @@ function Metas({ id, melhor }: { id: JogoId; melhor: number }) {
 }
 
 export default function Fliperama({ inicial, onFechar }: { inicial: JogoId | 'menu'; onFechar(): void }) {
-  const { ajustes } = useStore();
+  const { ajustes, setAjuste } = useStore();
   const recordes = useRecordes();
   const doMenu = inicial === 'menu';
   const [jogo, setJogo] = useState<JogoId | null>(doMenu ? null : inicial);
@@ -73,6 +74,8 @@ export default function Fliperama({ inicial, onFechar }: { inicial: JogoId | 'me
       window.removeEventListener('blur', b);
     };
   }, [fase]);
+
+  useEffect(() => (fase === 'joga' && !pausado ? comecouPartida() : undefined), [fase, pausado]);
 
   const voltar = useCallback(() => {
     if (fase === 'lista') setFase('abre');
@@ -120,16 +123,15 @@ export default function Fliperama({ inicial, onFechar }: { inicial: JogoId | 'me
     setRes(null);
     setPartida((p) => p + 1);
     setFase('joga');
+    som((b) => b.largada(jogo!));
   };
   const fim = (pontos: number, resumo?: React.ReactNode) => {
     const melhorAntes = antes.current;
     setRes({ pontos, antes: melhorAntes, resumo });
     setFase('fim');
     void guardarPartida(jogo!, pontos);
-    if (medalha(jogo!, pontos) > medalha(jogo!, melhorAntes)) {
-      soltarConfete(ajustes.animReduzidas);
-      pling(ajustes.som);
-    }
+    som((b) => b.resultado(medalha(jogo!, pontos), melhorAntes > 0 && pontos > melhorAntes));
+    if (medalha(jogo!, pontos) > medalha(jogo!, melhorAntes)) soltarConfete(ajustes.animReduzidas);
   };
 
   const f = jogo && JOGOS[jogo];
@@ -182,6 +184,7 @@ export default function Fliperama({ inicial, onFechar }: { inicial: JogoId | 'me
               <button type="button" className="btn btn-primario btn-grande" onClick={jogar}>Jogar</button>
               {jogo === 'placas' && <button type="button" className="btn" onClick={() => setFase('lista')}>Ver todas as placas</button>}
               {jogo === 'montanha' && <p className="legenda">A pista muda todo dia e é a mesma no celular de todos.</p>}
+              {jogo === 'placas' && <p className="legenda">No trem, desligue o som ali em cima: no Japão, celular não faz barulho no vagão.</p>}
             </div>
           </div>
         </>
@@ -227,6 +230,9 @@ export default function Fliperama({ inicial, onFechar }: { inicial: JogoId | 'me
         )}
       </AnimatePresence>
 
+      {fase !== 'menu' && fase !== 'lista' && (
+        <button type="button" className="jogo-som" onClick={() => setAjuste('som', !ajustes.som)} aria-label={ajustes.som ? 'Desligar o som' : 'Ligar o som'}><Icone n={ajustes.som ? 'som' : 'mudo'} t={22} /></button>
+      )}
       <button type="button" className="jogo-fechar" onClick={voltar} aria-label={doMenu && fase !== 'menu' ? 'Voltar aos jogos' : 'Fechar o jogo'}><Icone n="fechar" t={18} /></button>
     </div>
   );
