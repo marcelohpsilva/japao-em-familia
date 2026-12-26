@@ -678,7 +678,7 @@ input[type='checkbox']:disabled { opacity: 0.75; cursor: default; }
 .escolha-tema small { color: var(--tinta-2); }
 .segmentos { display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 4px; padding: 4px; margin-bottom: 8px; border-radius: 16px; background: var(--papel-2); }
 .segmentos button { min-height: 46px; border: 0; border-radius: 12px; background: none; font-size: 0.93rem; font-weight: 800; padding: 0 4px; }
-.segmentos .on, .gasto-opcoes .on, .abas-docs .on { background: var(--ouro) !important; color: var(--sobre-ouro) !important; }
+.segmentos .on, .gasto-opcoes .on { background: var(--ouro) !important; color: var(--sobre-ouro) !important; }
 .lista-docs { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 9px; font-size: 0.92rem; }
 .lista-docs li { display: flex; gap: 9px; }
 .doc-ref { font-weight: 800; word-break: break-word; }
@@ -777,10 +777,24 @@ summary { min-height: 44px; display: flex; align-items: center; font-weight: 800
 .taxi-local { margin: 0; font-weight: 800; }
 .taxi .btn { max-width: 300px; margin: 0; background: #e9eef8; color: #10142f; }
 .comprovante-nome { font-size: 0.9rem; word-break: break-word; color: var(--tinta-2); }
-.comprovante-img { width: 100%; border-radius: 14px; }
+.comprovante-pagina { position: relative; margin-top: 8px; border-radius: 10px; overflow: hidden; background: #fff; }
+.comprovante-pagina img { display: block; width: 100%; height: 100%; }
+.comprovante-pagina a { position: absolute; }
+.comprovante-inteiro { margin: 20px 0 0; }
+.passa-ingresso { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0; text-align: center; }
+.passa-ingresso button { flex: none; width: 60px; height: 60px; display: grid; place-items: center; border: 0; border-radius: 18px; background: var(--ouro); color: var(--sobre-ouro); cursor: pointer; }
+.passa-ingresso button:disabled { opacity: 0.3; cursor: default; }
+.passa-ingresso p { margin: 0; font-weight: 800; font-size: 1.15rem; }
+.passa-ingresso small { display: block; margin-top: 4px; color: var(--tinta-2); }
+.passa-bolas { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.passa-bolas i { width: 9px; height: 9px; border-radius: 50%; background: var(--tinta-2); opacity: 0.35; }
+.passa-bolas .on { background: var(--ouro); opacity: 1; }
+.ingresso-qr { padding: 10px; border-radius: 18px; background: #fff; text-align: center; }
+.ingresso-online { padding: 18px 16px; background: var(--papel-2); }
+.ingresso-online p { margin: 0 0 6px; }
+.ingresso-codigo { display: block; width: min(100%, 300px); margin: 0 auto; }
+.ingresso-trecho { display: block; width: 100%; margin-top: 8px; border-top: 2px dashed #ccd; padding-top: 8px; }
 .comprovante-pdf { width: 100%; height: 60dvh; border-radius: 14px; background: #fff; }
-.abas-docs { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
-.abas-docs button { max-width: 100%; min-height: 44px; padding: 4px 14px; border: 0; border-radius: 12px; background: var(--papel-2); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .carregando { font-weight: 800; }
 
 .intro { position: fixed; inset: 0; z-index: 70; max-width: 560px; margin: 0 auto; cursor: pointer; background: var(--chao); }

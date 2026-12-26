@@ -14,8 +14,10 @@
     "canvas-confetti": "^1.9.3",
     "framer-motion": "^11.18.2",
     "idb": "^8.0.3",
+    "pdfjs-dist": "^4.10.38",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "zxing-wasm": "^3.1.9"
   },
   "devDependencies": {
     "@eslint/js": "^9.25.0",
