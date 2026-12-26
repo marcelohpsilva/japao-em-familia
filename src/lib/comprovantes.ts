@@ -3,7 +3,8 @@
 // A planilha usa nomes padronizados (ex.: 2026-12-30_ingresso_usj-dia1.pdf), mas os
 // documentos podem estar em qualquer subpasta de Viagem-Japao, com o nome original
 // (ex.: Parques/Universal/30-12/Day 1 Studio Pass/Ingresso 1.pdf). A ordem de busca é:
-//   1. arquivo com o nome exato, em qualquer subpasta;
+//   1. arquivo com o nome exato, em qualquer subpasta, mais os que continuam o nome
+//      (_2, _3, _julia: um arquivo por pessoa);
 //   2. pasta com o nome exato (ou caminho "Parques/Universal/...") → todos os arquivos dela;
 //   3. busca automática: data + palavras do nome padronizado comparadas com o caminho
 //      e o nome de cada pasta e arquivo. Se der empate entre arquivos da mesma pasta,
@@ -133,13 +134,28 @@ function arquivosDaPasta(arvore: ArquivoDrive[], pasta: string[]) {
   return arvore.filter((a) => dentroDe(a.caminho, pasta)).sort((x, y) => x.nome.localeCompare(y.nome, 'pt', { numeric: true }));
 }
 
+/** Outros ingressos da mesma compra: "x.pdf" traz junto "x_2.pdf", "x_3.pdf", "x_julia.pdf"… */
+function continuacoes(nome: string, arvore: ArquivoDrive[]): ArquivoDrive[] {
+  const inicio = `${semExtensao(nome)}_`;
+  return arvore.filter((a) => a.nome.startsWith(inicio)).sort((x, y) => x.nome.localeCompare(y.nome, 'pt', { numeric: true }));
+}
+
+/** A mesma cópia guardada em duas pastas (mesmo nome e tamanho) aparece uma vez só. */
+function semRepetidos(arquivos: ArquivoDrive[]): ArquivoDrive[] {
+  const vistos = new Set<string>();
+  return arquivos.filter((a) => {
+    const k = a.size ? `${a.nome}|${a.size}` : a.id;
+    return !vistos.has(k) && !!vistos.add(k);
+  });
+}
+
 export function resolverComprovante(ref: string, arvore: ArquivoDrive[]): Resolucao {
   const alvo = ref.trim();
   if (!alvo) return { arquivos: [] };
 
   // 1. Nome exato do arquivo
   const exato = arvore.filter((a) => a.nome === alvo);
-  if (exato.length) return { arquivos: exato, local: [...exato[0].caminho, exato[0].nome].join('/'), como: 'exato' };
+  if (exato.length) return { arquivos: semRepetidos([...exato, ...continuacoes(alvo, arvore)]), local: [...exato[0].caminho, exato[0].nome].join('/'), como: 'exato' };
 
   // 2. Pasta pelo nome ou caminho
   const alvoNorm = normalizar(alvo).replace(/\/+$/, '');
@@ -197,8 +213,4 @@ export function referenciasDoRoteiro(itens: { comprovante?: string }[]): string[
   const out = new Set<string>();
   for (const i of itens) for (const r of (i.comprovante ?? '').split(';')) if (r.trim()) out.add(r.trim());
   return [...out];
-}
-
-export function rotuloArquivo(a: ArquivoDrive): string {
-  return semExtensao(a.nome);
 }
